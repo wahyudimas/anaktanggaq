@@ -177,7 +177,7 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 @keyframes chestshake{20%{transform:rotate(-10deg) scale(1.05)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg) scale(1.1)}80%{transform:rotate(4deg)}}
 .node .paid{position:absolute;right:-10px;top:-10px;font-size:22px;background:#fff;border:2px solid var(--navy);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(620px,100%);padding:4px 4px 120px}
-.tile{position:relative;height:190px;border:4px solid var(--navy);border-radius:28px;box-shadow:0 8px 0 var(--navy);overflow:hidden;padding:0;animation:popin .45s backwards;cursor:pointer}
+.tile{position:relative;height:205px;border:4px solid var(--navy);border-radius:28px;box-shadow:0 8px 0 var(--navy);overflow:hidden;padding:0;animation:popin .45s backwards;cursor:pointer}
 .tile:active{transform:translateY(5px);box-shadow:0 3px 0 var(--navy)}
 .tile .land{position:absolute;left:50%;bottom:-36px;width:80%;height:96px;margin-left:-40%;border-radius:50%;border:4px solid var(--navy)}
 .tile .bigic{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font-size:70px;filter:drop-shadow(0 4px 0 #0002);animation:bob 3s ease-in-out infinite}
@@ -201,6 +201,11 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 .scene .cake{position:absolute;left:50%;bottom:10px;width:84%;transform:translateX(-50%)}
 .src{width:58px;height:58px;display:grid;place-items:center;font-size:38px;background:#fff;border:3px solid var(--navy);border-radius:16px;cursor:grab;touch-action:none}
 .placed{position:fixed;z-index:50;font-size:48px;line-height:60px;width:60px;text-align:center;pointer-events:none}.placed.in{position:absolute;pointer-events:auto;cursor:grab;animation:popin .3s;touch-action:none}
+.tile .lvb{position:absolute;left:8px;top:8px;color:#fff;font:800 13px Baloo;padding:2px 10px;border-radius:12px;border:2px solid var(--navy)}
+.tile .who{position:absolute;left:6px;right:6px;bottom:50px;text-align:center;font:800 12px Nunito;color:var(--navy);background:#fffc;border-radius:10px;padding:1px 4px;width:fit-content;margin:auto}
+.tile .bigic{bottom:66px!important}.tile .ribbon{z-index:2}.tile .ribbon{top:40px}
+.tile .ribbon+.who{}.lvchip{display:inline-block;color:#fff;font:800 12px Baloo;padding:1px 9px;border-radius:10px}
+.guidebtn{width:min(620px,100%);margin:0 0 12px;padding:12px;border:3px dashed var(--navy);border-radius:18px;background:#fffbe8;font:800 17px Nunito;color:var(--navy);cursor:pointer}
 </style>
 </head>
 <body>
@@ -874,7 +879,7 @@ function screenWorld(tid) {
     return h("div", { class: "worldx", style: `background:${th.bg}` }, h("div", { class: "sign", style: `background:${t.color}` }, t.icon, " ", ISLE[t.id], h("small", {}, `${doneCount}/${n}`)), trail);
   });
   const T = TANGGA.find((t) => t.id === tid);
-  const map = h("div", { class: "map" }, h("div", { class: "goalbox" }, h("b", {}, "🎯 Tujuan tangga ini: "), T.goal, h("div", { class: "note", style: "margin-top:4px" }, "Satu anak tangga sehari. Ketuk batu yang bersinar untuk mulai.")), worlds);
+  const map = h("div", { class: "map" }, h("div", { class: "goalbox" }, h("span", { class: "lvchip", style: `background:${LVCOL[LVL[T.id][0]]}` }, LVL[T.id][0]), " ", h("b", {}, LVL[T.id][1]), h("br"), h("b", {}, "🎯 Tujuan tangga ini: "), T.goal, h("div", { class: "note", style: "margin-top:4px" }, "Satu anak tangga sehari. Ketuk batu yang bersinar untuk mulai.")), worlds);
   mount(h("div", { class: "top" },
       h("button", { class: "round", onclick: () => { CUR = null; screenHome(); } }, "⬅️"),
       h("div", { style: "font-family:Baloo;font-size:21px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #fff" }, `${T.icon} ${T.name}`),
@@ -1549,13 +1554,14 @@ function screenHome() {
       ...th.deco.slice(0, 3).map((e, j) => h("span", { class: "dc", style: `left:${[8, 70, 40][j]}%;top:${[10, 14, 4][j]}%` }, e)),
       h("div", { class: "land", style: `background:${LAND[t.id]}` }), h("div", { class: "bigic" }, t.icon),
       t.event ? h("div", { class: "ribbon" }, "🎉 BARU") : null, locked ? h("div", { class: "gem" }, "💎") : null,
-      h("div", { class: "nm" }, ISLE[t.id]), h("div", { class: "st5" }, "★".repeat(stars), h("i", {}, "★".repeat(5 - stars))));
+      h("div", { class: "lvb", style: `background:${LVCOL[LVL[t.id][0]]}` }, LVL[t.id][0]), (ST.rec || []).includes(t.id) ? h("div", { class: "ribbon", style: "background:#FFB020" }, "⭐ Cocok") : null, h("div", { class: "who" }, LVL[t.id][1]), h("div", { class: "nm" }, ISLE[t.id]), h("div", { class: "st5" }, "★".repeat(stars), h("i", {}, "★".repeat(5 - stars))));
   });
   mount(h("div", { class: "top" },
       h("div", { style: "font-family:Baloo;font-size:26px;flex:1;text-shadow:0 2px 0 #fff" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
       h("button", { class: "round", onclick: screenStudio, title: "Studio Kiko" }, "🎨"),
       h("button", { class: "round", onclick: screenAlbum }, "🏅"),
       h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")),
+    h("button", { class: "guidebtn", onclick: screenGuide }, "👪 Bingung mulai dari mana? Ketuk di sini"),
     h("div", { class: "tiles" }, tiles));
   const tk = screenToken; say("home").then(() => setTimeout(() => { if (alive(tk)) bubble(null); }, 1200));
 }
@@ -1634,6 +1640,52 @@ function screenStickers() {
     h("div", { class: "row2" }, h("button", { class: "btn s w", onclick: () => { bi = (bi + 1) % bg.length; area.style.background = bg[bi]; sfx.whoosh(); } }, "🖼️ Ganti latar"), h("button", { class: "btn g s", onclick: studioDone }, "✔ Selesai")),
     mine.length ? null : h("p", { class: "note", style: "text-align:center" }, "Naik anak tangga untuk dapat stiker baru!")));
   say("st_sticker").then(() => bubble(null));
+}
+/* ================= level & panduan orang tua ================= */
+const LVL = { t9: ["Semua", "Edisi liburan"], t0: ["Level 1", "Mulai dari 0"], t1: ["Level 1", "Sudah bisa mencoret"], t2: ["Level 1", "Belum bisa berhitung"], t4: ["Level 1", "Belum kenal huruf"],
+  t3: ["Level 2", "Sudah bisa hitung 1–10"], t5: ["Level 2–3", "Sudah kenal huruf"], t6: ["Semua", "Kenalan bahasa Inggris"], t7: ["Level 1–2", "Mau masuk TK"], t8: ["Level 3", "Mau masuk SD"] };
+const LVCOL = { "Level 1": "#3DBE8B", "Level 1–2": "#2FA4E7", "Level 2": "#FF8A3D", "Level 2–3": "#9B8AF2", "Level 3": "#E5484D", Semua: "#2B3A67" };
+const GQ = [
+  { k: "draw", q: "Si kecil sudah bisa memegang krayon dan mencoret atau menarik garis?", ic: "🖍️" },
+  { k: "count", q: "Sudah bisa membilang 1 sampai 10 sambil menunjuk benda satu per satu?", ic: "🔢" },
+  { k: "letter", q: "Sudah kenal sebagian besar huruf (bisa menyebut nama atau bunyinya)?", ic: "🔤" },
+  { k: "read", q: "Sudah bisa membaca kata pendek, misalnya \"bola\" atau \"buku\"?", ic: "📖" },
+  { k: "school", q: "Kapan si kecil akan masuk sekolah?", ic: "🎒", opts: [["Masuk TK", "tk"], ["Masuk SD", "sd"], ["Belum / sudah sekolah", "no"]] },
+];
+function recommend(a) {
+  const r = [];
+  if (!a.draw) r.push(["t0", "Mulai dari dasar: warna, bentuk, mendengar, dan garis pertama."]);
+  r.push(["t1", a.draw ? "Lanjutkan dari mencoret ke bentuk, angka, dan huruf." : "Setelah Pulau Pelangi, latih tangan menarik garis dan bentuk."]);
+  r.push(a.count ? ["t3", "Sudah bisa membilang, saatnya menjumlah, mengurangi, dan soal cerita."] : ["t2", "Belajar membilang 1–10 dengan benda dan mengenal angka."]);
+  if (a.read) r.push(["t5", "Sudah bisa membaca kata, lanjut ke kalimat dan cerita pendek."]);
+  else r.push(a.letter ? ["t5", "Sudah kenal huruf, mulai merangkai suku kata jadi kata."] : ["t4", "Kenalan dengan bunyi, suku kata, dan huruf pertama."]);
+  if (a.school === "tk") r.push(["t7", "Latih kesiapan kelas: ikut perintah, urutan, perasaan, sabar menunggu."]);
+  if (a.school === "sd") r.push(["t8", "Latih fokus, mengingat, dan memahami cerita sebelum masuk SD."]);
+  return r;
+}
+function screenGuide() {
+  showKiko(false); setBg(null); const a = {}; let i = 0;
+  const box = h("div", { class: "panel", style: "text-align:center" });
+  const step = () => {
+    box.innerHTML = ""; const q = GQ[i];
+    if (!q) return result();
+    box.append(h("p", { class: "note" }, `Pertanyaan ${i + 1} dari ${GQ.length} · untuk orang tua`), h("div", { style: "font-size:70px" }, q.ic), h("h2", { style: "font-size:24px" }, q.q),
+      h("div", { class: "row2", style: "margin-top:10px" }, (q.opts || [["Ya, sudah", true], ["Belum", false]]).map(([lab, v]) => h("button", { class: "btn" + (v === false || v === "no" ? " w" : " g"), onclick: () => { sfx.tap(); a[q.k] = v; i++; step(); } }, lab))));
+  };
+  const result = () => {
+    const r = recommend(a); ST.rec = r.map((x) => x[0]); save();
+    box.append(h("h2", {}, "⭐ Pulau yang cocok untuk si kecil"), h("p", { class: "note" }, "Mulai dari pulau paling atas. Pulau lain tetap boleh dicoba kapan saja; tiap anak belajar dengan kecepatannya sendiri."),
+      ...r.map(([id, why], j) => { const t = TANGGA.find((q) => q.id === id), [lv, who] = LVL[id];
+        return h("button", { class: "row", style: "width:100%;text-align:left;gap:12px;border:3px solid #2B3A67;border-radius:18px;padding:10px;margin:8px 0;background:#fff;cursor:pointer", onclick: () => openIsle(id) },
+          h("span", { style: "font-size:40px" }, t.icon), h("span", { style: "flex:1" }, h("b", { style: "font-family:Baloo;font-size:20px" }, `${j + 1}. ${ISLE[id]} · ${t.name}`), h("br"), h("span", { class: "lvchip", style: `background:${LVCOL[lv]}` }, lv), " ", h("small", {}, who), h("br"), h("small", { style: "opacity:.8" }, why)),
+          h("span", { style: "font-size:26px" }, "▶")); }),
+      h("button", { class: "btn s w", style: "margin-top:8px", onclick: screenMap }, "🏠 Kembali ke peta"));
+  };
+  mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:24px" }, "Mulai dari mana?")),
+    h("div", { class: "panel", style: "margin-bottom:10px" }, h("h2", { style: "margin:0 0 6px" }, "Tangga kesiapan"),
+      ...["t0", "t1", "t2", "t4", "t3", "t5", "t7", "t8", "t6"].map((id) => { const [lv, who] = LVL[id]; return h("div", { class: "row" }, h("span", {}, `${TANGGA.find((t) => t.id === id).icon} ${ISLE[id]}`), h("span", { style: "text-align:right" }, h("span", { class: "lvchip", style: `background:${LVCOL[lv]}` }, lv), h("br"), h("small", {}, who))); }),
+      h("p", { class: "note" }, "Level 1: baru mulai. Level 2: sudah bisa berhitung atau kenal huruf. Level 3: mulai membaca dan menulis kata. Pilih sesuai kesiapan anak, bukan umurnya.")), box);
+  step();
 }
 /* ================= mulai ================= */
 if (!ST.kid) screenWelcome(); else if (!ST.placed) screenPlacementIntro(); else screenMap();
