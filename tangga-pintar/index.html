@@ -80,6 +80,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .st.lock{opacity:.5}
 .st .badge{position:absolute;top:-10px;right:-8px;font-size:22px}
 
+.home{flex:1;overflow-y:auto;padding:6px 14px 150px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.big{width:min(560px,100%);display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:4px solid var(--navy);border-radius:28px;box-shadow:0 7px 0 var(--navy);padding:14px;animation:popin .45s backwards}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 var(--navy)}
+.big .ic{width:84px;height:84px;flex:0 0 auto;border-radius:24px;display:grid;place-items:center;font-size:48px;border:3px solid var(--navy)}
+.big h3{margin:0;font-family:Baloo;font-size:24px;line-height:1.1}
+.big p{margin:3px 0;font-size:14px;line-height:1.3}
+.bar{height:12px;border-radius:8px;background:#eee;border:2px solid var(--navy);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%}
+.big.soon{opacity:.6;box-shadow:0 4px 0 #8890a8;border-color:#8890a8}
+.goalbox{width:min(560px,100%);margin:0 auto 12px;background:#fffe;border:3px solid var(--navy);border-radius:20px;padding:10px 14px;font-size:15px;line-height:1.35}
 /* peta jalan petualangan */
 .worldx{position:relative;margin:0 auto 18px;max-width:560px;border-radius:34px;border:4px solid var(--navy);box-shadow:0 7px 0 var(--navy);overflow:hidden}
 .sign{position:relative;z-index:2;margin:14px auto 0;width:max-content;max-width:90%;background:#C98A4B;color:#fff;font-family:Baloo;font-size:23px;padding:6px 20px;border-radius:16px;border:4px solid var(--navy);box-shadow:0 5px 0 var(--navy);text-shadow:0 2px 0 #0004;display:flex;gap:8px;align-items:center}
@@ -431,10 +440,11 @@ function flashItem(range, lv) {
   return { type: "choose", say: ["hide"], flash: { n, e, ms: [2200, 1500, 1000][lv - 1] }, options: shuffle(counts).map((c) => ({ el: () => dotsCard(c), ok: c === n })), explain: ["was" + n] };
 }
 const TANGGA = [
-  { id: "t0", name: "Mulai dari Nol", color: "#FF8A3D", icon: "🌱", units: ["t0-1", "t0-2", "t0-3", "t0-4", "t0-5", "t0-6", "t0-7", "t0-8", "t0-9", "t0-10"] },
-  { id: "t2", name: "Siap Berhitung", color: "#3DBE8B", icon: "🔢", units: ["t2-1", "t2-2", "t2-3", "t2-4", "t2-5", "t2-6", "t2-7", "t2-8", "t2-9", "t2-10", "t2-11", "t2-12"] },
-  { id: "t4", name: "Siap Membaca", color: "#9B8AF2", icon: "🔤", units: ["t4-1", "t4-2", "t4-3", "t4-4", "t4-5", "t4-6", "t4-7", "t4-8", "t4-9", "t4-10", "t4-11", "t4-12", "t4-13", "t4-14"] },
+  { id: "t0", name: "Mulai dari Nol", color: "#FF8A3D", icon: "🌱", for: "Untuk yang belum bisa apa-apa", goal: "Siap belajar: kenal warna, bentuk, pola, mendengar perintah, dan menarik garis pertama.", units: ["t0-1", "t0-2", "t0-3", "t0-4", "t0-5", "t0-6", "t0-7", "t0-8", "t0-9", "t0-10"] },
+  { id: "t2", name: "Siap Berhitung", color: "#3DBE8B", icon: "🔢", for: "Untuk yang belum bisa membilang", goal: "Bisa membilang sampai 10, mengenal angka 1–10, dan membandingkan jumlah.", units: ["t2-1", "t2-2", "t2-3", "t2-4", "t2-5", "t2-6", "t2-7", "t2-8", "t2-9", "t2-10", "t2-11", "t2-12"] },
+  { id: "t4", name: "Siap Membaca", color: "#9B8AF2", icon: "🔤", for: "Untuk yang belum kenal huruf", goal: "Bisa memecah kata jadi suku kata, mendengar rima, dan mengenal 15 huruf pertama.", units: ["t4-1", "t4-2", "t4-3", "t4-4", "t4-5", "t4-6", "t4-7", "t4-8", "t4-9", "t4-10", "t4-11", "t4-12", "t4-13", "t4-14"] },
 ];
+const GOAL = {"t0-1": "bisa menyentuh dan menyeret benda ke tempatnya", "t0-2": "mengenal warna merah, kuning, biru, hijau", "t0-3": "mengenal lingkaran, segitiga, dan persegi", "t0-4": "bisa menemukan gambar yang sama persis", "t0-5": "bisa membedakan besar dan kecil", "t0-6": "bisa memasangkan benda yang berhubungan", "t0-7": "bisa mengelompokkan menurut warna dan jenis", "t0-8": "bisa menebak lanjutan pola sederhana", "t0-9": "bisa mendengar perintah lalu melakukannya", "t0-10": "bisa menarik garis mengikuti jalur", "t2-1": "tahu jumlah 1–2 tanpa menghitung", "t2-2": "tahu jumlah 1–3 tanpa menghitung", "t2-3": "bisa menunjuk mana yang lebih banyak", "t2-4": "bisa membilang urut sampai 5", "t2-5": "menghitung satu benda satu hitungan", "t2-6": "tahu angka terakhir adalah jumlahnya", "t2-7": "bisa mengambil benda sesuai jumlah", "t2-8": "mengenal angka 1–5 dan jumlahnya", "t2-9": "bisa membilang urut sampai 10", "t2-10": "mengenal angka 6–10 dan jumlahnya", "t2-11": "tahu urutan angka 1–10", "t2-12": "bisa membandingkan jumlah sampai 10", "t4-1": "bisa mengenali bunyi di sekitar", "t4-2": "bisa membedakan kata pendek dan panjang", "t4-3": "bisa memecah kata jadi suku kata", "t4-4": "bisa mendengar suku kata awal yang sama", "t4-5": "bisa mendengar akhir kata yang sama (rima)", "t4-6": "tahu huruf awal sebuah kata", "t4-7": "mengenal huruf A", "t4-8": "mengenal huruf I dan U", "t4-9": "mengenal huruf E dan O", "t4-10": "mengenal huruf B dan M", "t4-11": "mengenal huruf K dan S", "t4-12": "mengenal huruf T dan L", "t4-13": "mengenal huruf P, N, D, R", "t4-14": "mengenal 15 huruf yang sudah dipelajari"};
 const unitTangga = (id) => TANGGA.find((t) => t.units.includes(id));
 function isOpen(id) { const t = unitTangga(id), i = t.units.indexOf(id); return i === 0 || (ST.skipT0 && t.id === "t0") || passedOnce(t.units[i - 1]); }
 
@@ -479,10 +489,31 @@ async function runPlacement() {
 }
 function nextUnit(t) { return t.units.find((u) => isOpen(u) && !passedOnce(u)); }
 const THEME = { t0: { bg: "linear-gradient(#d9f7c9,#b7e7a3)", road: "#e9c98f", deco: ["🌳", "🌷", "🍄", "🌼", "🦋", "🌻"] }, t2: { bg: "linear-gradient(#bfe8fb,#fdf0c8)", road: "#fff3c4", deco: ["🌴", "🐚", "⛱️", "🦀", "🐠", "⭐"] }, t4: { bg: "linear-gradient(#ddd3ff,#f6c9e1)", road: "#fff", deco: ["🌙", "✨", "🦉", "🍄", "🌟", "🎈"] } };
-function screenMap() {
-  showKiko(true);
+const SOON = [["✏️", "Siap Menulis", "Menarik garis, menjiplak angka dan huruf"], ["🧮", "Jagoan Angka", "Tambah, kurang, dan bilangan sampai 20"], ["📖", "Lancar Membaca", "Suku kata, kata, sampai kalimat"], ["🌍", "English Fun", "Kosakata Inggris lewat lagu dan gerak"], ["🎒", "Siap TK", "Kesiapan masuk TK"], ["🏫", "Siap SD", "Kesiapan masuk SD"]];
+let CUR = null;
+function screenMap() { if (CUR) return screenWorld(CUR); screenHome(); }
+function screenHome() {
+  CUR = null; showKiko(true);
+  const cards = TANGGA.map((t, i) => {
+    const done = t.units.filter(passedOnce).length, pct = Math.round(done / t.units.length * 100);
+    return h("button", { class: "big", style: `animation-delay:${i * .08}s`, onclick: () => { sfx.whoosh(); screenWorld(t.id); } },
+      h("div", { class: "ic", style: `background:${t.color}` }, t.icon),
+      h("div", { style: "flex:1;min-width:0" }, h("h3", {}, t.name), h("p", { style: "opacity:.75" }, t.for), h("p", {}, "🎯 ", t.goal),
+        h("div", { class: "bar" }, h("i", { style: `width:${pct}%;background:${t.color}` })), h("p", { style: "font-size:13px;opacity:.75" }, `${done} dari ${t.units.length} anak tangga`)),
+      h("div", { style: "font-size:34px" }, "▶"));
+  });
+  const soon = SOON.map(([ic, n, g]) => h("div", { class: "big soon" }, h("div", { class: "ic", style: "background:#dfe3ec" }, ic), h("div", { style: "flex:1" }, h("h3", {}, n), h("p", {}, g)), h("div", { style: "font-size:13px;font-weight:800" }, "Segera")));
+  mount(h("div", { class: "top" },
+      h("div", { style: "font-family:Baloo;font-size:26px;flex:1;text-shadow:0 2px 0 #fff" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
+      h("button", { class: "round", onclick: screenAlbum }, "🏅"),
+      h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")),
+    h("div", { class: "home" }, h("h2", { class: "title", style: "font-size:26px" }, "Mau naik tangga yang mana?"), cards, h("h2", { style: "font-size:20px;margin-top:6px" }, "Segera hadir"), soon));
+  const tk = screenToken; say("map").then(() => setTimeout(() => { if (alive(tk)) bubble(null); }, 1200));
+}
+function screenWorld(tid) {
+  CUR = tid; showKiko(true);
   let scrollTo = null;
-  const worlds = TANGGA.map((t, ti) => {
+  const worlds = TANGGA.filter((t) => t.id === tid).map((t) => { const ti = TANGGA.indexOf(t);
     const nx = nextUnit(t), th = THEME[t.id], n = t.units.length, GAP = 118, top = 70, Hh = top + n * GAP + 10;
     const pos = t.units.map((u, i) => [50 + 30 * Math.sin(i * 1.05 + ti), top + i * GAP]);
     const trail = h("div", { class: "trail", style: `height:${Hh}px` });
@@ -508,9 +539,11 @@ function screenMap() {
     });
     return h("div", { class: "worldx", style: `background:${th.bg}` }, h("div", { class: "sign", style: `background:${t.color}` }, t.icon, " ", t.name, h("small", {}, `${doneCount}/${n}`)), trail);
   });
-  const map = h("div", { class: "map" }, worlds);
+  const T = TANGGA.find((t) => t.id === tid);
+  const map = h("div", { class: "map" }, h("div", { class: "goalbox" }, h("b", {}, "🎯 Tujuan tangga ini: "), T.goal, h("div", { class: "note", style: "margin-top:4px" }, "Satu anak tangga sehari. Ketuk batu yang bersinar untuk mulai.")), worlds);
   mount(h("div", { class: "top" },
-      h("div", { style: "font-family:Baloo;font-size:26px;flex:1;text-shadow:0 2px 0 #fff" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
+      h("button", { class: "round", onclick: () => { CUR = null; screenHome(); } }, "⬅️"),
+      h("div", { style: "font-family:Baloo;font-size:21px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #fff" }, `${T.icon} ${T.name}`),
       h("button", { class: "round", onclick: screenAlbum }, "🏅"),
       h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")), map);
   if (scrollTo) requestAnimationFrame(() => scrollTo.scrollIntoView({ block: "center" }));
@@ -538,7 +571,7 @@ async function startUnit(id) {
     for (let i = 0; i < 3; i++) { const r = await playItem(UNITS[rid].gen(2), ctx); if (r === null) return; if (r) ok++; }
     const rp = P(rid); rp.reviewed = [...(rp.reviewed || []), d]; if (ok < 2) rp.review = "ulang"; save();
   }
-  if (!(await intro(u.icon, u.name, "intro_" + id))) return;
+  if (!(await intro(u.icon, u.name, "intro_" + id, GOAL[id]))) return;
   let lv = 1, sOk = 0, sBad = 0; const ctx = { exam: false, total: PRACTICE, results: [] };
   for (let i = 0; i < PRACTICE; i++) {
     if (i === 3 && !(await togetherCard(id))) return;
@@ -555,11 +588,12 @@ async function startUnit(id) {
   sessionCount(); ST.sessionsToday.n++; save();
   screenResult(id, score, pass);
 }
-function intro(icon, title, key) {
+function intro(icon, title, key, goal) {
   return new Promise((res) => {
     showKiko(true);
     mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => { res(false); screenMap(); } }, "🏠")),
       h("div", { class: "stage" }, h("div", { class: "sticker" }, icon), h("h1", { class: "title" }, title),
+        goal ? h("div", { class: "goalbox", style: "text-align:center" }, h("b", {}, "🎯 Tujuan: "), "si kecil ", goal, ".") : null,
         h("button", { class: "btn g", onclick: () => { sfx.whoosh(); res(true); } }, "Ayo! ▶")));
     say(key);
   });
@@ -887,6 +921,7 @@ function screenResult(id, score, pass) {
     h("div", { class: "sticker" }, pass ? UNITS[id].icon : "💪"),
     h("h1", { class: "title" }, pass ? (s === 2 ? "Bintang emas! 🌟" : "Naik satu tangga! 🎉") : "Hampir sampai!"),
     h("div", { style: "font-size:44px" }, Array.from({ length: EXAM }, (_, i) => (i < score ? "⭐" : "☆")).join("")),
+    pass ? h("div", { class: "goalbox", style: "text-align:center" }, "✅ Si kecil ", GOAL[id], ".") : h("div", { class: "goalbox", style: "text-align:center" }, "🎯 Sedang dilatih: ", GOAL[id], ". Ulangi besok."),
     pass ? h("p", { class: "note", style: "background:#fffc;padding:6px 12px;border-radius:12px" }, s === 2 ? "Lulus di dua hari berbeda: sudah bisa!" : "Stiker baru masuk album. Ulangi besok supaya jadi bintang emas.") : null,
     h("button", { class: "btn", onclick: () => screenRest(false, id) }, "Lanjut ▶")));
   if (pass) { sfx.fanfare(); confettiRain(); }
@@ -921,8 +956,8 @@ function parentGate(next) {
 const STATUS_TXT = ["Belum mulai", "Sedang belajar", "Sudah bisa", "Perlu diulang"];
 function screenParent() {
   showKiko(false);
-  const rows = TANGGA.map((t) => [h("h2", {}, `${t.icon} ${t.name}`), ...t.units.map((u) => { const s = status(u), p = ST.prog[u];
-    return h("div", { class: "row" }, h("span", {}, `${UNITS[u].icon} ${UNITS[u].name}`), h("span", { style: "display:flex;gap:8px;align-items:center" }, p?.best ? h("span", { class: "note" }, `terbaik ${p.best}/${EXAM}`) : null, h("span", { class: `tag t${s}` }, STATUS_TXT[s]))); })]);
+  const rows = TANGGA.map((t) => [h("h2", {}, `${t.icon} ${t.name}`), h("p", { class: "note" }, "🎯 ", t.goal), ...t.units.map((u) => { const s = status(u), p = ST.prog[u];
+    return h("div", { class: "row" }, h("span", {}, `${UNITS[u].icon} ${UNITS[u].name}`, h("br"), h("small", { style: "opacity:.7;font-weight:700" }, GOAL[u])), h("span", { style: "display:flex;gap:8px;align-items:center" }, p?.best ? h("span", { class: "note" }, `terbaik ${p.best}/${EXAM}`) : null, h("span", { class: `tag t${s}` }, STATUS_TXT[s]))); })]);
   const week = ST.log.filter((l) => daysBetween(l.d, today()) < 7);
   const weak = TANGGA.flatMap((t) => t.units).filter((u) => status(u) === 3 || (ST.prog[u]?.tries && !passedOnce(u)));
   const sel = h("select", { style: "font:inherit;font-size:18px;padding:6px;border-radius:10px", onchange: (e) => { ST.settings.sessions = +e.target.value; save(); } },
