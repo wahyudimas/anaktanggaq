@@ -3,76 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#2B3A67">
+<meta name="theme-color" content="#7EC8F2">
 <title>Tangga Pintar – Anak Tangga Q</title>
 <style>
 @font-face{font-family:Baloo;src:url(../game/fonts/baloo-2-latin-800-normal.woff2) format("woff2");font-weight:800}
-@font-face{font-family:Nunito;src:url(../game/fonts/nunito-latin-700-normal.woff2) format("woff2");font-weight:700}
 @font-face{font-family:Nunito;src:url(../game/fonts/nunito-latin-800-normal.woff2) format("woff2");font-weight:800}
-:root{--navy:#2B3A67;--ora:#FF8A3D;--grn:#3DBE8B;--yel:#FFD166;--sky:#7EC8F2;--pink:#F28AB2;--pur:#9B8AF2;--cream:#FFF6EC;--red:#EF5B5B}
+:root{--navy:#2B3A67;--ora:#FF8A3D;--grn:#3DBE8B;--yel:#FFD166;--sky:#7EC8F2;--pink:#F28AB2;--pur:#9B8AF2;--cream:#FFF6EC}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:var(--cream);font-family:Nunito,system-ui,sans-serif;color:var(--navy);overflow:hidden;touch-action:manipulation}
+html,body{margin:0;height:100%;font-family:Nunito,system-ui,sans-serif;font-weight:800;color:var(--navy);overflow:hidden;touch-action:manipulation}
+body{background:linear-gradient(#BFE6FB 0%,#E6F6FD 55%,#CFEFC9 55.1%,#B6E3A9 100%)}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.cloud{position:absolute;width:120px;height:40px;background:#fff;border-radius:40px;opacity:.9;animation:drift linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud:before{width:56px;height:56px;left:16px;top:-26px}.cloud:after{width:40px;height:40px;left:58px;top:-16px}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
-h1,h2,.big{font-family:Baloo,Nunito,sans-serif;margin:0}
+h1,h2{font-family:Baloo,Nunito,sans-serif;margin:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.btn{background:var(--ora);color:#fff;font-family:Baloo;font-size:24px;padding:14px 28px;border-radius:20px;border:3px solid var(--navy);box-shadow:0 5px 0 var(--navy);min-height:64px}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--navy)}
-.btn.g{background:var(--grn)}.btn.w{background:#fff;color:var(--navy)}.btn.s{font-size:18px;min-height:48px;padding:8px 18px}
-.top{display:flex;align-items:center;gap:10px;padding:10px 14px;flex:0 0 auto}
-.round{width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);font-size:28px;display:grid;place-items:center;flex:0 0 auto}
+.btn{background:var(--ora);color:#fff;font-family:Baloo;font-size:26px;padding:12px 32px;border-radius:24px;border:4px solid var(--navy);box-shadow:0 6px 0 var(--navy);min-height:68px;animation:breathe 2s ease-in-out infinite}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--navy)}
+.btn.g{background:var(--grn)}.btn.w{background:#fff;color:var(--navy);animation:none}.btn.s{font-size:18px;min-height:48px;padding:6px 18px;animation:none}
+@keyframes breathe{50%{transform:scale(1.05)}}
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px;flex:0 0 auto;z-index:3}
+.round{width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);font-size:26px;display:grid;place-items:center;flex:0 0 auto}
 .round:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px 20px;gap:18px;position:relative;min-height:0}
-.dots{display:flex;gap:6px;flex:1;justify-content:center}
-.dots i{width:14px;height:14px;border-radius:50%;background:#e6dccd;display:block}
-.dots i.on{background:var(--grn)}.dots i.no{background:var(--yel)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px 150px;gap:16px;position:relative;min-height:0}
+/* tangga progres */
+.climb{flex:1;height:56px;position:relative}
+.climb .stp{position:absolute;bottom:0;height:12px;background:#fff;border:3px solid var(--navy);border-radius:5px;transition:background .3s}
+.climb .stp.on{background:var(--yel)}.climb .stp.no{background:#ffd9c2}
+.climb .fox{position:absolute;font-size:26px;transition:left .5s cubic-bezier(.3,1.6,.5,1),bottom .5s cubic-bezier(.3,1.6,.5,1);line-height:1}
+/* kiko */
+.kiko{position:fixed;left:8px;bottom:6px;width:120px;height:130px;z-index:4;transform-origin:50% 100%;pointer-events:none}
+.kiko.jump{animation:kjump .6s}.kiko.sad{animation:ksad .7s}.kiko.idle{animation:kidle 3s ease-in-out infinite}
+@keyframes kjump{30%{transform:translateY(-38px) scale(1.05,.95)}60%{transform:translateY(0) scale(1.1,.9)}100%{transform:none}}
+@keyframes ksad{30%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}}
+@keyframes kidle{50%{transform:translateY(-4px) rotate(1deg)}}
+.kiko .mouth{transform-origin:60px 78px}
+.kiko.talk .mouth{animation:talk .22s infinite alternate}
+@keyframes talk{to{transform:scaleY(2.2)}}
+.bubble{position:fixed;left:122px;bottom:70px;right:12px;max-width:520px;background:#fff;border:3px solid var(--navy);border-radius:20px;padding:10px 14px;font-size:19px;line-height:1.25;z-index:4;box-shadow:0 4px 0 var(--navy);animation:pop .35s}
+.bubble:before{content:"";position:absolute;left:-14px;bottom:16px;border:8px solid transparent;border-right:12px solid var(--navy)}
+/* pilihan */
 .opts{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:760px}
-.opt{width:132px;height:132px;border-radius:26px;background:#fff;border:4px solid var(--navy);box-shadow:0 6px 0 var(--navy);display:grid;place-items:center;font-size:72px;position:relative;line-height:1}
-.opt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--navy)}
-.opt.ok{background:#dff6ea;border-color:var(--grn);box-shadow:0 6px 0 var(--grn)}
-.opt.hint{animation:pulse .7s ease-in-out 3}
-.opt.bad{animation:shake .35s}
-.opt small{position:absolute;bottom:6px;font-size:15px;font-weight:800}
-@keyframes pulse{50%{transform:scale(1.1)}}
-@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
-.card{background:#fff;border:4px solid var(--navy);border-radius:26px;padding:14px 22px;box-shadow:0 6px 0 var(--navy);font-size:64px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:110px}
-.say{font-size:20px;font-weight:800;text-align:center;max-width:620px;line-height:1.3}
-.mascot{font-size:64px;animation:pop .5s}
-.burst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:110px;animation:pop .45s}
-/* map */
-.map{flex:1;overflow-y:auto;padding:6px 14px 30px}
-.tg{background:#fff;border:4px solid var(--navy);border-radius:26px;margin:0 auto 18px;max-width:760px;box-shadow:0 6px 0 var(--navy);overflow:hidden}
-.tg h2{color:#fff;padding:10px 18px;font-size:26px;display:flex;align-items:center;gap:10px}
-.steps{display:flex;flex-wrap:wrap;gap:12px;padding:14px}
-.st{width:86px;height:86px;border-radius:22px;border:3px solid var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;background:#f4efe6;position:relative}
-.st b{font-family:Baloo;font-size:15px}
+.opt{width:128px;height:128px;border-radius:28px;background:#fff;border:4px solid var(--navy);box-shadow:0 7px 0 var(--navy);display:grid;place-items:center;font-size:70px;position:relative;line-height:1;animation:popin .45s backwards,wig 2.6s ease-in-out infinite}
+.opt:nth-child(2){animation-delay:.1s,.4s}.opt:nth-child(3){animation-delay:.2s,.8s}.opt:nth-child(4){animation-delay:.3s,1.2s}
+.opt:active{transform:translateY(5px);box-shadow:0 2px 0 var(--navy)}
+.opt.ok{background:#dff6ea;border-color:var(--grn);box-shadow:0 7px 0 var(--grn);animation:bounce .5s}
+.opt.hint{animation:pulse .6s ease-in-out 4;border-color:var(--grn)}
+.opt.bad{animation:shake .4s}
+.opt small{position:absolute;bottom:4px;font-size:14px}
+@keyframes popin{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15) rotate(5deg)}}
+@keyframes wig{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-4deg)}96%{transform:rotate(4deg)}}
+@keyframes pulse{50%{transform:scale(1.15)}}
+@keyframes bounce{40%{transform:scale(1.25)}70%{transform:scale(.95)}}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-4deg)}60%{transform:translateX(10px) rotate(4deg)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.card{background:#fff;border:4px solid var(--navy);border-radius:28px;padding:12px 20px;box-shadow:0 7px 0 var(--navy);font-size:64px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:104px;animation:pop .4s}
+.train{display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap;justify-content:center}
+.train .car{width:62px;height:62px;background:#fff;border:3px solid var(--navy);border-radius:12px;display:grid;place-items:center;font-size:38px;position:relative;animation:pop .3s backwards}
+.train .car:after{content:"";position:absolute;bottom:-10px;left:8px;width:12px;height:12px;border-radius:50%;background:var(--navy);box-shadow:30px 0 0 var(--navy)}
+.train .car.q{background:var(--yel);animation:pulse 1s infinite}
+.bush{font-size:120px;animation:pop .3s;line-height:1}
+.title{font-size:34px;text-align:center;text-shadow:0 3px 0 #fff}
+/* partikel */
+.pt{position:fixed;pointer-events:none;z-index:9;font-size:28px;will-change:transform}
+/* peta */
+.map{flex:1;overflow-y:auto;padding:4px 12px 150px}
+.world{margin:0 auto 22px;max-width:760px;background:#fffc;border:4px solid var(--navy);border-radius:28px;box-shadow:0 6px 0 var(--navy);overflow:hidden}
+.world h2{color:#fff;padding:8px 16px;font-size:24px;display:flex;gap:8px;align-items:center;text-shadow:0 2px 0 #0003}
+.stairs{display:flex;flex-wrap:wrap;gap:10px;padding:14px;align-items:flex-end}
+.st{width:80px;border-radius:18px;border:3px solid var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:32px;background:#eee;position:relative;padding:8px 0}
+.st b{font-family:Baloo;font-size:14px}
 .st.open{background:#fff;box-shadow:0 4px 0 var(--navy)}
-.st.next{background:var(--yel);animation:pulse 1.4s infinite}
-.st.lock{opacity:.45}
-.st .badge{position:absolute;top:-8px;right:-8px;font-size:22px}
+.st.next{background:var(--yel);animation:pulse 1.2s infinite}
+.st.lock{opacity:.5}
+.st .badge{position:absolute;top:-10px;right:-8px;font-size:22px}
 /* drag */
-.field{position:relative;width:min(760px,100%);flex:1;min-height:320px}
-.drag{position:absolute;font-size:70px;width:96px;height:96px;display:grid;place-items:center;touch-action:none;cursor:grab;z-index:2;line-height:1}
-.drag.lift{transform:scale(1.2);z-index:5}
-.basket{position:absolute;bottom:0;width:180px;height:150px;border:4px dashed var(--navy);border-radius:28px;display:grid;place-items:center;font-size:60px;background:#fff8}
-/* trace */
-svg.trace{width:min(720px,100%);height:300px;touch-action:none;background:#fff;border:4px solid var(--navy);border-radius:26px}
-/* parent */
-.panel{flex:1;overflow-y:auto;padding:10px 18px 40px;max-width:760px;margin:0 auto;width:100%;font-size:17px}
-.panel h2{font-size:26px;margin:12px 0 6px}
+.field{position:relative;width:min(760px,100%);flex:1;min-height:300px}
+.drag{position:absolute;font-size:68px;width:92px;height:92px;display:grid;place-items:center;touch-action:none;cursor:grab;z-index:2;line-height:1;animation:popin .4s backwards}
+.drag.lift{transform:scale(1.25) rotate(-6deg);z-index:5;filter:drop-shadow(0 8px 4px #0003)}
+.basket{position:absolute;bottom:0;width:170px;height:140px;border:4px dashed var(--navy);border-radius:28px;display:grid;place-items:center;font-size:58px;background:#fff9}
+.basket.glow{background:#fff3c4;border-style:solid}
+.critter{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:130px;line-height:1;transition:transform .2s}
+.critter.chomp{animation:chomp .5s}.critter.no{animation:shake .4s}
+@keyframes chomp{30%{transform:translateX(-50%) scale(1.25)}60%{transform:translateX(-50%) scale(.9)}}
+/* balon */
+.sky{position:relative;width:min(760px,100%);flex:1;min-height:320px;overflow:hidden}
+.balloon{position:absolute;bottom:-140px;width:84px;height:104px;border-radius:50% 50% 48% 48%;border:3px solid var(--navy);animation:rise linear forwards}
+.balloon:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:46px;background:var(--navy)}
+.balloon i{position:absolute;left:18px;top:14px;width:16px;height:26px;border-radius:50%;background:#fff8}
+@keyframes rise{to{transform:translateY(calc(-100% - 560px))}}
+/* intip */
+.holes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:min(560px,100%)}
+.hole{height:130px;position:relative;overflow:hidden;border-radius:0 0 60px 60px}
+.hole:after{content:"";position:absolute;bottom:0;left:6%;right:6%;height:34px;background:#6b4a2b;border-radius:50%;z-index:0}
+.hole .an{position:absolute;left:0;right:0;bottom:-110px;font-size:76px;text-align:center;transition:bottom .35s cubic-bezier(.3,1.6,.5,1);z-index:1;line-height:1}
+.hole .an.up{bottom:14px}
+.hole .grass{position:absolute;bottom:0;left:0;right:0;height:26px;background:#5ec26a;border-radius:14px 14px 0 0;z-index:2}
+/* jiplak */
+svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;border:4px solid var(--navy);border-radius:28px;box-shadow:0 6px 0 var(--navy)}
+/* ortu */
+.panel{flex:1;overflow-y:auto;padding:10px 18px 40px;max-width:760px;margin:0 auto;width:100%;font-size:17px;background:#fffe;border-radius:24px 24px 0 0}
+.panel h2{font-size:24px;margin:14px 0 6px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:2px dashed #e6dccd;gap:10px}
-.tag{font-size:13px;font-weight:800;padding:4px 10px;border-radius:12px;white-space:nowrap}
+.tag{font-size:13px;padding:4px 10px;border-radius:12px;white-space:nowrap}
 .t0{background:#eee}.t1{background:#fff1c9}.t2{background:#d6f3e4}.t3{background:#ffe0e0}
 .keypad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
-.keypad button{height:64px;border-radius:16px;background:#fff;border:3px solid var(--navy);font-family:Baloo;font-size:28px}
-.note{font-size:15px;opacity:.8;line-height:1.45}
-@media (max-width:520px){.opt{width:104px;height:104px;font-size:56px}.card{font-size:48px}.drag{font-size:56px;width:80px;height:80px}.basket{width:140px;height:120px}}
+.keypad button{height:62px;border-radius:16px;background:#fff;border:3px solid var(--navy);font-family:Baloo;font-size:28px}
+.note{font-size:15px;opacity:.85;line-height:1.45;font-weight:700}
+.sticker{font-size:120px;animation:spin 1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes spin{0%{transform:scale(0) rotate(-360deg)}100%{transform:none}}
+@media (max-width:520px){.opt{width:100px;height:100px;font-size:54px}.card{font-size:46px}.drag{font-size:54px;width:76px;height:76px}.basket{width:130px;height:110px}.kiko{width:96px;height:104px}.bubble{left:100px;font-size:17px;bottom:56px}.stage{padding-bottom:130px}.hole{height:110px}.hole .an{font-size:60px}}
 </style>
 </head>
 <body>
+<div id="sky"></div>
 <div id="app"></div>
 <script>
 "use strict";
+const LINES = {"praise0": "Hebat sekali!", "praise1": "Wah, pintar!", "praise2": "Betul! Kamu keren!", "praise3": "Yeay, berhasil!", "praise4": "Mantap! Tepuk tangan untukmu!", "praise5": "Luar biasa!", "praise6": "Kamu jago banget!", "praise7": "Betul sekali, sayang!", "praise8": "Wow, cepat sekali!", "praise9": "Bagus! Kamu teliti!", "praise10": "Hore! Benar!", "praise11": "Aku bangga sama kamu!", "praise12": "Pintarnya!", "praise13": "Kamu memang hebat!", "praise14": "Tos dulu! Betul!", "praise15": "Keren! Matamu jeli sekali!", "praise16": "Nah, itu dia! Hebat!", "praise17": "Super! Kamu berhasil!", "praise18": "Bintang untukmu!", "praise19": "Kamu belajar dengan sungguh-sungguh. Hebat!", "praise20": "Wah, kamu makin pintar!", "praise21": "Asyik, benar lagi!", "praise22": "Sip! Jawabanmu tepat!", "praise23": "Hebat! Terus semangat ya!", "praise24": "Cerdas sekali!", "enc0": "Tidak apa-apa, kita coba lagi ya.", "enc1": "Hampir benar! Ayo coba sekali lagi.", "enc2": "Salah itu biasa, kita belajar bersama.", "enc3": "Pelan-pelan saja, kamu pasti bisa.", "enc4": "Wah, hampir! Lihat baik-baik ya.", "enc5": "Tidak apa-apa. Coba lihat yang ini.", "tryright": "Sekarang coba ketuk yang benar.", "go": "Ayo!", "look": "Lihat baik-baik!", "hide": "Sembunyi! Tadi ada berapa?", "welcome": "Halo! Aku Kiko si rubah. Ayo naik tangga bersamaku!", "map": "Pilih anak tangga yang bersinar, yuk!", "locked": "Selesaikan anak tangga sebelumnya dulu ya.", "placeintro": "Aku mau kenalan dulu. Ada enam tebakan seru. Salah juga tidak apa-apa!", "placegood": "Wah, kamu sudah pintar! Ayo naik tangga yang lebih tinggi.", "placestart": "Ayo kita mulai dari anak tangga pertama. Pelan-pelan saja.", "examintro": "Sekarang tantangan naik tangga! Coba sendiri ya. Ayah dan Bunda cukup melihat.", "pass": "Hore! Kamu naik satu anak tangga! Aku bangga sekali!", "star": "Wah, bintang emas! Kamu sudah benar-benar bisa!", "almost": "Hampir sampai! Besok kita latihan lagi ya. Kamu hebat sudah mencoba.", "done": "Belajar hari ini selesai! Sekarang matikan layarnya, dan lakukan misi bersama Ayah atau Bunda.", "rest": "Matanya istirahat dulu ya. Ayo main tanpa layar!", "together": "Waktunya main bersama Ayah atau Bunda!", "review": "Ingat ini? Kita ulang sebentar, ya.", "trace": "Taruh jarimu di titik hijau, lalu ikuti jalannya sampai ke bintang.", "tracestart": "Mulai dari titik hijau ya.", "tracemore": "Terus sampai bintang! Coba lagi dari titik hijau.", "traceoff": "Sampai! Lain kali coba tetap di jalannya ya.", "pop": "Pecahkan semua balon yang benar!", "feed": "Beri makan temanmu! Seret makanannya.", "tap_merah": "Ketuk yang merah.", "is_merah": "Ini warna merah.", "pop_merah": "Pecahkan balon merah!", "tap_kuning": "Ketuk yang kuning.", "is_kuning": "Ini warna kuning.", "pop_kuning": "Pecahkan balon kuning!", "tap_biru": "Ketuk yang biru.", "is_biru": "Ini warna biru.", "pop_biru": "Pecahkan balon biru!", "tap_hijau": "Ketuk yang hijau.", "is_hijau": "Ini warna hijau.", "pop_hijau": "Pecahkan balon hijau!", "tap_oranye": "Ketuk yang oranye.", "is_oranye": "Ini warna oranye.", "pop_oranye": "Pecahkan balon oranye!", "tap_ungu": "Ketuk yang ungu.", "is_ungu": "Ini warna ungu.", "pop_ungu": "Pecahkan balon ungu!", "tap_lingkaran": "Ketuk lingkaran.", "is_lingkaran": "Ini lingkaran.", "tap_segitiga": "Ketuk segitiga.", "is_segitiga": "Ini segitiga.", "tap_persegi": "Ketuk persegi.", "is_persegi": "Ini persegi.", "tap_bintang": "Ketuk bintang.", "is_bintang": "Ini bintang.", "tap_besar": "Ketuk yang paling besar.", "is_besar": "Ini yang paling besar.", "tap_kecil": "Ketuk yang paling kecil.", "is_kecil": "Ini yang paling kecil.", "same": "Cari yang sama dengan ini.", "is_same": "Ini yang sama!", "pair": "Mana pasangannya?", "pair0": "Pasangannya: gembok dan kunci.", "pair1": "Pasangannya: ayam dan telur.", "pair2": "Pasangannya: lebah dan madu.", "pair3": "Pasangannya: monyet dan pisang.", "pair4": "Pasangannya: kelinci dan wortel.", "pair5": "Pasangannya: hujan dan payung.", "pair6": "Pasangannya: sikat gigi dan gigi.", "pair7": "Pasangannya: sapi dan susu.", "pair8": "Pasangannya: kaus kaki dan sepatu.", "pair9": "Pasangannya: pensil dan buku.", "sort_col": "Merah ke keranjang merah, kuning ke keranjang kuning.", "sort_kind": "Buah ke keranjang buah, hewan ke keranjang hewan.", "into_merah": "Ini masuk keranjang merah.", "into_kuning": "Ini masuk keranjang kuning.", "into_buah": "Ini masuk keranjang buah.", "into_hewan": "Ini masuk keranjang hewan.", "basket": "Seret ke keranjang!", "next": "Apa berikutnya?", "is_next": "Polanya berulang. Berikutnya yang ini.", "tapan0": "Ketuk kucing.", "isan0": "Ini kucing.", "who0": "Siapa yang bilang… meong?", "says0": "Kucing bilang meong!", "tapan1": "Ketuk anjing.", "isan1": "Ini anjing.", "who1": "Siapa yang bilang… guk guk?", "says1": "Anjing bilang guk guk!", "tapan2": "Ketuk ayam.", "isan2": "Ini ayam.", "who2": "Siapa yang bilang… kukuruyuk?", "says2": "Ayam bilang kukuruyuk!", "tapan3": "Ketuk sapi.", "isan3": "Ini sapi.", "who3": "Siapa yang bilang… mooo?", "says3": "Sapi bilang mooo!", "tapan4": "Ketuk kambing.", "isan4": "Ini kambing.", "who4": "Siapa yang bilang… embeek?", "says4": "Kambing bilang embeek!", "tapan5": "Ketuk bebek.", "isan5": "Ini bebek.", "who5": "Siapa yang bilang… kwek kwek?", "says5": "Bebek bilang kwek kwek!", "tapan6": "Ketuk burung.", "isan6": "Ini burung.", "who6": "Siapa yang bilang… cuit cuit?", "says6": "Burung bilang cuit cuit!", "tapan7": "Ketuk katak.", "isan7": "Ini katak.", "who7": "Siapa yang bilang… kung kong?", "says7": "Katak bilang kung kong!", "tapan8": "Ketuk singa.", "isan8": "Ini singa.", "who8": "Siapa yang bilang… aum?", "says8": "Singa bilang aum!", "tapan9": "Ketuk babi hutan.", "isan9": "Ini babi hutan.", "who9": "Siapa yang bilang… grok grok?", "says9": "Babi hutan bilang grok grok!", "fly": "Ketuk yang bisa terbang.", "flies0": "Burung bisa terbang!", "flies1": "Kupu-kupu bisa terbang!", "flies2": "Lebah bisa terbang!", "flies3": "Pesawat bisa terbang!", "was1": "Tadi ada satu!", "was2": "Tadi ada dua!", "was3": "Tadi ada tiga!", "w0": "bus.", "w1": "helikopter.", "w2": "ikan.", "w3": "kupu-kupu.", "w4": "susu.", "w5": "semangka.", "w6": "topi.", "w7": "kereta api.", "w8": "bola.", "w9": "pesawat terbang.", "w10": "roti.", "w11": "kura-kura.", "w12": "kaki.", "w13": "kacamata.", "w14": "sapi.", "w15": "gajah besar.", "longer": "Mana kata yang lebih panjang?", "shorter": "Mana kata yang lebih pendek?", "islong": "Kata ini lebih panjang.", "isshort": "Kata ini lebih pendek.", "intro_t0-1": "Ayo kita bantu membereskan! Seret benda ke keranjang ya.", "intro_t0-2": "Dunia ini penuh warna! Ayo kenalan dengan warna.", "intro_t0-3": "Ada lingkaran, segitiga, dan persegi. Ayo cari bentuknya!", "intro_t0-4": "Lihat gambar di atas. Cari yang kembar!", "intro_t0-5": "Ada yang besar, ada yang kecil. Ayo bandingkan!", "intro_t0-6": "Setiap benda punya pasangan. Ayo kita jodohkan!", "intro_t0-7": "Masukkan benda ke keranjang yang cocok ya.", "intro_t0-8": "Pola itu berulang-ulang. Tebak apa yang datang berikutnya!", "intro_t0-9": "Dengarkan baik-baik, lalu lakukan!", "intro_t0-10": "Ayo menggambar jalan dengan jarimu!", "intro_t2-1": "Lihat cepat! Benda akan muncul sebentar, lalu sembunyi.", "intro_t2-2": "Sekarang sampai tiga. Mata elang, siap?", "intro_t4-1": "Dengarkan suaranya. Siapa yang bersuara?", "intro_t4-2": "Ada kata pendek, ada kata panjang. Dengarkan ya.", "tog_t0-1": "Coba tunjuk, ada benda apa saja di dekatmu?", "tog_t0-2": "Baju Ayah atau Bunda hari ini warnanya apa?", "tog_t0-3": "Coba gambar lingkaran di udara pakai jari!", "tog_t0-4": "Cari dua benda yang sama di sekitarmu!", "tog_t0-5": "Siapa yang lebih besar, kamu atau Ayah?", "tog_t0-6": "Sendok pasangannya apa, ya?", "tog_t0-7": "Mainanmu biasanya dikumpulkan di mana?", "tog_t0-8": "Tepuk, hentak, tepuk, hentak! Ikuti polanya bersama.", "tog_t0-9": "Ayah atau Bunda, beri satu perintah. Misalnya, sentuh hidung!", "tog_t0-10": "Gambar garis panjang di punggung Ayah atau Bunda dengan jari.", "tog_t2-1": "Ayah atau Bunda angkat jari. Berapa jarinya?", "tog_t2-2": "Taruh beberapa sendok. Ada berapa?", "tog_t4-1": "Tirukan suara hewan favoritmu!", "tog_t4-2": "Sebutkan namamu sambil bertepuk!"};
 /* ================= dasar ================= */
 const $app = document.getElementById("app");
 const h = (tag, attrs = {}, ...kids) => {
@@ -81,7 +131,7 @@ const h = (tag, attrs = {}, ...kids) => {
     if (k === "class") e.className = v; else if (k === "style") e.style.cssText = v;
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v);
   }
-  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  for (const c of kids.flat(3)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
   return e;
 };
 const svgNS = "http://www.w3.org/2000/svg";
@@ -94,53 +144,120 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const today = () => new Date().toISOString().slice(0, 10);
 const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 
-/* ================= suara ================= */
-let VOICE = null;
-function pickVoice() {
-  const vs = speechSynthesis.getVoices();
-  VOICE = vs.find((v) => /id[-_]ID/i.test(v.lang) && /female|wanita|google/i.test(v.name)) || vs.find((v) => /^id/i.test(v.lang)) || null;
+for (let i = 0; i < 4; i++) document.getElementById("sky").append(h("div", { class: "cloud", style: `top:${4 + i * 9}%;animation-duration:${40 + i * 17}s;animation-delay:-${i * 13}s;transform:scale(${.6 + i * .15})` }));
+
+/* ================= Kiko (pemandu) ================= */
+function kikoSVG() {
+  const s = S("svg", { viewBox: "0 0 120 130", class: "kiko idle" });
+  s.innerHTML = `<ellipse cx="60" cy="126" rx="34" ry="5" fill="#0002"/>
+  <path d="M84 104 q30 -6 26 -36 q-4 18 -24 22z" fill="#FF8A3D" stroke="#2B3A67" stroke-width="3"/><path d="M104 74 q6 -4 6 -8 q2 10 -4 14z" fill="#fff"/>
+  <ellipse cx="60" cy="104" rx="26" ry="22" fill="#FF8A3D" stroke="#2B3A67" stroke-width="3"/><ellipse cx="60" cy="110" rx="14" ry="13" fill="#fff"/>
+  <path d="M24 30 L30 4 L48 24 Z" fill="#FF8A3D" stroke="#2B3A67" stroke-width="3" stroke-linejoin="round"/><path d="M96 30 L90 4 L72 24 Z" fill="#FF8A3D" stroke="#2B3A67" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 24 L32 12 L41 22Z M90 24 L88 12 L79 22Z" fill="#2B3A67"/>
+  <ellipse cx="60" cy="54" rx="40" ry="34" fill="#FF8A3D" stroke="#2B3A67" stroke-width="3"/>
+  <path d="M22 60 q16 26 38 26 q22 0 38 -26 q-14 8 -38 8 q-24 0 -38 -8z" fill="#fff"/>
+  <circle cx="44" cy="50" r="6" fill="#2B3A67"/><circle cx="76" cy="50" r="6" fill="#2B3A67"/><circle cx="46" cy="48" r="2" fill="#fff"/><circle cx="78" cy="48" r="2" fill="#fff"/>
+  <ellipse cx="30" cy="62" rx="7" ry="4" fill="#F28AB2" opacity=".7"/><ellipse cx="90" cy="62" rx="7" ry="4" fill="#F28AB2" opacity=".7"/>
+  <ellipse cx="60" cy="64" rx="6" ry="4" fill="#2B3A67"/>
+  <ellipse class="mouth" cx="60" cy="76" rx="7" ry="3" fill="#C2414B" stroke="#2B3A67" stroke-width="2"/>`;
+  return s;
 }
+let KIKO = null, BUBBLE = null;
+function showKiko(on = true) {
+  if (!KIKO) { KIKO = kikoSVG(); document.body.append(KIKO); }
+  KIKO.style.display = on ? "" : "none"; if (!on && BUBBLE) { BUBBLE.remove(); BUBBLE = null; }
+}
+function kikoAct(cls) { if (!KIKO) return; KIKO.classList.remove("jump", "sad", "idle"); void KIKO.getBoundingClientRect(); KIKO.classList.add(cls); setTimeout(() => { KIKO.classList.remove(cls); KIKO.classList.add("idle"); }, 800); }
+function bubble(text) {
+  if (BUBBLE) BUBBLE.remove();
+  if (!text || !KIKO || KIKO.style.display === "none") return;
+  BUBBLE = h("div", { class: "bubble" }, text); document.body.append(BUBBLE);
+}
+
+/* ================= suara ================= */
+const cache = {};
+let curAudio = null, lastKeys = [];
+let VOICE = null;
+function pickVoice() { const vs = speechSynthesis.getVoices(); VOICE = vs.find((v) => /^id/i.test(v.lang)) || null; }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-let lastSay = "";
-function say(text, { rate = 0.92 } = {}) {
-  lastSay = text;
+function stopVoice() { if (curAudio) { curAudio.pause(); curAudio = null; } try { speechSynthesis.cancel(); } catch (e) {} KIKO?.classList.remove("talk"); }
+function playOne(key) {
   return new Promise((res) => {
-    if (!("speechSynthesis" in window) || !ST.settings.voice) return res();
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "id-ID"; if (VOICE) u.voice = VOICE; u.rate = rate; u.pitch = 1.1;
-    let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    u.onend = fin; u.onerror = fin; setTimeout(fin, 900 + text.length * 90);
-    speechSynthesis.speak(u);
+    const text = LINES[key] || key;
+    if (!ST.settings.voice) return res();
+    let a = cache[key]; if (!a) { a = cache[key] = new Audio(`audio/${key}.mp3`); a.preload = "auto"; }
+    let done = false; const fin = () => { if (!done) { done = true; KIKO?.classList.remove("talk"); res(); } };
+    const tts = () => {
+      if (!("speechSynthesis" in window)) return fin();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "id-ID"; if (VOICE) u.voice = VOICE; u.rate = .95; u.pitch = 1.15;
+      u.onend = fin; u.onerror = fin; setTimeout(fin, 1200 + text.length * 85); speechSynthesis.speak(u);
+    };
+    a.currentTime = 0; curAudio = a; KIKO?.classList.add("talk");
+    a.onended = fin; a.onerror = () => { if (!done) tts(); };
+    const p = a.play(); if (p) p.catch(() => { if (!done) tts(); });
+    setTimeout(fin, 9000);
   });
 }
+async function say(keys, text) {
+  keys = [].concat(keys); lastKeys = keys; stopVoice();
+  bubble(text ?? keys.map((k) => LINES[k] || k).join(" "));
+  for (const k of keys) { if (lastKeys !== keys) return; await playOne(k); }
+}
+const preload = (keys) => keys.forEach((k) => { if (!cache[k]) { const a = (cache[k] = new Audio(`audio/${k}.mp3`)); a.preload = "auto"; } });
 let AC = null;
-function tone(seq) {
+function tone(seq, type = "triangle", vol = .22) {
   if (!ST.settings.sound) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     let t = AC.currentTime;
-    for (const [f, d] of seq) {
+    for (const [f, d, f2] of seq) {
       const o = AC.createOscillator(), g = AC.createGain();
-      o.type = "triangle"; o.frequency.value = f; o.connect(g); g.connect(AC.destination);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.start(t); o.stop(t + d + 0.02); t += d * 0.8;
+      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      o.connect(g); g.connect(AC.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.start(t); o.stop(t + d + 0.02); t += d * 0.75;
     }
   } catch (e) {}
 }
-const ding = () => tone([[660, .12], [880, .12], [1320, .22]]);
-const soft = () => tone([[392, .18], [330, .22]]);
-const fanfare = () => tone([[523, .15], [659, .15], [784, .15], [1046, .4]]);
+const sfx = {
+  ding: () => tone([[784, .1], [988, .1], [1319, .25]]),
+  boing: () => tone([[300, .25, 120]], "sine", .3),
+  pop: () => tone([[900, .06, 200]], "square", .12),
+  whoosh: () => tone([[200, .25, 900]], "sine", .12),
+  step: () => tone([[523, .08], [659, .1]], "sine", .2),
+  fanfare: () => tone([[523, .14], [659, .14], [784, .14], [1046, .18], [784, .1], [1046, .5]]),
+  tap: () => tone([[600, .05]], "sine", .12),
+};
+let lastPraise = -1;
+function praiseKey() { let i; do i = rnd(25); while (i === lastPraise); lastPraise = i; return "praise" + i; }
+const encKey = () => "enc" + rnd(6);
+
+/* ================= efek ================= */
+function burst(x, y, n = 14, set = ["⭐", "✨", "💛", "🎉", "🌟"]) {
+  for (let i = 0; i < n; i++) {
+    const p = h("div", { class: "pt" }, pick(set)); document.body.append(p);
+    const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 140;
+    p.style.left = x - 14 + "px"; p.style.top = y - 14 + "px";
+    p.animate([{ transform: "translate(0,0) scale(.4)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 40}px) scale(1.2) rotate(${rnd(360)}deg)`, opacity: 0 }], { duration: 800 + rnd(400), easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = () => p.remove();
+  }
+}
+const center = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function confettiRain() {
+  for (let i = 0; i < 60; i++) {
+    const p = h("div", { class: "pt" }, pick(["🎉", "⭐", "🎈", "🌟", "💖", "🍬"])); document.body.append(p);
+    p.style.left = rnd(innerWidth) + "px"; p.style.top = "-40px";
+    p.animate([{ transform: "translateY(0) rotate(0)" }, { transform: `translateY(${innerHeight + 80}px) rotate(${rnd(720)}deg)` }], { duration: 1800 + rnd(1600), delay: rnd(800), easing: "ease-in" }).onfinish = () => p.remove();
+  }
+}
 
 /* ================= penyimpanan ================= */
 const KEY = "tanggaPintar.v1";
-function fresh() { return { v: 1, kid: null, placed: false, prog: {}, settings: { voice: true, sound: true, sessions: 1 }, sessionsToday: { d: "", n: 0 }, log: [] }; }
+function fresh() { return { v: 2, kid: null, placed: false, prog: {}, settings: { voice: true, sound: true, sessions: 1 }, sessionsToday: { d: "", n: 0 }, log: [], stickers: [] }; }
 let ST;
 try { ST = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { ST = fresh(); }
+ST.stickers = ST.stickers || [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
 const P = (id) => (ST.prog[id] = ST.prog[id] || { passes: [], tries: 0, review: null, best: 0 });
-
-/* status: 0 belum, 1 sedang belajar (lulus 1 hari), 2 sudah bisa (2 hari berbeda), 3 perlu diulang */
 function status(id) {
   const p = ST.prog[id]; if (!p) return 0;
   if (p.review === "ulang") return 3;
@@ -149,456 +266,499 @@ function status(id) {
 }
 const passedOnce = (id) => (ST.prog[id]?.passes || []).length > 0;
 
-/* ================= bank benda ================= */
+/* ================= bank ================= */
 const COL = { merah: "#EF5B5B", kuning: "#FFD166", biru: "#4FA3E3", hijau: "#3DBE8B", oranye: "#FF8A3D", ungu: "#9B8AF2" };
-const ANIMALS = [["kucing", "🐱", "meong"], ["anjing", "🐶", "guk guk"], ["ayam", "🐔", "kukuruyuk"], ["sapi", "🐮", "mooo"], ["kambing", "🐐", "embeek"], ["bebek", "🦆", "kwek kwek"], ["burung", "🐦", "cuit cuit"], ["katak", "🐸", "kung kong"], ["singa", "🦁", "aum"], ["babi hutan", "🐗", "grok grok"]];
+const ANIMALS = [["kucing", "🐱"], ["anjing", "🐶"], ["ayam", "🐔"], ["sapi", "🐮"], ["kambing", "🐐"], ["bebek", "🦆"], ["burung", "🐦"], ["katak", "🐸"], ["singa", "🦁"], ["babi hutan", "🐗"]];
 const FLY = [["burung", "🐦"], ["kupu-kupu", "🦋"], ["lebah", "🐝"], ["pesawat", "✈️"]];
-const NOFLY = [["kucing", "🐱"], ["ikan", "🐟"], ["mobil", "🚗"], ["sapi", "🐮"], ["kura-kura", "🐢"], ["rumah", "🏠"]];
+const NOFLY = ["🐱", "🐟", "🚗", "🐮", "🐢", "🏠"];
 const OBJ = ["🍎", "🍌", "⚽", "🚗", "🐟", "🌸", "⭐", "🎈", "🧸", "🍓", "🐤", "🥕"];
-const PAIRS = [["🔒", "🔑", "gembok dan kunci"], ["🐔", "🥚", "ayam dan telur"], ["🐝", "🍯", "lebah dan madu"], ["🐒", "🍌", "monyet dan pisang"], ["🐰", "🥕", "kelinci dan wortel"], ["🌧️", "☂️", "hujan dan payung"], ["🪥", "🦷", "sikat gigi dan gigi"], ["🐄", "🥛", "sapi dan susu"], ["🧦", "👟", "kaus kaki dan sepatu"], ["✏️", "📓", "pensil dan buku"]];
-const RED = [["apel", "🍎"], ["stroberi", "🍓"], ["ceri", "🍒"], ["tomat", "🍅"]];
-const YELLOW = [["pisang", "🍌"], ["jagung", "🌽"], ["lemon", "🍋"], ["anak ayam", "🐤"]];
-const FRUIT = [["apel", "🍎"], ["pisang", "🍌"], ["anggur", "🍇"], ["semangka", "🍉"], ["jeruk", "🍊"]];
-const ANIM2 = [["kucing", "🐱"], ["sapi", "🐮"], ["ayam", "🐔"], ["ikan", "🐟"], ["kelinci", "🐰"]];
-const WORDLEN = [[["bus", "🚌"], ["helikopter", "🚁"]], [["ikan", "🐟"], ["kupu-kupu", "🦋"]], [["susu", "🥛"], ["semangka", "🍉"]], [["topi", "🧢"], ["kereta api", "🚆"]], [["bola", "⚽"], ["pesawat terbang", "✈️"]], [["roti", "🍞"], ["kura-kura", "🐢"]], [["kaki", "🦶"], ["kacamata", "👓"]], [["sapi", "🐮"], ["gajah besar", "🐘"]]];
-const PRAISE = ["Hebat!", "Pintar!", "Betul!", "Keren!", "Mantap!"];
+const PAIRS = [["🔒", "🔑"], ["🐔", "🥚"], ["🐝", "🍯"], ["🐒", "🍌"], ["🐰", "🥕"], ["🌧️", "☂️"], ["🪥", "🦷"], ["🐄", "🥛"], ["🧦", "👟"], ["✏️", "📓"]];
+const FEEDABLE = [3, 4, 1]; /* monyet-pisang, kelinci-wortel, ayam-telur? (pakai indeks PAIRS yang 'makan') */
+const RED = ["🍎", "🍓", "🍒", "🍅"], YELLOW = ["🍌", "🌽", "🍋", "🐤"];
+const FRUIT = ["🍎", "🍌", "🍇", "🍉", "🍊"], ANIM2 = ["🐱", "🐮", "🐔", "🐟", "🐰"];
+const WORDLEN = [[0, "🚌", 1, "🚁"], [2, "🐟", 3, "🦋"], [4, "🥛", 5, "🍉"], [6, "🧢", 7, "🚆"], [8, "⚽", 9, "✈️"], [10, "🍞", 11, "🐢"], [12, "🦶", 13, "👓"], [14, "🐮", 15, "🐘"]];
 
-function shapeSVG(kind, color, size = 90) {
+function shapeSVG(kind, color, size = 88) {
   const s = S("svg", { viewBox: "0 0 100 100", width: size, height: size });
   const st = { fill: color, stroke: "#2B3A67", "stroke-width": 6, "stroke-linejoin": "round" };
   let el;
-  if (kind === "lingkaran") el = S("circle", { cx: 50, cy: 50, r: 40, ...st });
-  else if (kind === "segitiga") el = S("polygon", { points: "50,10 92,88 8,88", ...st });
+  if (kind === "segitiga") el = S("polygon", { points: "50,10 92,88 8,88", ...st });
   else if (kind === "persegi") el = S("rect", { x: 12, y: 12, width: 76, height: 76, rx: 6, ...st });
   else if (kind === "bintang") { let p = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 18 : 42; p += `${50 + r * Math.cos(a)},${52 + r * Math.sin(a)} `; } el = S("polygon", { points: p, ...st }); }
   else el = S("circle", { cx: 50, cy: 50, r: 40, ...st });
-  s.append(el); return s;
+  s.append(el);
+  s.append(S("circle", { cx: 38, cy: 40, r: 5, fill: "#2B3A67" })); s.append(S("circle", { cx: 62, cy: 40, r: 5, fill: "#2B3A67" }));
+  s.append(S("path", { d: "M40 58 q10 9 20 0", stroke: "#2B3A67", "stroke-width": 4, fill: "none", "stroke-linecap": "round" }));
+  return s;
 }
-function dotsCard(n, size = 96) {
+function dotsCard(n, size = 92) {
   const s = S("svg", { viewBox: "0 0 100 100", width: size, height: size });
-  const layouts = { 1: [[50, 50]], 2: [[30, 50], [70, 50]], 3: [[25, 72], [50, 28], [75, 72]], 4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]] };
-  for (const [x, y] of layouts[n]) s.append(S("circle", { cx: x, cy: y, r: 11, fill: "#FF8A3D", stroke: "#2B3A67", "stroke-width": 4 }));
+  const L = { 1: [[50, 50]], 2: [[30, 50], [70, 50]], 3: [[25, 72], [50, 28], [75, 72]] };
+  for (const [x, y] of L[n]) s.append(S("circle", { cx: x, cy: y, r: 12, fill: "#FF8A3D", stroke: "#2B3A67", "stroke-width": 4 }));
   return s;
 }
 
-/* ================= kurikulum (generator soal) ================= */
-/* lv: 1 mudah, 2 sedang, 3 sulit. Ujian memakai lv 2. */
+/* ================= kurikulum =================
+   setiap soal: { type, say:[kunci suara], ... , explain:[kunci] } ; lv 1-3 ; ujian lv 2 */
 const nOpt = (lv) => [2, 3, 4][lv - 1];
-const choose = (o) => ({ type: "choose", ...o });
-
 const UNITS = {
-  /* ---------- Tangga 0 ---------- */
   "t0-1": { name: "Sentuh dan seret", icon: "👆", mission: "Ajak si kecil memasukkan 5 mainan ke keranjang sungguhan sambil menghitung bersama.",
-    intro: "Halo! Ayo kita bantu membereskan. Seret benda ke keranjang ya.",
-    gen: (lv) => ({ type: "drag", mode: "basket", items: sample(OBJ, lv), prompt: lv === 1 ? "Seret ke keranjang!" : "Seret semuanya ke keranjang!" }) },
+    gen: (lv) => ({ type: "drag", mode: "basket", items: sample(OBJ, lv + 1), say: ["basket"] }) },
   "t0-2": { name: "Warna", icon: "🎨", mission: "Cari 3 benda berwarna merah di rumah bersama Ayah atau Bunda.",
-    intro: "Ayo kenalan dengan warna. Dengarkan, lalu ketuk warnanya.",
-    gen: (lv) => { const names = sample(lv === 3 ? Object.keys(COL) : ["merah", "kuning", "biru", "hijau"], nOpt(lv)); const ans = pick(names);
-      return choose({ prompt: `Ketuk yang ${ans}.`, options: names.map((n) => ({ el: () => shapeSVG(pick(["lingkaran", "persegi"]), COL[n]), ok: n === ans })), explain: `Ini warna ${ans}.` }); } },
+    gen: (lv) => { const names = sample(lv === 3 ? Object.keys(COL) : ["merah", "kuning", "biru", "hijau"], nOpt(lv)); const ans = names[0];
+      if (Math.random() < .5) return { type: "balloons", color: ans, others: names.slice(1).length ? names.slice(1) : ["biru"], targets: lv + 1, say: ["pop_" + ans], explain: ["is_" + ans] };
+      return { type: "choose", say: ["tap_" + ans], options: shuffle(names).map((n) => ({ el: () => shapeSVG(pick(["lingkaran", "persegi"]), COL[n]), ok: n === ans })), explain: ["is_" + ans] }; } },
   "t0-3": { name: "Bentuk", icon: "🔺", mission: "Cari benda berbentuk lingkaran di rumah: piring, jam, tutup gelas.",
-    intro: "Ada lingkaran, segitiga, dan persegi. Ayo cari bentuknya.",
-    gen: (lv) => { const k = sample(lv === 3 ? ["lingkaran", "segitiga", "persegi", "bintang"] : ["lingkaran", "segitiga", "persegi"], Math.min(nOpt(lv), lv === 3 ? 4 : 3)); const ans = pick(k); const c = lv === 1 ? null : true;
-      return choose({ prompt: `Ketuk ${ans}.`, options: k.map((n) => ({ el: () => shapeSVG(n, c ? pick(Object.values(COL)) : "#7EC8F2"), ok: n === ans })), explain: `Ini ${ans}.` }); } },
+    gen: (lv) => { const k = sample(lv === 3 ? ["lingkaran", "segitiga", "persegi", "bintang"] : ["lingkaran", "segitiga", "persegi"], Math.min(nOpt(lv), lv === 3 ? 4 : 3)); const ans = k[0];
+      return { type: "choose", say: ["tap_" + ans], options: shuffle(k).map((n) => ({ el: () => shapeSVG(n, lv === 1 ? "#7EC8F2" : pick(Object.values(COL))), ok: n === ans })), explain: ["is_" + ans] }; } },
   "t0-4": { name: "Sama dan beda", icon: "👯", mission: "Main cari pasangan kaus kaki dari keranjang cucian.",
-    intro: "Lihat gambar di atas. Cari yang sama persis.",
     gen: (lv) => { const set = sample(OBJ, nOpt(lv)); const ans = set[0];
-      return choose({ prompt: "Cari yang sama.", show: ans, options: shuffle(set).map((e) => ({ el: e, ok: e === ans })), explain: "Ini yang sama." }); } },
+      return { type: "choose", say: ["same"], show: ans, options: shuffle(set).map((e) => ({ el: e, ok: e === ans })), explain: ["is_same"] }; } },
   "t0-5": { name: "Besar dan kecil", icon: "🐘", mission: "Susun 3 benda dari yang paling kecil sampai paling besar: sendok, piring, panci.",
-    intro: "Ada yang besar, ada yang kecil. Ayo kita bandingkan.",
-    gen: (lv) => { const e = pick(OBJ); const sizes = shuffle([40, 64, 96, 120].slice(0, nOpt(lv) < 3 ? 2 : 3).concat(nOpt(lv) === 4 ? [] : [])); const big = Math.random() < .5;
-      const target = big ? Math.max(...sizes) : Math.min(...sizes);
-      return choose({ prompt: big ? "Ketuk yang paling besar." : "Ketuk yang paling kecil.", options: sizes.map((sz) => ({ el: () => h("span", { style: `font-size:${sz * .75}px` }, e), ok: sz === target })), explain: big ? "Ini yang paling besar." : "Ini yang paling kecil." }); } },
+    gen: (lv) => { const e = pick(OBJ); const sizes = shuffle(lv === 1 ? [36, 96] : lv === 2 ? [36, 64, 96] : [44, 60, 78, 96]); const big = Math.random() < .5; const t = big ? Math.max(...sizes) : Math.min(...sizes);
+      return { type: "choose", say: [big ? "tap_besar" : "tap_kecil"], options: sizes.map((sz) => ({ el: () => h("span", { style: `font-size:${sz * .8}px` }, e), ok: sz === t })), explain: [big ? "is_besar" : "is_kecil"] }; } },
   "t0-6": { name: "Pasangan", icon: "🔑", mission: "Tanya si kecil: sepatu pasangannya apa? Piring pasangannya apa?",
-    intro: "Setiap benda punya pasangan. Ayo kita jodohkan.",
-    gen: (lv) => { const ps = sample(PAIRS, nOpt(lv)); const [a, b, word] = ps[0];
-      return choose({ prompt: "Mana pasangannya?", show: a, options: shuffle(ps).map((p) => ({ el: p[1], ok: p[1] === b })), explain: `Pasangannya: ${word}.` }); } },
+    gen: (lv) => { const idx = sample(PAIRS.map((_, i) => i), nOpt(lv)); const i0 = idx[0];
+      if (Math.random() < .55) return { type: "feed", who: PAIRS[i0][0], foods: shuffle(idx).map((i) => ({ e: PAIRS[i][1], ok: i === i0 })), say: ["pair"], explain: ["pair" + i0] };
+      return { type: "choose", say: ["pair"], show: PAIRS[i0][0], options: shuffle(idx).map((i) => ({ el: PAIRS[i][1], ok: i === i0 })), explain: ["pair" + i0] }; } },
   "t0-7": { name: "Kelompokkan", icon: "🧺", mission: "Pisahkan cucian: kaus kaki di satu tumpukan, baju di tumpukan lain.",
-    intro: "Masukkan benda ke keranjang yang cocok.",
-    gen: (lv) => { if (lv < 3) { const a = sample(RED, 2), b = sample(YELLOW, 2); return { type: "drag", mode: "sort", baskets: [{ label: () => shapeSVG("lingkaran", COL.merah, 60), key: "a", name: "merah" }, { label: () => shapeSVG("lingkaran", COL.kuning, 60), key: "b", name: "kuning" }], items: shuffle([...a.map((x) => ({ e: x[1], k: "a" })), ...b.map((x) => ({ e: x[1], k: "b" }))]).slice(0, lv + 1), prompt: "Merah ke keranjang merah, kuning ke keranjang kuning." }; }
-      const a = sample(FRUIT, 2), b = sample(ANIM2, 2); return { type: "drag", mode: "sort", baskets: [{ label: "🍎", key: "a", name: "buah" }, { label: "🐾", key: "b", name: "hewan" }], items: shuffle([...a.map((x) => ({ e: x[1], k: "a" })), ...b.map((x) => ({ e: x[1], k: "b" }))]), prompt: "Buah ke keranjang buah, hewan ke keranjang hewan." }; } },
-  "t0-8": { name: "Pola", icon: "🔁", mission: "Buat pola dengan sendok dan garpu di meja: sendok, garpu, sendok, garpu…",
-    intro: "Pola itu berulang-ulang. Apa yang datang berikutnya?",
-    gen: (lv) => { const [a, b, c] = sample(OBJ, 3); const seq = lv === 3 ? [a, a, b, a, a, b, a, a] : [a, b, a, b, a, b, a].slice(0, lv === 1 ? 5 : 7); const nextE = lv === 3 ? b : (seq.length % 2 ? b : a);
-      const opts = lv === 1 ? [a, b] : [a, b, c];
-      return choose({ prompt: "Apa berikutnya?", showSeq: seq, options: shuffle(opts).map((e) => ({ el: e, ok: e === nextE })), explain: "Polanya berulang. Berikutnya ini." }); } },
+    gen: (lv) => { if (lv < 3) { const items = shuffle([...sample(RED, 2).map((e) => ({ e, k: "a" })), ...sample(YELLOW, 2).map((e) => ({ e, k: "b" }))]).slice(0, lv + 1);
+        return { type: "drag", mode: "sort", baskets: [{ label: () => shapeSVG("lingkaran", COL.merah, 58), key: "a", name: "merah" }, { label: () => shapeSVG("lingkaran", COL.kuning, 58), key: "b", name: "kuning" }], items, say: ["sort_col"] }; }
+      return { type: "drag", mode: "sort", baskets: [{ label: "🍎", key: "a", name: "buah" }, { label: "🐾", key: "b", name: "hewan" }], items: shuffle([...sample(FRUIT, 2).map((e) => ({ e, k: "a" })), ...sample(ANIM2, 2).map((e) => ({ e, k: "b" }))]), say: ["sort_kind"] }; } },
+  "t0-8": { name: "Pola", icon: "🚂", mission: "Buat pola dengan sendok dan garpu di meja: sendok, garpu, sendok, garpu…",
+    gen: (lv) => { const [a, b, c] = sample(OBJ, 3); const seq = lv === 3 ? [a, a, b, a, a, b, a, a] : [a, b, a, b, a, b, a].slice(0, lv === 1 ? 5 : 6); const nx = lv === 3 ? b : (seq.length % 2 ? b : a);
+      return { type: "choose", say: ["next"], train: seq, options: shuffle(lv === 1 ? [a, b] : [a, b, c]).map((e) => ({ el: e, ok: e === nx })), explain: ["is_next"] }; } },
   "t0-9": { name: "Dengar dan lakukan", icon: "👂", mission: "Main 'Kata Bunda': Bunda bilang lompat, si kecil lompat. Bunda bilang duduk, si kecil duduk.",
-    intro: "Dengarkan baik-baik, lalu lakukan.",
-    gen: (lv) => { if (lv < 3 || Math.random() < .5) { const as = sample(ANIMALS, nOpt(lv)); const t = as[0]; return choose({ prompt: `Ketuk ${t[0]}.`, options: shuffle(as).map((x) => ({ el: x[1], ok: x === t })), explain: `Ini ${t[0]}.` }); }
-      const f = pick(FLY), others = sample(NOFLY, 3); return choose({ prompt: "Ketuk yang bisa terbang.", options: shuffle([f, ...others]).map((x) => ({ el: x[1], ok: x === f })), explain: `${f[0]} bisa terbang.` }); } },
-  "t0-10": { name: "Garis pertama", icon: "✏️", mission: "Buat garis dengan krayon dari kiri ke kanan di kertas, seperti jalan untuk mobil mainan.",
-    intro: "Taruh jarimu di titik hijau, lalu ikuti jalannya sampai ke bintang.",
-    gen: (lv) => ({ type: "trace", kind: pick(lv === 1 ? ["datar"] : lv === 2 ? ["datar", "tegak"] : ["datar", "tegak", "miring"]), width: [70, 56, 44][lv - 1], prompt: "Ikuti jalannya sampai bintang." }) },
-  /* ---------- Tangga 2 ---------- */
-  "t2-1": { name: "Lihat langsung tahu 1–2", icon: "👀", mission: "Tunjukkan 1 atau 2 jari dengan cepat. Si kecil tebak tanpa menghitung.",
-    intro: "Lihat cepat! Benda akan muncul sebentar, lalu sembunyi.",
-    gen: (lv) => flashItem([1, 2], lv) },
-  "t2-2": { name: "Lihat langsung tahu 1–3", icon: "⚡", mission: "Lempar 1 sampai 3 kancing ke piring. Berapa? Jawab cepat tanpa menghitung.",
-    intro: "Sekarang sampai tiga. Lihat cepat ya!",
-    gen: (lv) => flashItem([1, 2, 3], lv) },
-  /* ---------- Tangga 4 ---------- */
-  "t4-1": { name: "Dengar bunyi", icon: "🔊", mission: "Tutup mata, dengar bunyi di sekitar rumah. Bunyi apa itu? Air, motor, ayam?",
-    intro: "Dengarkan bunyinya. Siapa yang bersuara?",
-    gen: (lv) => { const as = sample(ANIMALS, nOpt(lv)); const t = as[0]; return choose({ prompt: `Siapa yang bilang… ${t[2]}?`, options: shuffle(as).map((x) => ({ el: x[1], ok: x === t })), explain: `${t[0]} bilang ${t[2]}.` }); } },
-  "t4-2": { name: "Kata panjang, kata pendek", icon: "📏", mission: "Ucapkan dua nama benda di rumah. Mana yang lebih panjang diucapkan? Tepuk sambil bilang.",
-    intro: "Ada kata yang pendek, ada yang panjang. Dengarkan baik-baik.",
-    gen: (lv) => { const [sh, lo] = pick(WORDLEN); const longQ = lv === 1 || Math.random() < .6; const ans = longQ ? lo : sh;
-      return choose({ prompt: `${sh[0]}… ${lo[0]}… Mana kata yang lebih ${longQ ? "panjang" : "pendek"}?`, options: shuffle([sh, lo]).map((x) => ({ el: x[1], label: x[0], ok: x === ans })), explain: `${ans[0]}. Kata ini lebih ${longQ ? "panjang" : "pendek"}.`, speakOpts: true }); } },
+    gen: (lv) => { if (lv < 3 || Math.random() < .5) { const ids = sample(ANIMALS.map((_, i) => i), lv + 1); const t = ids[0];
+        return { type: "peek", say: ["tapan" + t], cells: shuffle(ids).map((i) => ({ e: ANIMALS[i][1], ok: i === t })), explain: ["isan" + t] }; }
+      const fi = rnd(4); return { type: "choose", say: ["fly"], options: shuffle([{ el: FLY[fi][1], ok: true }, ...sample(NOFLY, 3).map((e) => ({ el: e, ok: false }))]), explain: ["flies" + fi] }; } },
+  "t0-10": { name: "Jalan mobil", icon: "🚗", mission: "Buat garis dengan krayon dari kiri ke kanan di kertas, seperti jalan untuk mobil mainan.",
+    gen: (lv) => ({ type: "trace", kind: pick(lv === 1 ? ["datar"] : lv === 2 ? ["datar", "tegak", "bukit"] : ["tegak", "miring", "bukit"]), width: [74, 58, 46][lv - 1], say: ["trace"] }) },
+  "t2-1": { name: "Mata elang 1–2", icon: "👀", mission: "Tunjukkan 1 atau 2 jari dengan cepat. Si kecil tebak tanpa menghitung.", gen: (lv) => flashItem([1, 2], lv) },
+  "t2-2": { name: "Mata elang 1–3", icon: "🦅", mission: "Lempar 1 sampai 3 kancing ke piring. Berapa? Jawab cepat tanpa menghitung.", gen: (lv) => flashItem([1, 2, 3], lv) },
+  "t4-1": { name: "Siapa bersuara?", icon: "🔊", mission: "Tutup mata, dengar bunyi di sekitar rumah. Bunyi apa itu? Air, motor, ayam?",
+    gen: (lv) => { const ids = sample(ANIMALS.map((_, i) => i), nOpt(lv) + (lv > 1 ? 1 : 0)); const t = ids[0];
+      return { type: "peek", say: ["who" + t], cells: shuffle(ids).map((i) => ({ e: ANIMALS[i][1], ok: i === t })), explain: ["says" + t] }; } },
+  "t4-2": { name: "Kata panjang", icon: "📏", mission: "Ucapkan dua nama benda di rumah. Mana yang lebih panjang diucapkan? Tepuk sambil bilang.",
+    gen: (lv) => { const [sw, se, lw, le] = pick(WORDLEN); const longQ = lv === 1 || Math.random() < .6;
+      return { type: "choose", say: ["w" + sw, "w" + lw, longQ ? "longer" : "shorter"], options: shuffle([{ el: se, k: sw, ok: !longQ }, { el: le, k: lw, ok: longQ }]).map((o) => ({ el: o.el, label: LINES["w" + o.k].replace(".", ""), ok: o.ok })), explain: [longQ ? "w" + lw : "w" + sw, longQ ? "islong" : "isshort"] }; } },
 };
 function flashItem(range, lv) {
-  const n = pick(range); const e = pick(OBJ);
-  const counts = range.length <= nOpt(lv) ? range : sample(range.filter((x) => x !== n), nOpt(lv) - 1).concat(n);
-  return choose({ prompt: "Tadi ada berapa? Pilih yang sama.", flash: { n, e, ms: [2200, 1500, 1000][lv - 1] }, options: shuffle(counts).map((c) => ({ el: () => dotsCard(c), ok: c === n })), explain: `Tadi ada ${["", "satu", "dua", "tiga"][n]}.` });
+  const n = pick(range), e = pick(OBJ);
+  const counts = range.length <= nOpt(lv) ? range : [n, ...sample(range.filter((x) => x !== n), nOpt(lv) - 1)];
+  return { type: "choose", say: ["hide"], flash: { n, e, ms: [2200, 1500, 1000][lv - 1] }, options: shuffle(counts).map((c) => ({ el: () => dotsCard(c), ok: c === n })), explain: ["was" + n] };
 }
-
 const TANGGA = [
   { id: "t0", name: "Mulai dari Nol", color: "#FF8A3D", icon: "🌱", units: ["t0-1", "t0-2", "t0-3", "t0-4", "t0-5", "t0-6", "t0-7", "t0-8", "t0-9", "t0-10"] },
   { id: "t2", name: "Siap Berhitung", color: "#3DBE8B", icon: "🔢", units: ["t2-1", "t2-2"], soon: 10 },
   { id: "t4", name: "Siap Membaca", color: "#9B8AF2", icon: "🔤", units: ["t4-1", "t4-2"], soon: 12 },
 ];
 const unitTangga = (id) => TANGGA.find((t) => t.units.includes(id));
-function isOpen(id) {
-  const t = unitTangga(id); const i = t.units.indexOf(id);
-  if (i === 0) return true;
-  if (ST.skipT0 && t.id === "t0") return true;
-  return passedOnce(t.units[i - 1]);
-}
+function isOpen(id) { const t = unitTangga(id), i = t.units.indexOf(id); return i === 0 || (ST.skipT0 && t.id === "t0") || passedOnce(t.units[i - 1]); }
 
 /* ================= layar ================= */
 let screenToken = 0;
-function mount(...nodes) { screenToken++; speechSynthesis?.cancel?.(); $app.innerHTML = ""; $app.append(...nodes); return screenToken; }
+function mount(...nodes) { screenToken++; stopVoice(); bubble(null); $app.innerHTML = ""; $app.append(...nodes); return screenToken; }
 const alive = (tok) => tok === screenToken;
-
 function sessionCount() { if (ST.sessionsToday.d !== today()) ST.sessionsToday = { d: today(), n: 0 }; return ST.sessionsToday.n; }
 const canPlay = () => sessionCount() < ST.settings.sessions;
 
-/* ---------- pembuka ---------- */
 function screenWelcome() {
-  const input = h("input", { placeholder: "Nama panggilan", maxlength: 14, style: "font:inherit;font-size:24px;padding:12px 16px;border-radius:16px;border:3px solid #2B3A67;width:260px;text-align:center" });
+  showKiko(true);
+  const input = h("input", { placeholder: "Nama panggilan", maxlength: 14, style: "font:inherit;font-size:24px;padding:12px 16px;border-radius:18px;border:4px solid #2B3A67;width:260px;text-align:center" });
   mount(h("div", { class: "stage" },
-    h("div", { class: "mascot" }, "🦊"),
-    h("h1", { style: "font-size:40px;text-align:center" }, "Tangga Pintar"),
-    h("p", { class: "say" }, "Satu anak tangga setiap hari. 10 menit belajar, lalu main bersama Ayah dan Bunda."),
-    h("p", { class: "note", style: "text-align:center;max-width:460px" }, "Untuk orang tua: tulis nama panggilan si kecil (tidak dikirim ke mana pun, hanya tersimpan di HP ini)."),
+    h("h1", { class: "title", style: "font-size:46px;color:#FF8A3D;-webkit-text-stroke:2px #2B3A67" }, "Tangga Pintar"),
+    h("p", { class: "note", style: "text-align:center;max-width:420px;background:#fffc;padding:10px 14px;border-radius:16px" }, "Untuk orang tua: tulis nama panggilan si kecil. Hanya tersimpan di HP ini."),
     input,
-    h("button", { class: "btn", onclick: () => { ST.kid = (input.value || "Si Kecil").trim(); save(); screenPlacementIntro(); } }, "Mulai")));
+    h("button", { class: "btn", onclick: () => { ST.kid = (input.value || "Si Kecil").trim(); save(); screenPlacementIntro(); } }, "Mulai ▶")));
+  say("welcome");
 }
-
-/* ---------- tes penempatan ---------- */
 function screenPlacementIntro() {
+  showKiko(true);
   mount(h("div", { class: "stage" },
-    h("div", { class: "mascot" }, "🧭"),
-    h("h1", { style: "font-size:32px;text-align:center" }, "Cek awal 2 menit"),
-    h("p", { class: "say" }, "Ada 6 tebakan singkat supaya kami tahu si kecil mulai dari mana. Tidak ada nilai, salah juga tidak apa-apa."),
-    h("p", { class: "note", style: "max-width:480px;text-align:center" }, "Biarkan si kecil menjawab sendiri. Orang tua cukup menemani."),
-    h("button", { class: "btn g", onclick: () => runPlacement() }, "Mulai cek"),
-    h("button", { class: "btn w s", onclick: () => { ST.placed = true; save(); screenMap(); } }, "Lewati")));
+    h("div", { style: "font-size:90px;animation:pop .5s" }, "🧭"),
+    h("h1", { class: "title" }, "Tebak-tebakan seru!"),
+    h("button", { class: "btn g", onclick: runPlacement }, "Ayo main ▶"),
+    h("button", { class: "btn w s", onclick: () => { ST.placed = true; save(); screenMap(); } }, "Lewati (orang tua)")));
+  say("placeintro");
 }
 async function runPlacement() {
-  const items = [["t0-2", 3], ["t0-3", 3], ["t0-8", 2], ["t0-9", 3], ["t0-6", 3], ["t0-4", 3]];
-  let ok = 0;
-  for (let i = 0; i < items.length; i++) {
-    const [u, lv] = items[i];
-    const r = await playItem(UNITS[u].gen(lv), { exam: true, idx: i, total: items.length, results: [] });
-    if (r === null) return; if (r) ok++;
-  }
-  ST.placed = true;
-  ST.skipT0 = ok >= 5;
-  save();
+  const items = [["t0-2", 3], ["t0-3", 3], ["t0-8", 2], ["t0-9", 2], ["t0-6", 3], ["t0-4", 3]];
+  let ok = 0; const ctx = { exam: true, total: items.length, results: [] };
+  for (const [u, lv] of items) { const r = await playItem(UNITS[u].gen(lv), ctx); if (r === null) return; if (r) ok++; }
+  ST.placed = true; ST.skipT0 = ok >= 5; save();
   mount(h("div", { class: "stage" },
-    h("div", { class: "mascot" }, ok >= 5 ? "🚀" : "🌱"),
-    h("h1", { style: "font-size:30px;text-align:center" }, ok >= 5 ? "Siap naik tangga!" : "Kita mulai dari Tangga Mulai dari Nol"),
-    h("p", { class: "say" }, ok >= 5 ? "Si kecil sudah menguasai dasar-dasar. Semua anak tangga Mulai dari Nol dibuka, dan Siap Berhitung serta Siap Membaca bisa langsung dicoba." : "Pelan-pelan saja. Satu anak tangga sehari sudah hebat."),
-    h("p", { class: "note" }, `Hasil cek: ${ok} dari 6. Ini hanya penunjuk awal, bukan nilai.`),
-    h("button", { class: "btn", onclick: screenMap }, "Lihat tangga")));
-  say(ok >= 5 ? "Hebat! Ayo naik tangga." : "Ayo kita mulai dari anak tangga pertama.");
+    h("div", { class: "sticker" }, ok >= 5 ? "🚀" : "🌱"),
+    h("h1", { class: "title" }, ok >= 5 ? "Siap naik tangga!" : "Kita mulai dari bawah, ya!"),
+    h("p", { class: "note", style: "background:#fffc;padding:8px 12px;border-radius:14px;text-align:center;max-width:460px" }, `Untuk orang tua: hasil ${ok} dari 6. ${ok >= 5 ? "Semua anak tangga Mulai dari Nol dibuka." : "Mulai dari anak tangga pertama."} Ini penunjuk awal, bukan nilai.`),
+    h("button", { class: "btn", onclick: screenMap }, "Lihat tangga ▶")));
+  if (ok >= 5) confettiRain();
+  say(ok >= 5 ? "placegood" : "placestart");
 }
-
-/* ---------- peta ---------- */
 function nextUnit(t) { return t.units.find((u) => isOpen(u) && !passedOnce(u)); }
 function screenMap() {
-  const kids = TANGGA.map((t) => {
+  showKiko(true);
+  const worlds = TANGGA.map((t) => {
     const nx = nextUnit(t);
-    return h("div", { class: "tg" },
+    return h("div", { class: "world" },
       h("h2", { style: `background:${t.color}` }, t.icon, " ", t.name),
-      h("div", { class: "steps" },
+      h("div", { class: "stairs" },
         t.units.map((u, i) => {
           const s = status(u), open = isOpen(u);
-          return h("button", { class: `st ${open ? "open" : "lock"} ${u === nx ? "next" : ""}`, onclick: () => open ? startUnit(u) : say("Selesaikan anak tangga sebelumnya dulu ya.") },
+          return h("button", { class: `st ${open ? "open" : "lock"} ${u === nx ? "next" : ""}`, style: `height:${74 + i * 4}px`, onclick: () => { sfx.tap(); open ? startUnit(u) : say("locked"); } },
             open ? UNITS[u].icon : "🔒", h("b", {}, String(i + 1)),
             s === 2 ? h("span", { class: "badge" }, "⭐") : s === 3 ? h("span", { class: "badge" }, "🔁") : passedOnce(u) ? h("span", { class: "badge" }, "✅") : null);
         }),
-        t.soon ? h("div", { class: "st lock", style: "width:auto;padding:0 14px;font-size:15px" }, `+${t.soon} segera`) : null));
+        t.soon ? h("div", { class: "st lock", style: "width:auto;padding:0 12px;font-size:14px;height:74px" }, `+${t.soon} segera`) : null));
   });
   mount(h("div", { class: "top" },
-      h("div", { style: "font-family:Baloo;font-size:26px;flex:1" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
-      h("button", { class: "round", title: "Album", onclick: screenAlbum }, "🏅"),
-      h("button", { class: "round", title: "Orang tua", onclick: () => parentGate(screenParent) }, "👪")),
-    h("div", { class: "map" }, kids,
-      h("p", { class: "note", style: "text-align:center" }, "⭐ sudah bisa (lulus di 2 hari berbeda) · ✅ lulus sekali · 🔁 perlu diulang")));
-  say(`Hai ${ST.kid || ""}! Pilih anak tangga yang berkedip.`);
+      h("div", { style: "font-family:Baloo;font-size:26px;flex:1;text-shadow:0 2px 0 #fff" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
+      h("button", { class: "round", onclick: screenAlbum }, "🏅"),
+      h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")),
+    h("div", { class: "map" }, worlds));
+  const tk = screenToken; say("map").then(() => setTimeout(() => { if (alive(tk)) bubble(null); }, 1200));
 }
 
-/* ---------- jalannya satu anak tangga ---------- */
+/* ---------- alur satu anak tangga ---------- */
 function dueReviews() {
   const out = [];
   for (const [id, p] of Object.entries(ST.prog)) {
-    if (!UNITS[id] || status(id) !== 2 || p.review === "ulang") continue;
-    const days = [...new Set(p.passes)].sort(); const since = daysBetween(days[days.length - 1], today());
-    const done = p.reviewed || [];
+    if (!UNITS[id] || status(id) !== 2) continue;
+    const days = [...new Set(p.passes)].sort(), since = daysBetween(days[days.length - 1], today()), done = p.reviewed || [];
     for (const d of [2, 7, 21]) if (since >= d && !done.includes(d)) { out.push([id, d]); break; }
   }
   return out.slice(0, 2);
 }
+const PRACTICE = 6, EXAM = 6, PASS = 5;
 async function startUnit(id) {
   if (!canPlay()) return screenRest(true);
-  const u = UNITS[id]; const p = P(id); p.tries++; save();
+  const u = UNITS[id], p = P(id); p.tries++; save();
   const t0 = Date.now();
-  // ulangan berjarak
   for (const [rid, d] of dueReviews()) {
-    let ok = 0;
-    await intro("🔁", "Ingat ini?", "Kita ulang sebentar yang dulu sudah bisa.");
-    for (let i = 0; i < 3; i++) { const r = await playItem(UNITS[rid].gen(2), { exam: true, idx: i, total: 3, results: [] }); if (r === null) return; if (r) ok++; }
+    if (!(await intro("🔁", "Ingat ini?", "review"))) return;
+    let ok = 0; const ctx = { exam: true, total: 3, results: [] };
+    for (let i = 0; i < 3; i++) { const r = await playItem(UNITS[rid].gen(2), ctx); if (r === null) return; if (r) ok++; }
     const rp = P(rid); rp.reviewed = [...(rp.reviewed || []), d]; if (ok < 2) rp.review = "ulang"; save();
   }
-  // kenalan
-  if (!(await intro(u.icon, u.name, u.intro))) return;
-  // latihan adaptif: 3 putaran x 4 soal
-  let lv = 1, streakOk = 0, streakBad = 0;
-  for (let round = 0; round < 3; round++) {
-    const results = [];
-    for (let i = 0; i < 4; i++) {
-      const r = await playItem(u.gen(lv), { exam: false, idx: i, total: 4, results });
-      if (r === null) return;
-      if (r) { streakOk++; streakBad = 0; if (streakOk >= 3 && lv < 3) { lv++; streakOk = 0; } }
-      else { streakBad++; streakOk = 0; if (streakBad >= 2 && lv > 1) { lv--; streakBad = 0; } }
-    }
-    if (round === 1) { if (!(await togetherCard(u))) return; }
+  if (!(await intro(u.icon, u.name, "intro_" + id))) return;
+  let lv = 1, sOk = 0, sBad = 0; const ctx = { exam: false, total: PRACTICE, results: [] };
+  for (let i = 0; i < PRACTICE; i++) {
+    if (i === 3 && !(await togetherCard(id))) return;
+    const r = await playItem(u.gen(lv), ctx); if (r === null) return;
+    if (r) { sOk++; sBad = 0; if (sOk >= 2 && lv < 3) { lv++; sOk = 0; } } else { sBad++; sOk = 0; if (sBad >= 2 && lv > 1) { lv--; sBad = 0; } }
   }
-  // ujian
-  if (!(await intro("🏁", "Ujian Naik Tangga", "Sekarang coba sendiri ya, sepuluh soal. Ayah dan Bunda cukup melihat."))) return;
-  let score = 0; const results = [];
-  for (let i = 0; i < 10; i++) { const r = await playItem(u.gen(2), { exam: true, idx: i, total: 10, results }); if (r === null) return; if (r) score++; }
-  const pass = score >= 8;
-  if (pass) { p.passes.push(today()); if (p.review === "ulang") p.review = null; }
+  if (!(await intro("🏁", "Tantangan naik tangga!", "examintro"))) return;
+  let score = 0; const ex = { exam: true, total: EXAM, results: [] };
+  for (let i = 0; i < EXAM; i++) { const r = await playItem(u.gen(2), ex); if (r === null) return; if (r) score++; }
+  const pass = score >= PASS;
+  if (pass) { p.passes.push(today()); p.review = null; if (!ST.stickers.includes(id)) ST.stickers.push(id); }
   p.best = Math.max(p.best, score);
-  ST.log.push({ d: today(), u: id, s: score, m: Math.round((Date.now() - t0) / 60000) }); ST.log = ST.log.slice(-200);
+  ST.log.push({ d: today(), u: id, s: score, of: EXAM, m: Math.round((Date.now() - t0) / 60000) }); ST.log = ST.log.slice(-300);
   sessionCount(); ST.sessionsToday.n++; save();
   screenResult(id, score, pass);
 }
-function intro(icon, title, text) {
+function intro(icon, title, key) {
   return new Promise((res) => {
-    const tok = mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => { res(false); screenMap(); } }, "🏠")),
-      h("div", { class: "stage" }, h("div", { class: "mascot" }, icon), h("h1", { style: "font-size:34px;text-align:center" }, title), h("p", { class: "say" }, text),
-        h("button", { class: "btn g", onclick: () => res(true) }, "Ayo! ▶")));
-    say(text);
+    showKiko(true);
+    mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => { res(false); screenMap(); } }, "🏠")),
+      h("div", { class: "stage" }, h("div", { class: "sticker" }, icon), h("h1", { class: "title" }, title),
+        h("button", { class: "btn g", onclick: () => { sfx.whoosh(); res(true); } }, "Ayo! ▶")));
+    say(key);
   });
 }
-function togetherCard(u) {
+function togetherCard(id) {
   return new Promise((res) => {
-    mount(h("div", { class: "stage" }, h("div", { class: "mascot" }, "👨‍👩‍👧"), h("h1", { style: "font-size:30px" }, "Main bersama"),
-      h("p", { class: "say" }, togetherQ(u)), h("p", { class: "note" }, "Untuk orang tua: tanyakan, dengarkan jawabannya, lalu tekan lanjut."),
+    mount(h("div", { class: "stage" }, h("div", { class: "sticker" }, "👨‍👩‍👧"), h("h1", { class: "title" }, "Main bersama!"),
+      h("div", { class: "card", style: "font-size:22px;max-width:520px;display:block;text-align:center" }, LINES["tog_" + id]),
+      h("p", { class: "note", style: "background:#fffc;padding:6px 12px;border-radius:12px" }, "Orang tua: tanyakan, dengarkan jawabannya, lalu tekan lanjut."),
       h("button", { class: "btn g", onclick: () => res(true) }, "Lanjut ▶")));
-    say(togetherQ(u));
+    say(["together", "tog_" + id]);
   });
 }
-const TOGETHER = { "t0-1": "Coba tunjuk, ada benda apa saja di dekatmu?", "t0-2": "Baju Ayah atau Bunda hari ini warnanya apa?", "t0-3": "Coba gambar lingkaran di udara pakai jari!", "t0-4": "Cari dua benda yang sama di sekitarmu!", "t0-5": "Siapa yang lebih besar, kamu atau Ayah?", "t0-6": "Sendok pasangannya apa ya?", "t0-7": "Mainanmu biasanya dikumpulkan di mana?", "t0-8": "Tepuk, hentak, tepuk, hentak! Ayo ikuti polanya bersama.", "t0-9": "Ayah atau Bunda, beri satu perintah: misalnya sentuh hidung!", "t0-10": "Gambar garis panjang di punggung Ayah atau Bunda dengan jari.", "t2-1": "Ayah atau Bunda angkat jari. Berapa jarinya?", "t2-2": "Taruh beberapa sendok. Ada berapa?", "t4-1": "Tirukan suara hewan favoritmu!", "t4-2": "Sebutkan namamu sambil bertepuk!" };
-const togetherQ = (u) => TOGETHER[Object.keys(UNITS).find((k) => UNITS[k] === u)] || "Ceritakan pada Ayah atau Bunda apa yang barusan kamu pelajari!";
-
 function header(ctx, onHome) {
-  const dots = h("div", { class: "dots" }, Array.from({ length: ctx.total }, (_, i) => h("i", { class: i < ctx.results.length ? (ctx.results[i] ? "on" : "no") : "" })));
-  return h("div", { class: "top" }, h("button", { class: "round", onclick: onHome }, "🏠"), dots, h("button", { class: "round", onclick: () => say(lastSay) }, "🔊"));
+  const n = ctx.total, climb = h("div", { class: "climb" });
+  for (let i = 0; i < n; i++) { const r = ctx.results[i]; climb.append(h("div", { class: `stp ${r === true ? "on" : r === false ? "no" : ""}`, style: `left:${i * (100 / n)}%;width:${100 / n - 2}%;height:${12 + i * 6}px` })); }
+  const k = ctx.results.length; climb.append(h("div", { class: "fox", style: `left:calc(${Math.min(k, n - 1) * (100 / n)}% + 2px);bottom:${12 + Math.max(0, k - 1) * 6 + (k ? 4 : 2)}px` }, k >= n ? "🏁" : "🦊"));
+  return h("div", { class: "top" }, h("button", { class: "round", onclick: onHome }, "🏠"), climb, h("button", { class: "round", onclick: () => say(lastKeys) }, "🔊"));
 }
-function praise() { ding(); return say(pick(PRAISE)); }
+async function onRight(el, tok, ctx) {
+  sfx.ding(); kikoAct("jump"); if (el) burst(...center(el), 16);
+  await say(praiseKey()); return alive(tok);
+}
+function onWrongSfx() { sfx.boing(); kikoAct("sad"); }
 
-/* ---------- satu soal ---------- */
 function playItem(item, ctx) {
   return new Promise((resolve) => {
-    let tok;
+    showKiko(true);
     const home = () => { resolve(null); screenMap(); };
-    const done = (ok) => { ctx.results.push(ok); resolve(ok); };
-    if (item.type === "choose") tok = renderChoose(item, ctx, home, done);
-    else if (item.type === "drag") tok = renderDrag(item, ctx, home, done);
-    else if (item.type === "trace") tok = renderTrace(item, ctx, home, done);
+    const done = (ok) => { ctx.results.push(ok); sfx.step(); resolve(ok); };
+    ({ choose: renderChoose, drag: renderDrag, trace: renderTrace, balloons: renderBalloons, feed: renderFeed, peek: renderPeek })[item.type](item, ctx, home, done);
   });
 }
 
 function renderChoose(item, ctx, home, done) {
   const stage = h("div", { class: "stage" });
   const tok = mount(header(ctx, home), stage);
-  let locked = true, tries = 0;
-  const optEls = item.options.map((o) => {
+  let locked = true, wrong = 0;
+  const opts = item.options.map((o) => {
     const b = h("button", { class: "opt" }, typeof o.el === "function" ? o.el() : o.el, o.label ? h("small", {}, o.label) : null);
     b.onclick = async () => {
       if (locked) return; locked = true;
-      if (o.ok) { b.classList.add("ok"); stage.append(h("div", { class: "burst" }, "⭐")); await praise(); if (alive(tok)) done(tries === 0); return; }
-      tries++; b.classList.add("bad"); soft();
-      if (ctx.exam) { await wait(500); if (alive(tok)) done(false); return; }
-      // umpan balik yang menjelaskan
-      const good = optEls[item.options.findIndex((x) => x.ok)];
-      good.classList.add("hint"); await say(item.explain || "Ini jawabannya."); if (!alive(tok)) return;
-      await wait(400); good.classList.remove("hint"); b.classList.remove("bad");
-      await say("Coba ketuk yang benar."); locked = false;
+      if (o.ok) { b.classList.add("ok"); if (await onRight(b, tok, ctx)) done(wrong === 0); return; }
+      wrong++; b.classList.add("bad"); onWrongSfx();
+      if (ctx.exam) { await wait(600); if (alive(tok)) done(false); return; }
+      const good = opts[item.options.findIndex((x) => x.ok)];
+      good.classList.add("hint"); await say([encKey(), ...item.explain]); if (!alive(tok)) return;
+      good.classList.remove("hint"); b.classList.remove("bad"); say("tryright"); locked = false;
     };
     return b;
   });
-  const go = async () => {
+  (async () => {
     if (item.show) stage.append(h("div", { class: "card" }, item.show));
-    if (item.showSeq) stage.append(h("div", { class: "card", style: "font-size:min(52px,9vw)" }, item.showSeq.map((e) => h("span", {}, e)), h("span", { style: "opacity:.5" }, "❓")));
+    if (item.train) stage.append(h("div", { class: "card" }, h("div", { class: "train" }, "🚂", item.train.map((e, i) => h("div", { class: "car", style: `animation-delay:${i * .08}s` }, e)), h("div", { class: "car q" }, "?"))));
     if (item.flash) {
-      const f = h("div", { class: "card", style: "min-width:260px;min-height:160px" }, Array.from({ length: item.flash.n }, () => h("span", {}, item.flash.e)));
-      stage.append(f); await say("Lihat!"); await wait(item.flash.ms); if (!alive(tok)) return;
-      f.innerHTML = ""; f.append(h("span", { style: "font-size:48px" }, "🙈"));
+      const f = h("div", { class: "card", style: "min-width:240px;min-height:150px" }, Array.from({ length: item.flash.n }, () => h("span", { style: "animation:pop .3s" }, item.flash.e)));
+      stage.append(f); await say("look"); await wait(item.flash.ms); if (!alive(tok)) return;
+      sfx.whoosh(); f.innerHTML = ""; f.append(h("span", { class: "bush" }, "🌳"));
     }
-    stage.append(h("p", { class: "say" }, item.prompt), h("div", { class: "opts" }, optEls));
-    await say(item.prompt); locked = false;
-  };
-  go();
-  return tok;
+    stage.append(h("div", { class: "opts" }, opts));
+    preload(item.explain || []);
+    await say(item.say); locked = false;
+  })();
 }
 
 function renderDrag(item, ctx, home, done) {
   const field = h("div", { class: "field" });
-  const stage = h("div", { class: "stage" }, h("p", { class: "say" }, item.prompt), field);
+  const stage = h("div", { class: "stage" }, field);
   const tok = mount(header(ctx, home), stage);
-  say(item.prompt);
+  say(item.say);
   requestAnimationFrame(() => {
-    const W = field.clientWidth, H = field.clientHeight;
+    const W = field.clientWidth;
     const baskets = (item.mode === "basket" ? [{ label: "🧺", key: "*" }] : item.baskets).map((b, i, arr) => {
       const el = h("div", { class: "basket" }, typeof b.label === "function" ? b.label() : b.label);
-      const bw = W < 520 ? 140 : 180;
-      el.style.left = (arr.length === 1 ? (W - bw) / 2 : (i === 0 ? W * .25 - bw / 2 : W * .75 - bw / 2)) + "px";
+      const bw = W < 520 ? 130 : 170;
+      el.style.left = (arr.length === 1 ? (W - bw) / 2 : (i === 0 ? W * .27 - bw / 2 : W * .73 - bw / 2)) + "px";
       field.append(el); return { ...b, el };
     });
     const items = item.mode === "basket" ? item.items.map((e) => ({ e, k: "*" })) : item.items;
     let left = items.length, miss = 0;
     items.forEach((it, i) => {
-      const d = h("div", { class: "drag" }, it.e);
-      const x0 = (W / (items.length + 1)) * (i + 1) - 48, y0 = 10 + (i % 2) * 40;
+      const d = h("div", { class: "drag", style: `animation-delay:${i * .1}s` }, it.e);
+      const x0 = (W / (items.length + 1)) * (i + 1) - 46, y0 = 6 + (i % 2) * 54;
       d.style.left = x0 + "px"; d.style.top = y0 + "px"; field.append(d);
-      let sx, sy, ox, oy;
-      d.addEventListener("pointerdown", (e) => { d.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = parseFloat(d.style.left); oy = parseFloat(d.style.top); d.classList.add("lift"); });
-      d.addEventListener("pointermove", (e) => { if (sx == null) return; d.style.left = ox + e.clientX - sx + "px"; d.style.top = oy + e.clientY - sy + "px"; });
-      d.addEventListener("pointerup", async (e) => {
-        if (sx == null) return; sx = null; d.classList.remove("lift");
-        const r = d.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        const hit = baskets.find((b) => { const br = b.el.getBoundingClientRect(); return cx > br.left - 20 && cx < br.right + 20 && cy > br.top - 30 && cy < br.bottom + 20; });
+      let sx = null, ox, oy;
+      d.addEventListener("pointerdown", (e) => { d.setPointerCapture(e.pointerId); sx = e.clientX; d.dataset.sy = e.clientY; ox = parseFloat(d.style.left); oy = parseFloat(d.style.top); d.classList.add("lift"); sfx.tap(); });
+      d.addEventListener("pointermove", (e) => { if (sx == null) return; d.style.left = ox + e.clientX - sx + "px"; d.style.top = oy + e.clientY - d.dataset.sy + "px";
+        const [cx, cy] = center(d); baskets.forEach((b) => { const r = b.el.getBoundingClientRect(); b.el.classList.toggle("glow", cx > r.left - 20 && cx < r.right + 20 && cy > r.top - 30); }); });
+      d.addEventListener("pointerup", async () => {
+        if (sx == null) return; sx = null; d.classList.remove("lift"); baskets.forEach((b) => b.el.classList.remove("glow"));
+        const [cx, cy] = center(d);
+        const hit = baskets.find((b) => { const r = b.el.getBoundingClientRect(); return cx > r.left - 20 && cx < r.right + 20 && cy > r.top - 30 && cy < r.bottom + 20; });
         if (hit && (hit.key === "*" || hit.key === it.k)) {
           const br = hit.el.getBoundingClientRect(), fr = field.getBoundingClientRect();
-          d.style.transition = "all .25s"; d.style.left = br.left - fr.left + br.width / 2 - 48 + (rnd(40) - 20) + "px"; d.style.top = br.top - fr.top + 20 + "px"; d.style.transform = "scale(.7)"; d.style.pointerEvents = "none";
-          tone([[700, .1]]); left--;
-          if (!left) { stage.append(h("div", { class: "burst" }, "⭐")); await praise(); if (alive(tok)) done(miss === 0); }
+          d.style.transition = "all .25s"; d.style.left = br.left - fr.left + br.width / 2 - 46 + (rnd(40) - 20) + "px"; d.style.top = br.top - fr.top + 18 + "px"; d.style.transform = "scale(.65)"; d.style.pointerEvents = "none";
+          sfx.pop(); burst(...center(hit.el), 6); left--;
+          if (!left) { if (await onRight(null, tok, ctx)) done(miss === 0); }
         } else {
-          if (hit) { miss++; soft(); if (!ctx.exam) say(`Ini masuk keranjang ${baskets.find((b) => b.key === it.k).name}.`); }
-          d.style.transition = "all .3s"; d.style.left = x0 + "px"; d.style.top = y0 + "px"; setTimeout(() => (d.style.transition = ""), 320);
-          if (ctx.exam && hit) { await wait(400); if (alive(tok)) done(false); }
+          if (hit) { miss++; onWrongSfx(); if (!ctx.exam) say("into_" + baskets.find((b) => b.key === it.k).name); }
+          d.style.transition = "all .35s cubic-bezier(.3,1.6,.5,1)"; d.style.left = x0 + "px"; d.style.top = y0 + "px"; setTimeout(() => (d.style.transition = ""), 360);
+          if (ctx.exam && hit) { await wait(500); if (alive(tok)) done(false); }
         }
       });
     });
   });
-  return tok;
+}
+
+function renderBalloons(item, ctx, home, done) {
+  const sky = h("div", { class: "sky" });
+  const stage = h("div", { class: "stage" }, sky);
+  const tok = mount(header(ctx, home), stage);
+  say(item.say);
+  let need = item.targets, wrong = 0, launched = 0, finished = false;
+  const launch = () => {
+    if (!alive(tok) || finished) return;
+    const isT = launched < item.targets * 3 && (rnd(2) === 0 || need > 0 && launched % 3 === 2);
+    const color = isT ? item.color : pick(item.others);
+    const b = h("div", { class: "balloon", style: `left:${8 + rnd(78)}%;background:${COL[color]};animation-duration:${(ctx.exam ? 5.2 : 6.5) + Math.random() * 1.5}s` }, h("i"));
+    b.onpointerdown = async () => {
+      if (finished) return;
+      if (color === item.color) {
+        sfx.pop(); burst(...center(b), 10, ["💥", "✨", "⭐"]); b.remove(); need--;
+        if (need <= 0) { finished = true; if (await onRight(null, tok, ctx)) done(wrong === 0); }
+      } else {
+        wrong++; onWrongSfx(); b.animate([{ transform: b.style.transform }, { filter: "brightness(1.3)" }], 200);
+        if (ctx.exam) { finished = true; await wait(500); if (alive(tok)) done(false); } else say([encKey(), item.explain[0], item.say[0]]);
+      }
+    };
+    b.addEventListener("animationend", () => b.remove());
+    sky.append(b); launched++;
+    setTimeout(launch, 900 + rnd(500));
+  };
+  setTimeout(launch, 600);
+}
+
+function renderFeed(item, ctx, home, done) {
+  const field = h("div", { class: "field" });
+  const stage = h("div", { class: "stage" }, field);
+  const tok = mount(header(ctx, home), stage);
+  say(item.say);
+  requestAnimationFrame(() => {
+    const W = field.clientWidth;
+    const cr = h("div", { class: "critter" }, item.who); field.append(cr);
+    let wrong = 0, over = false;
+    item.foods.forEach((f, i) => {
+      const d = h("div", { class: "drag", style: `animation-delay:${i * .1}s` }, f.e);
+      const x0 = (W / (item.foods.length + 1)) * (i + 1) - 46, y0 = 6;
+      d.style.left = x0 + "px"; d.style.top = y0 + "px"; field.append(d);
+      let sx = null, sy, ox, oy;
+      d.addEventListener("pointerdown", (e) => { if (over) return; d.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = parseFloat(d.style.left); oy = parseFloat(d.style.top); d.classList.add("lift"); sfx.tap(); });
+      d.addEventListener("pointermove", (e) => { if (sx == null) return; d.style.left = ox + e.clientX - sx + "px"; d.style.top = oy + e.clientY - sy + "px"; });
+      d.addEventListener("pointerup", async () => {
+        if (sx == null) return; sx = null; d.classList.remove("lift");
+        const [cx, cy] = center(d), r = cr.getBoundingClientRect();
+        const hit = cx > r.left - 30 && cx < r.right + 30 && cy > r.top - 30;
+        if (hit && f.ok) {
+          over = true; d.style.transition = "all .25s"; const fr = field.getBoundingClientRect(); d.style.left = r.left - fr.left + r.width / 2 - 46 + "px"; d.style.top = r.top - fr.top + 30 + "px"; d.style.transform = "scale(.2)"; d.style.opacity = "0";
+          cr.classList.add("chomp"); sfx.pop(); burst(...center(cr), 14, ["💖", "⭐", "✨"]);
+          await say(item.explain); if (!alive(tok)) return; if (await onRight(null, tok, ctx)) done(wrong === 0);
+        } else {
+          d.style.transition = "all .35s cubic-bezier(.3,1.6,.5,1)"; d.style.left = x0 + "px"; d.style.top = y0 + "px"; setTimeout(() => (d.style.transition = ""), 360);
+          if (hit) { wrong++; cr.classList.remove("no"); void cr.offsetWidth; cr.classList.add("no"); onWrongSfx();
+            if (ctx.exam) { over = true; await wait(500); if (alive(tok)) done(false); } else say([encKey(), "pair"]); }
+        }
+      });
+    });
+  });
+}
+
+function renderPeek(item, ctx, home, done) {
+  const holes = h("div", { class: "holes" });
+  const stage = h("div", { class: "stage" }, holes);
+  const tok = mount(header(ctx, home), stage);
+  let locked = true, wrong = 0;
+  const cells = item.cells.map((c) => {
+    const an = h("div", { class: "an" }, c.e);
+    const hole = h("div", { class: "hole" }, an, h("div", { class: "grass" }));
+    an.onclick = async () => {
+      if (locked) return; locked = true;
+      if (c.ok) { an.style.transform = "scale(1.25)"; if (await onRight(an, tok, ctx)) done(wrong === 0); return; }
+      wrong++; onWrongSfx(); an.animate([{ transform: "rotate(-12deg)" }, { transform: "rotate(12deg)" }, { transform: "none" }], 400);
+      if (ctx.exam) { await wait(500); if (alive(tok)) done(false); return; }
+      const g = cells[item.cells.findIndex((x) => x.ok)].an; g.style.transform = "scale(1.25)"; await say([encKey(), ...item.explain]); if (!alive(tok)) return;
+      g.style.transform = ""; say("tryright"); locked = false;
+    };
+    holes.append(hole); return { an };
+  });
+  (async () => {
+    await wait(300);
+    for (let i = 0; i < cells.length; i++) { cells[i].an.classList.add("up"); tone([[400 + i * 80, .08]], "sine", .12); await wait(160); }
+    if (!alive(tok)) return; preload(item.explain);
+    await say(item.say); locked = false;
+  })();
 }
 
 function renderTrace(item, ctx, home, done) {
-  const svg = S("svg", { class: "trace", viewBox: "0 0 700 300" });
-  const stage = h("div", { class: "stage" }, h("p", { class: "say" }, item.prompt), svg);
+  const svg = S("svg", { class: "trace", viewBox: "0 0 700 280" });
+  const stage = h("div", { class: "stage" }, svg);
   const tok = mount(header(ctx, home), stage);
-  say(item.prompt);
-  const pts = { datar: [[90, 150], [610, 150]], tegak: [[350, 40], [350, 260]], miring: [[150, 260], [550, 40]] }[item.kind];
-  const [[x1, y1], [x2, y2]] = pts;
-  svg.append(S("line", { x1, y1, x2, y2, stroke: "#FFE7C7", "stroke-width": item.width, "stroke-linecap": "round" }));
-  svg.append(S("line", { x1, y1, x2, y2, stroke: "#FF8A3D", "stroke-width": 5, "stroke-dasharray": "14 12", "stroke-linecap": "round" }));
-  const ink = S("polyline", { points: "", fill: "none", stroke: "#3DBE8B", "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" });
-  svg.append(ink);
-  svg.append(S("circle", { cx: x1, cy: y1, r: 22, fill: "#3DBE8B", stroke: "#2B3A67", "stroke-width": 5 }));
-  const star = S("text", { x: x2, y: y2 + 16, "font-size": 48, "text-anchor": "middle" }); star.textContent = "⭐"; svg.append(star);
-  const N = 40, sampleP = Array.from({ length: N + 1 }, (_, i) => [x1 + (x2 - x1) * i / N, y1 + (y2 - y1) * i / N]);
+  say(item.say);
+  const N = 60;
+  const path = { datar: (t) => [90 + 520 * t, 140], tegak: (t) => [350, 30 + 220 * t], miring: (t) => [150 + 400 * t, 250 - 220 * t], bukit: (t) => [90 + 520 * t, 170 - 90 * Math.sin(Math.PI * t)] }[item.kind];
+  const pts = Array.from({ length: N + 1 }, (_, i) => path(i / N));
+  const d = "M" + pts.map((p) => p.join(",")).join(" L");
+  svg.append(S("path", { d, stroke: "#9aa5bf", "stroke-width": item.width + 8, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  svg.append(S("path", { d, stroke: "#6c7896", "stroke-width": item.width, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+  svg.append(S("path", { d, stroke: "#fff", "stroke-width": 5, "stroke-dasharray": "18 16", fill: "none", "stroke-linecap": "round" }));
+  const ink = S("polyline", { points: "", fill: "none", stroke: "#FFD166", "stroke-width": 10, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: .9 }); svg.append(ink);
+  const [x1, y1] = pts[0], [x2, y2] = pts[N];
+  const start = S("circle", { cx: x1, cy: y1, r: 24, fill: "#3DBE8B", stroke: "#2B3A67", "stroke-width": 5 }); svg.append(start);
+  start.animate([{ r: 24 }, { r: 30 }, { r: 24 }], { duration: 900, iterations: Infinity });
+  const goal = S("text", { x: x2, y: y2 + 18, "font-size": 52, "text-anchor": "middle" }); goal.textContent = "🏠"; svg.append(goal);
+  const car = S("text", { x: x1, y: y1 + 14, "font-size": 46, "text-anchor": "middle" }); car.textContent = "🚗"; svg.append(car);
   let covered = new Set(), off = 0, total = 0, drawing = false, line = [], finished = false;
-  const toSvg = (e) => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 700 / r.width, (e.clientY - r.top) * 300 / r.height]; };
-  const distSeg = ([px, py]) => { const dx = x2 - x1, dy = y2 - y1; let t = ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy); t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)); };
-  svg.addEventListener("pointerdown", (e) => { if (finished) return; const p = toSvg(e); if (Math.hypot(p[0] - x1, p[1] - y1) > 60) { if (!ctx.exam) say("Mulai dari titik hijau ya."); return; } svg.setPointerCapture(e.pointerId); drawing = true; line = [p]; covered = new Set(); off = 0; total = 0; });
+  const toSvg = (e) => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 700 / r.width, (e.clientY - r.top) * 280 / r.height]; };
+  const near = (p) => Math.min(...pts.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])));
+  svg.addEventListener("pointerdown", (e) => { if (finished) return; const p = toSvg(e); if (Math.hypot(p[0] - x1, p[1] - y1) > 64) { if (!ctx.exam) say("tracestart"); return; } svg.setPointerCapture(e.pointerId); drawing = true; line = [p]; covered = new Set(); off = 0; total = 0; sfx.tap(); });
   svg.addEventListener("pointermove", (e) => {
     if (!drawing) return; const p = toSvg(e); line.push(p); ink.setAttribute("points", line.map((q) => q.join(",")).join(" "));
-    total++; if (distSeg(p) > item.width / 2 + 14) off++;
-    sampleP.forEach((q, i) => { if (Math.hypot(q[0] - p[0], q[1] - p[1]) < item.width / 2 + 10) covered.add(i); });
+    car.setAttribute("x", p[0]); car.setAttribute("y", p[1] + 14);
+    total++; if (near(p) > item.width / 2 + 16) off++;
+    pts.forEach((q, i) => { if (!covered.has(i) && Math.hypot(q[0] - p[0], q[1] - p[1]) < item.width / 2 + 12) { covered.add(i); if (i % 10 === 0) tone([[500 + i * 8, .05]], "sine", .08); } });
   });
   svg.addEventListener("pointerup", async () => {
     if (!drawing) return; drawing = false;
-    const cov = covered.size / sampleP.length, offR = total ? off / total : 1;
+    const cov = covered.size / pts.length, offR = total ? off / total : 1;
     if (cov >= .85) {
       finished = true; const ok = offR < .3;
-      if (ok) { await praise(); } else { soft(); if (!ctx.exam) await say("Sampai! Lain kali coba tetap di jalur ya."); }
-      if (alive(tok)) done(ok);
-    } else if (!ctx.exam) { ink.setAttribute("points", ""); say("Terus sampai bintang ya. Coba lagi dari titik hijau."); }
-    else { finished = true; soft(); await wait(400); if (alive(tok)) done(false); }
+      if (ok) { if (await onRight(svg, tok, ctx)) done(true); } else { sfx.boing(); if (!ctx.exam) await say("traceoff"); if (alive(tok)) done(false); }
+    } else if (!ctx.exam) { ink.setAttribute("points", ""); car.setAttribute("x", x1); car.setAttribute("y", y1 + 14); say("tracemore"); }
+    else { finished = true; sfx.boing(); await wait(400); if (alive(tok)) done(false); }
   });
-  return tok;
 }
 
-/* ---------- hasil ---------- */
+/* ---------- hasil & istirahat ---------- */
 function screenResult(id, score, pass) {
-  const p = P(id), s = status(id);
-  const msg = pass ? (s === 2 ? "Sudah bisa! Lulus di dua hari berbeda." : "Lulus! Besok coba lagi supaya jadi bintang.") : "Hampir! Besok kita latihan lagi ya.";
+  const s = status(id);
   mount(h("div", { class: "stage" },
-    h("div", { class: "mascot", style: "font-size:90px" }, pass ? (s === 2 ? "🌟" : "🎉") : "💪"),
-    h("h1", { style: "font-size:34px;text-align:center" }, `${score} dari 10`),
-    h("p", { class: "say" }, msg),
-    h("button", { class: "btn", onclick: () => screenRest(false, id) }, "Lanjut")));
-  if (pass) fanfare(); say(msg);
+    h("div", { class: "sticker" }, pass ? UNITS[id].icon : "💪"),
+    h("h1", { class: "title" }, pass ? (s === 2 ? "Bintang emas! 🌟" : "Naik satu tangga! 🎉") : "Hampir sampai!"),
+    h("div", { style: "font-size:44px" }, Array.from({ length: EXAM }, (_, i) => (i < score ? "⭐" : "☆")).join("")),
+    pass ? h("p", { class: "note", style: "background:#fffc;padding:6px 12px;border-radius:12px" }, s === 2 ? "Lulus di dua hari berbeda: sudah bisa!" : "Stiker baru masuk album. Ulangi besok supaya jadi bintang emas.") : null,
+    h("button", { class: "btn", onclick: () => screenRest(false, id) }, "Lanjut ▶")));
+  if (pass) { sfx.fanfare(); confettiRain(); }
+  say(pass ? (s === 2 ? "star" : "pass") : "almost");
 }
 function screenRest(blocked, id) {
-  const u = id ? UNITS[id] : null;
-  const mission = u ? u.mission : "Main di luar, baca buku bersama, atau bantu Ayah dan Bunda di rumah.";
+  const mission = id ? UNITS[id].mission : "Main di luar, baca buku bersama, atau bantu Ayah dan Bunda di rumah.";
   mount(h("div", { class: "stage" },
-    h("div", { class: "mascot" }, "🌳"),
-    h("h1", { style: "font-size:32px;text-align:center" }, blocked ? "Waktunya istirahat layar" : "Belajar hari ini selesai!"),
-    h("div", { class: "card", style: "font-size:20px;max-width:560px;text-align:left;display:block" }, h("b", {}, "Misi tanpa layar: "), mission),
-    h("p", { class: "note", style: "text-align:center;max-width:480px" }, "Untuk orang tua: sesi berikutnya bisa dibuka lewat menu orang tua. Batas sesi bisa diatur di sana."),
+    h("div", { class: "sticker" }, "🌳"),
+    h("h1", { class: "title" }, blocked ? "Waktunya istirahat layar" : "Selesai untuk hari ini!"),
+    h("div", { class: "card", style: "font-size:20px;max-width:540px;text-align:left;display:block" }, h("b", {}, "🎯 Misi tanpa layar: "), mission),
+    h("p", { class: "note", style: "text-align:center;max-width:460px;background:#fffc;padding:6px 12px;border-radius:12px" }, "Orang tua: sesi tambahan bisa dibuka di menu 👪."),
     h("button", { class: "btn g", onclick: screenMap }, "Kembali ke tangga")));
-  say(blocked ? "Matanya istirahat dulu ya. Ayo main tanpa layar!" : "Hebat! Sekarang matikan layarnya, dan lakukan misi bersama Ayah atau Bunda.");
+  say(blocked ? "rest" : "done");
 }
-
-/* ---------- album ---------- */
 function screenAlbum() {
   const all = TANGGA.flatMap((t) => t.units);
-  mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:26px" }, "Album stiker")),
-    h("div", { class: "map" }, h("div", { class: "steps", style: "justify-content:center;max-width:760px;margin:auto" },
-      all.map((u) => h("div", { class: `st ${passedOnce(u) ? "open" : "lock"}` }, passedOnce(u) ? UNITS[u].icon : "❔", h("b", {}, status(u) === 2 ? "⭐" : "")))) ));
+  mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:26px;text-shadow:0 2px 0 #fff" }, "Album stiker")),
+    h("div", { class: "map" }, h("div", { class: "world" }, h("div", { class: "stairs", style: "justify-content:center" },
+      all.map((u) => h("div", { class: `st ${passedOnce(u) ? "open" : "lock"}`, style: "height:90px" }, passedOnce(u) ? UNITS[u].icon : "❔", h("b", {}, status(u) === 2 ? "⭐" : "")))))));
 }
-
-/* ---------- gerbang orang tua ---------- */
 function parentGate(next) {
+  showKiko(false);
   const a = 3 + rnd(6), b = 4 + rnd(5); let typed = "";
-  const out = h("div", { class: "big", style: "font-size:40px;min-height:50px" }, "");
+  const out = h("div", { style: "font-family:Baloo;font-size:40px;min-height:50px" }, "");
   const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "OK"].map((k) => h("button", { onclick: () => {
-    if (k === "⌫") typed = typed.slice(0, -1); else if (k === "OK") { if (+typed === a * b) next(); else { typed = ""; soft(); } } else if (typed.length < 3) typed += k;
+    if (k === "⌫") typed = typed.slice(0, -1); else if (k === "OK") { if (+typed === a * b) next(); else { typed = ""; sfx.boing(); } } else if (typed.length < 3) typed += k;
     out.textContent = typed; } }, String(k)));
   mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠")),
-    h("div", { class: "stage" }, h("h2", {}, "Khusus orang tua"), h("p", { class: "say" }, `Berapa ${a} × ${b}?`), out, h("div", { class: "keypad" }, keys)));
+    h("div", { class: "stage", style: "padding-bottom:20px" }, h("h2", {}, "Khusus orang tua"), h("p", { style: "font-size:22px;margin:0" }, `Berapa ${a} × ${b}?`), out, h("div", { class: "keypad" }, keys)));
 }
 const STATUS_TXT = ["Belum mulai", "Sedang belajar", "Sudah bisa", "Perlu diulang"];
 function screenParent() {
+  showKiko(false);
   const rows = TANGGA.map((t) => [h("h2", {}, `${t.icon} ${t.name}`), ...t.units.map((u) => { const s = status(u), p = ST.prog[u];
-    return h("div", { class: "row" }, h("span", {}, `${UNITS[u].icon} ${UNITS[u].name}`), h("span", { style: "display:flex;gap:8px;align-items:center" }, p?.best ? h("span", { class: "note" }, `terbaik ${p.best}/10`) : null, h("span", { class: `tag t${s}` }, STATUS_TXT[s]))); })]);
+    return h("div", { class: "row" }, h("span", {}, `${UNITS[u].icon} ${UNITS[u].name}`), h("span", { style: "display:flex;gap:8px;align-items:center" }, p?.best ? h("span", { class: "note" }, `terbaik ${p.best}/${EXAM}`) : null, h("span", { class: `tag t${s}` }, STATUS_TXT[s]))); })]);
   const week = ST.log.filter((l) => daysBetween(l.d, today()) < 7);
-  const activeDays = new Set(week.map((l) => l.d)).size;
   const weak = TANGGA.flatMap((t) => t.units).filter((u) => status(u) === 3 || (ST.prog[u]?.tries && !passedOnce(u)));
   const sel = h("select", { style: "font:inherit;font-size:18px;padding:6px;border-radius:10px", onchange: (e) => { ST.settings.sessions = +e.target.value; save(); } },
     [1, 2].map((n) => h("option", { value: n, selected: ST.settings.sessions === n ? "" : false }, `${n} sesi per hari`)));
-  mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:26px" }, "Laporan orang tua")),
+  const tog = (k, lab) => h("div", { class: "row" }, h("span", {}, lab), h("button", { class: "btn s w", onclick: (e) => { ST.settings[k] = !ST.settings[k]; save(); e.target.textContent = ST.settings[k] ? "Nyala" : "Mati"; } }, ST.settings[k] ? "Nyala" : "Mati"));
+  mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:24px" }, "Laporan orang tua")),
     h("div", { class: "panel" },
       h("h2", {}, "Minggu ini"),
-      h("div", { class: "row" }, h("span", {}, "Hari aktif"), h("b", {}, `${activeDays} dari 7`)),
-      h("div", { class: "row" }, h("span", {}, "Anak tangga lulus"), h("b", {}, String(week.filter((l) => l.s >= 8).length))),
-      weak.length ? h("p", { class: "note" }, "Perlu ditemani: ", weak.map((u) => UNITS[u].name).join(", "), ". Coba misi tanpa layarnya: ", UNITS[weak[0]].mission) : h("p", { class: "note" }, "Belum ada yang perlu diulang."),
-      rows.flat(),
+      h("div", { class: "row" }, h("span", {}, "Hari aktif"), h("b", {}, `${new Set(week.map((l) => l.d)).size} dari 7`)),
+      h("div", { class: "row" }, h("span", {}, "Anak tangga lulus"), h("b", {}, String(week.filter((l) => l.s >= PASS).length))),
+      weak.length ? h("p", { class: "note" }, "Perlu ditemani: ", weak.map((u) => UNITS[u].name).join(", "), ". Coba misinya: ", UNITS[weak[0]].mission) : h("p", { class: "note" }, "Belum ada yang perlu diulang."),
+      rows,
       h("h2", {}, "Pengaturan"),
       h("div", { class: "row" }, h("span", {}, "Batas sesi"), sel),
       h("div", { class: "row" }, h("span", {}, `Sesi hari ini: ${sessionCount()}`), h("button", { class: "btn s w", onclick: () => { ST.sessionsToday.n = 0; save(); screenMap(); } }, "Buka 1 sesi lagi")),
-      h("div", { class: "row" }, h("span", {}, "Suara pemandu"), h("button", { class: "btn s w", onclick: (e) => { ST.settings.voice = !ST.settings.voice; save(); e.target.textContent = ST.settings.voice ? "Nyala" : "Mati"; } }, ST.settings.voice ? "Nyala" : "Mati")),
+      tog("voice", "Suara Kiko"), tog("sound", "Efek suara"),
       h("div", { class: "row" }, h("span", {}, "Ulangi cek awal"), h("button", { class: "btn s w", onclick: screenPlacementIntro }, "Mulai")),
       h("div", { class: "row" }, h("span", {}, "Hapus semua kemajuan"), h("button", { class: "btn s w", onclick: () => { if (confirm("Hapus semua kemajuan di HP ini?")) { ST = fresh(); save(); screenWelcome(); } } }, "Hapus")),
-      h("p", { class: "note" }, "Versi uji coba. Data kemajuan hanya tersimpan di perangkat ini, tidak dikirim ke server. Suara pemandu memakai suara bawaan HP; rekaman suara asli menyusul."),
-      h("p", { class: "note" }, "Anjuran dokter anak untuk usia prasekolah: waktu layar paling lama 1 jam sehari dan didampingi. Tangga Pintar sengaja dibuat 10 menit per sesi.")));
+      h("p", { class: "note" }, "Versi uji coba. Kemajuan hanya tersimpan di HP ini. Tiap anak tangga: 6 latihan, main bersama, lalu tantangan 6 soal (lulus 5 benar). Bintang emas setelah lulus di dua hari berbeda."),
+      h("p", { class: "note" }, "Anjuran dokter anak untuk usia prasekolah: layar paling lama 1 jam sehari dan didampingi. Satu sesi di sini ±7–10 menit.")));
 }
 
 /* ================= mulai ================= */
