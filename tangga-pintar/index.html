@@ -79,6 +79,24 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .st.next{background:var(--yel);animation:pulse 1.2s infinite}
 .st.lock{opacity:.5}
 .st .badge{position:absolute;top:-10px;right:-8px;font-size:22px}
+
+/* peta jalan petualangan */
+.worldx{position:relative;margin:0 auto 18px;max-width:560px;border-radius:34px;border:4px solid var(--navy);box-shadow:0 7px 0 var(--navy);overflow:hidden}
+.sign{position:relative;z-index:2;margin:14px auto 0;width:max-content;max-width:90%;background:#C98A4B;color:#fff;font-family:Baloo;font-size:23px;padding:6px 20px;border-radius:16px;border:4px solid var(--navy);box-shadow:0 5px 0 var(--navy);text-shadow:0 2px 0 #0004;display:flex;gap:8px;align-items:center}
+.sign small{font-size:15px;background:#fff3;border-radius:10px;padding:0 8px}
+.trail{position:relative}
+.trail svg.road{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;border:4px solid var(--navy);box-shadow:0 6px 0 var(--navy);display:grid;place-items:center;font-size:38px;background:#fff;z-index:2}
+.node:active{transform:translateY(4px);box-shadow:0 2px 0 var(--navy)}
+.node.lock{background:#d9dde6;filter:grayscale(.6);opacity:.85;font-size:28px}
+.node.done{background:radial-gradient(circle at 35% 30%,#fff7d1,#FFD166)}
+.node.next{width:104px;height:104px;margin:-52px 0 0 -52px;font-size:48px;animation:glow 1.3s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 6px 0 var(--navy),0 0 0 12px #fff8}}
+.node .lbl{position:absolute;top:100%;margin-top:8px;white-space:nowrap;font-size:13px;background:#fffd;padding:2px 10px;border-radius:10px;border:2px solid var(--navy);font-family:Baloo}
+.node .stars{position:absolute;top:-16px;font-size:16px;letter-spacing:-3px}
+.node .num{position:absolute;left:-8px;bottom:-6px;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font:800 15px Baloo;display:grid;place-items:center}
+.node .here{position:absolute;left:100%;top:-30px;margin-left:4px;font-size:44px;animation:kjump 1.6s infinite}
+.deco{position:absolute;z-index:1;pointer-events:none}
 /* drag */
 .field{position:relative;width:min(760px,100%);flex:1;min-height:300px}
 .drag{position:absolute;font-size:68px;width:92px;height:92px;display:grid;place-items:center;touch-action:none;cursor:grab;z-index:2;line-height:1;animation:popin .4s backwards}
@@ -122,7 +140,7 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 <div id="app"></div>
 <script>
 "use strict";
-const LINES = {"praise0": "Hebat sekali!", "praise1": "Wah, pintar!", "praise2": "Betul! Kamu keren!", "praise3": "Yeay, berhasil!", "praise4": "Mantap! Tepuk tangan untukmu!", "praise5": "Luar biasa!", "praise6": "Kamu jago banget!", "praise7": "Betul sekali, sayang!", "praise8": "Wow, cepat sekali!", "praise9": "Bagus! Kamu teliti!", "praise10": "Hore! Benar!", "praise11": "Aku bangga sama kamu!", "praise12": "Pintarnya!", "praise13": "Kamu memang hebat!", "praise14": "Tos dulu! Betul!", "praise15": "Keren! Matamu jeli sekali!", "praise16": "Nah, itu dia! Hebat!", "praise17": "Super! Kamu berhasil!", "praise18": "Bintang untukmu!", "praise19": "Kamu belajar dengan sungguh-sungguh. Hebat!", "praise20": "Wah, kamu makin pintar!", "praise21": "Asyik, benar lagi!", "praise22": "Sip! Jawabanmu tepat!", "praise23": "Hebat! Terus semangat ya!", "praise24": "Cerdas sekali!", "enc0": "Tidak apa-apa, kita coba lagi ya.", "enc1": "Hampir benar! Ayo coba sekali lagi.", "enc2": "Salah itu biasa, kita belajar bersama.", "enc3": "Pelan-pelan saja, kamu pasti bisa.", "enc4": "Wah, hampir! Lihat baik-baik ya.", "enc5": "Tidak apa-apa. Coba lihat yang ini.", "tryright": "Sekarang coba ketuk yang benar.", "go": "Ayo!", "look": "Lihat baik-baik!", "hide": "Sembunyi! Tadi ada berapa?", "welcome": "Halo! Aku Kiko si rubah. Ayo naik tangga bersamaku!", "map": "Pilih anak tangga yang bersinar, yuk!", "locked": "Selesaikan anak tangga sebelumnya dulu ya.", "placeintro": "Aku mau kenalan dulu. Ada enam tebakan seru. Salah juga tidak apa-apa!", "placegood": "Wah, kamu sudah pintar! Ayo naik tangga yang lebih tinggi.", "placestart": "Ayo kita mulai dari anak tangga pertama. Pelan-pelan saja.", "examintro": "Sekarang tantangan naik tangga! Coba sendiri ya. Ayah dan Bunda cukup melihat.", "pass": "Hore! Kamu naik satu anak tangga! Aku bangga sekali!", "star": "Wah, bintang emas! Kamu sudah benar-benar bisa!", "almost": "Hampir sampai! Besok kita latihan lagi ya. Kamu hebat sudah mencoba.", "done": "Belajar hari ini selesai! Sekarang matikan layarnya, dan lakukan misi bersama Ayah atau Bunda.", "rest": "Matanya istirahat dulu ya. Ayo main tanpa layar!", "together": "Waktunya main bersama Ayah atau Bunda!", "review": "Ingat ini? Kita ulang sebentar, ya.", "trace": "Taruh jarimu di titik hijau, lalu ikuti jalannya sampai ke bintang.", "tracestart": "Mulai dari titik hijau ya.", "tracemore": "Terus sampai bintang! Coba lagi dari titik hijau.", "traceoff": "Sampai! Lain kali coba tetap di jalannya ya.", "pop": "Pecahkan semua balon yang benar!", "feed": "Beri makan temanmu! Seret makanannya.", "tap_merah": "Ketuk yang merah.", "is_merah": "Ini warna merah.", "pop_merah": "Pecahkan balon merah!", "tap_kuning": "Ketuk yang kuning.", "is_kuning": "Ini warna kuning.", "pop_kuning": "Pecahkan balon kuning!", "tap_biru": "Ketuk yang biru.", "is_biru": "Ini warna biru.", "pop_biru": "Pecahkan balon biru!", "tap_hijau": "Ketuk yang hijau.", "is_hijau": "Ini warna hijau.", "pop_hijau": "Pecahkan balon hijau!", "tap_oranye": "Ketuk yang oranye.", "is_oranye": "Ini warna oranye.", "pop_oranye": "Pecahkan balon oranye!", "tap_ungu": "Ketuk yang ungu.", "is_ungu": "Ini warna ungu.", "pop_ungu": "Pecahkan balon ungu!", "tap_lingkaran": "Ketuk lingkaran.", "is_lingkaran": "Ini lingkaran.", "tap_segitiga": "Ketuk segitiga.", "is_segitiga": "Ini segitiga.", "tap_persegi": "Ketuk persegi.", "is_persegi": "Ini persegi.", "tap_bintang": "Ketuk bintang.", "is_bintang": "Ini bintang.", "tap_besar": "Ketuk yang paling besar.", "is_besar": "Ini yang paling besar.", "tap_kecil": "Ketuk yang paling kecil.", "is_kecil": "Ini yang paling kecil.", "same": "Cari yang sama dengan ini.", "is_same": "Ini yang sama!", "pair": "Mana pasangannya?", "pair0": "Pasangannya: gembok dan kunci.", "pair1": "Pasangannya: ayam dan telur.", "pair2": "Pasangannya: lebah dan madu.", "pair3": "Pasangannya: monyet dan pisang.", "pair4": "Pasangannya: kelinci dan wortel.", "pair5": "Pasangannya: hujan dan payung.", "pair6": "Pasangannya: sikat gigi dan gigi.", "pair7": "Pasangannya: sapi dan susu.", "pair8": "Pasangannya: kaus kaki dan sepatu.", "pair9": "Pasangannya: pensil dan buku.", "sort_col": "Merah ke keranjang merah, kuning ke keranjang kuning.", "sort_kind": "Buah ke keranjang buah, hewan ke keranjang hewan.", "into_merah": "Ini masuk keranjang merah.", "into_kuning": "Ini masuk keranjang kuning.", "into_buah": "Ini masuk keranjang buah.", "into_hewan": "Ini masuk keranjang hewan.", "basket": "Seret ke keranjang!", "next": "Apa berikutnya?", "is_next": "Polanya berulang. Berikutnya yang ini.", "tapan0": "Ketuk kucing.", "isan0": "Ini kucing.", "who0": "Siapa yang bilang… meong?", "says0": "Kucing bilang meong!", "tapan1": "Ketuk anjing.", "isan1": "Ini anjing.", "who1": "Siapa yang bilang… guk guk?", "says1": "Anjing bilang guk guk!", "tapan2": "Ketuk ayam.", "isan2": "Ini ayam.", "who2": "Siapa yang bilang… kukuruyuk?", "says2": "Ayam bilang kukuruyuk!", "tapan3": "Ketuk sapi.", "isan3": "Ini sapi.", "who3": "Siapa yang bilang… mooo?", "says3": "Sapi bilang mooo!", "tapan4": "Ketuk kambing.", "isan4": "Ini kambing.", "who4": "Siapa yang bilang… embeek?", "says4": "Kambing bilang embeek!", "tapan5": "Ketuk bebek.", "isan5": "Ini bebek.", "who5": "Siapa yang bilang… kwek kwek?", "says5": "Bebek bilang kwek kwek!", "tapan6": "Ketuk burung.", "isan6": "Ini burung.", "who6": "Siapa yang bilang… cuit cuit?", "says6": "Burung bilang cuit cuit!", "tapan7": "Ketuk katak.", "isan7": "Ini katak.", "who7": "Siapa yang bilang… kung kong?", "says7": "Katak bilang kung kong!", "tapan8": "Ketuk singa.", "isan8": "Ini singa.", "who8": "Siapa yang bilang… aum?", "says8": "Singa bilang aum!", "tapan9": "Ketuk babi hutan.", "isan9": "Ini babi hutan.", "who9": "Siapa yang bilang… grok grok?", "says9": "Babi hutan bilang grok grok!", "fly": "Ketuk yang bisa terbang.", "flies0": "Burung bisa terbang!", "flies1": "Kupu-kupu bisa terbang!", "flies2": "Lebah bisa terbang!", "flies3": "Pesawat bisa terbang!", "was1": "Tadi ada satu!", "was2": "Tadi ada dua!", "was3": "Tadi ada tiga!", "w0": "bus.", "w1": "helikopter.", "w2": "ikan.", "w3": "kupu-kupu.", "w4": "susu.", "w5": "semangka.", "w6": "topi.", "w7": "kereta api.", "w8": "bola.", "w9": "pesawat terbang.", "w10": "roti.", "w11": "kura-kura.", "w12": "kaki.", "w13": "kacamata.", "w14": "sapi.", "w15": "gajah besar.", "longer": "Mana kata yang lebih panjang?", "shorter": "Mana kata yang lebih pendek?", "islong": "Kata ini lebih panjang.", "isshort": "Kata ini lebih pendek.", "intro_t0-1": "Ayo kita bantu membereskan! Seret benda ke keranjang ya.", "intro_t0-2": "Dunia ini penuh warna! Ayo kenalan dengan warna.", "intro_t0-3": "Ada lingkaran, segitiga, dan persegi. Ayo cari bentuknya!", "intro_t0-4": "Lihat gambar di atas. Cari yang kembar!", "intro_t0-5": "Ada yang besar, ada yang kecil. Ayo bandingkan!", "intro_t0-6": "Setiap benda punya pasangan. Ayo kita jodohkan!", "intro_t0-7": "Masukkan benda ke keranjang yang cocok ya.", "intro_t0-8": "Pola itu berulang-ulang. Tebak apa yang datang berikutnya!", "intro_t0-9": "Dengarkan baik-baik, lalu lakukan!", "intro_t0-10": "Ayo menggambar jalan dengan jarimu!", "intro_t2-1": "Lihat cepat! Benda akan muncul sebentar, lalu sembunyi.", "intro_t2-2": "Sekarang sampai tiga. Mata elang, siap?", "intro_t4-1": "Dengarkan suaranya. Siapa yang bersuara?", "intro_t4-2": "Ada kata pendek, ada kata panjang. Dengarkan ya.", "tog_t0-1": "Coba tunjuk, ada benda apa saja di dekatmu?", "tog_t0-2": "Baju Ayah atau Bunda hari ini warnanya apa?", "tog_t0-3": "Coba gambar lingkaran di udara pakai jari!", "tog_t0-4": "Cari dua benda yang sama di sekitarmu!", "tog_t0-5": "Siapa yang lebih besar, kamu atau Ayah?", "tog_t0-6": "Sendok pasangannya apa, ya?", "tog_t0-7": "Mainanmu biasanya dikumpulkan di mana?", "tog_t0-8": "Tepuk, hentak, tepuk, hentak! Ikuti polanya bersama.", "tog_t0-9": "Ayah atau Bunda, beri satu perintah. Misalnya, sentuh hidung!", "tog_t0-10": "Gambar garis panjang di punggung Ayah atau Bunda dengan jari.", "tog_t2-1": "Ayah atau Bunda angkat jari. Berapa jarinya?", "tog_t2-2": "Taruh beberapa sendok. Ada berapa?", "tog_t4-1": "Tirukan suara hewan favoritmu!", "tog_t4-2": "Sebutkan namamu sambil bertepuk!"};
+const LINES = {"praise0": "Hebat sekali!", "praise1": "Wah, pintar!", "praise2": "Betul! Kamu keren!", "praise3": "Yeay, berhasil!", "praise4": "Mantap! Tepuk tangan untukmu!", "praise5": "Luar biasa!", "praise6": "Kamu jago banget!", "praise7": "Betul sekali, sayang!", "praise8": "Wow, cepat sekali!", "praise9": "Bagus! Kamu teliti!", "praise10": "Hore! Benar!", "praise11": "Aku bangga sama kamu!", "praise12": "Pintarnya!", "praise13": "Kamu memang hebat!", "praise14": "Tos dulu! Betul!", "praise15": "Keren! Matamu jeli sekali!", "praise16": "Nah, itu dia! Hebat!", "praise17": "Super! Kamu berhasil!", "praise18": "Bintang untukmu!", "praise19": "Kamu belajar dengan sungguh-sungguh. Hebat!", "praise20": "Wah, kamu makin pintar!", "praise21": "Asyik, benar lagi!", "praise22": "Sip! Jawabanmu tepat!", "praise23": "Hebat! Terus semangat ya!", "praise24": "Cerdas sekali!", "enc0": "Tidak apa-apa, kita coba lagi ya.", "enc1": "Hampir benar! Ayo coba sekali lagi.", "enc2": "Salah itu biasa, kita belajar bersama.", "enc3": "Pelan-pelan saja, kamu pasti bisa.", "enc4": "Wah, hampir! Lihat baik-baik ya.", "enc5": "Tidak apa-apa. Coba lihat yang ini.", "tryright": "Sekarang coba ketuk yang benar.", "go": "Ayo!", "look": "Lihat baik-baik!", "hide": "Sembunyi! Tadi ada berapa?", "welcome": "Halo! Aku Kiko si rubah. Ayo naik tangga bersamaku!", "map": "Pilih anak tangga yang bersinar, yuk!", "locked": "Selesaikan anak tangga sebelumnya dulu ya.", "placeintro": "Aku mau kenalan dulu. Ada enam tebakan seru. Salah juga tidak apa-apa!", "placegood": "Wah, kamu sudah pintar! Ayo naik tangga yang lebih tinggi.", "placestart": "Ayo kita mulai dari anak tangga pertama. Pelan-pelan saja.", "examintro": "Sekarang tantangan naik tangga! Coba sendiri ya. Ayah dan Bunda cukup melihat.", "pass": "Hore! Kamu naik satu anak tangga! Aku bangga sekali!", "star": "Wah, bintang emas! Kamu sudah benar-benar bisa!", "almost": "Hampir sampai! Besok kita latihan lagi ya. Kamu hebat sudah mencoba.", "done": "Belajar hari ini selesai! Sekarang matikan layarnya, dan lakukan misi bersama Ayah atau Bunda.", "rest": "Matanya istirahat dulu ya. Ayo main tanpa layar!", "together": "Waktunya main bersama Ayah atau Bunda!", "review": "Ingat ini? Kita ulang sebentar, ya.", "trace": "Taruh jarimu di titik hijau, lalu ikuti jalannya sampai ke bintang.", "tracestart": "Mulai dari titik hijau ya.", "tracemore": "Terus sampai bintang! Coba lagi dari titik hijau.", "traceoff": "Sampai! Lain kali coba tetap di jalannya ya.", "pop": "Pecahkan semua balon yang benar!", "feed": "Beri makan temanmu! Seret makanannya.", "tap_merah": "Ketuk yang merah.", "is_merah": "Ini warna merah.", "pop_merah": "Pecahkan balon merah!", "tap_kuning": "Ketuk yang kuning.", "is_kuning": "Ini warna kuning.", "pop_kuning": "Pecahkan balon kuning!", "tap_biru": "Ketuk yang biru.", "is_biru": "Ini warna biru.", "pop_biru": "Pecahkan balon biru!", "tap_hijau": "Ketuk yang hijau.", "is_hijau": "Ini warna hijau.", "pop_hijau": "Pecahkan balon hijau!", "tap_oranye": "Ketuk yang oranye.", "is_oranye": "Ini warna oranye.", "pop_oranye": "Pecahkan balon oranye!", "tap_ungu": "Ketuk yang ungu.", "is_ungu": "Ini warna ungu.", "pop_ungu": "Pecahkan balon ungu!", "tap_lingkaran": "Ketuk lingkaran.", "is_lingkaran": "Ini lingkaran.", "tap_segitiga": "Ketuk segitiga.", "is_segitiga": "Ini segitiga.", "tap_persegi": "Ketuk persegi.", "is_persegi": "Ini persegi.", "tap_bintang": "Ketuk bintang.", "is_bintang": "Ini bintang.", "tap_besar": "Ketuk yang paling besar.", "is_besar": "Ini yang paling besar.", "tap_kecil": "Ketuk yang paling kecil.", "is_kecil": "Ini yang paling kecil.", "same": "Cari yang sama dengan ini.", "is_same": "Ini yang sama!", "pair": "Mana pasangannya?", "pair0": "Pasangannya: gembok dan kunci.", "pair1": "Pasangannya: ayam dan telur.", "pair2": "Pasangannya: lebah dan madu.", "pair3": "Pasangannya: monyet dan pisang.", "pair4": "Pasangannya: kelinci dan wortel.", "pair5": "Pasangannya: hujan dan payung.", "pair6": "Pasangannya: sikat gigi dan gigi.", "pair7": "Pasangannya: sapi dan susu.", "pair8": "Pasangannya: kaus kaki dan sepatu.", "pair9": "Pasangannya: pensil dan buku.", "sort_col": "Merah ke keranjang merah, kuning ke keranjang kuning.", "sort_kind": "Buah ke keranjang buah, hewan ke keranjang hewan.", "into_merah": "Ini masuk keranjang merah.", "into_kuning": "Ini masuk keranjang kuning.", "into_buah": "Ini masuk keranjang buah.", "into_hewan": "Ini masuk keranjang hewan.", "basket": "Seret ke keranjang!", "next": "Apa berikutnya?", "is_next": "Polanya berulang. Berikutnya yang ini.", "tapan0": "Ketuk kucing.", "isan0": "Ini kucing.", "who0": "Siapa yang bilang… meong?", "says0": "Kucing bilang meong!", "tapan1": "Ketuk anjing.", "isan1": "Ini anjing.", "who1": "Siapa yang bilang… guk guk?", "says1": "Anjing bilang guk guk!", "tapan2": "Ketuk ayam.", "isan2": "Ini ayam.", "who2": "Siapa yang bilang… kukuruyuk?", "says2": "Ayam bilang kukuruyuk!", "tapan3": "Ketuk sapi.", "isan3": "Ini sapi.", "who3": "Siapa yang bilang… mooo?", "says3": "Sapi bilang mooo!", "tapan4": "Ketuk kambing.", "isan4": "Ini kambing.", "who4": "Siapa yang bilang… embeek?", "says4": "Kambing bilang embeek!", "tapan5": "Ketuk bebek.", "isan5": "Ini bebek.", "who5": "Siapa yang bilang… kwek kwek?", "says5": "Bebek bilang kwek kwek!", "tapan6": "Ketuk burung.", "isan6": "Ini burung.", "who6": "Siapa yang bilang… cuit cuit?", "says6": "Burung bilang cuit cuit!", "tapan7": "Ketuk katak.", "isan7": "Ini katak.", "who7": "Siapa yang bilang… kung kong?", "says7": "Katak bilang kung kong!", "tapan8": "Ketuk singa.", "isan8": "Ini singa.", "who8": "Siapa yang bilang… aum?", "says8": "Singa bilang aum!", "tapan9": "Ketuk babi hutan.", "isan9": "Ini babi hutan.", "who9": "Siapa yang bilang… grok grok?", "says9": "Babi hutan bilang grok grok!", "fly": "Ketuk yang bisa terbang.", "flies0": "Burung bisa terbang!", "flies1": "Kupu-kupu bisa terbang!", "flies2": "Lebah bisa terbang!", "flies3": "Pesawat bisa terbang!", "was1": "Tadi ada satu!", "was2": "Tadi ada dua!", "was3": "Tadi ada tiga!", "w0": "bus.", "w1": "helikopter.", "w2": "ikan.", "w3": "kupu-kupu.", "w4": "susu.", "w5": "semangka.", "w6": "topi.", "w7": "kereta api.", "w8": "bola.", "w9": "pesawat terbang.", "w10": "roti.", "w11": "kura-kura.", "w12": "kaki.", "w13": "kacamata.", "w14": "sapi.", "w15": "gajah besar.", "longer": "Mana kata yang lebih panjang?", "shorter": "Mana kata yang lebih pendek?", "islong": "Kata ini lebih panjang.", "isshort": "Kata ini lebih pendek.", "intro_t0-1": "Ayo kita bantu membereskan! Seret benda ke keranjang ya.", "intro_t0-2": "Dunia ini penuh warna! Ayo kenalan dengan warna.", "intro_t0-3": "Ada lingkaran, segitiga, dan persegi. Ayo cari bentuknya!", "intro_t0-4": "Lihat gambar di atas. Cari yang kembar!", "intro_t0-5": "Ada yang besar, ada yang kecil. Ayo bandingkan!", "intro_t0-6": "Setiap benda punya pasangan. Ayo kita jodohkan!", "intro_t0-7": "Masukkan benda ke keranjang yang cocok ya.", "intro_t0-8": "Pola itu berulang-ulang. Tebak apa yang datang berikutnya!", "intro_t0-9": "Dengarkan baik-baik, lalu lakukan!", "intro_t0-10": "Ayo menggambar jalan dengan jarimu!", "intro_t2-1": "Lihat cepat! Benda akan muncul sebentar, lalu sembunyi.", "intro_t2-2": "Sekarang sampai tiga. Mata elang, siap?", "intro_t4-1": "Dengarkan suaranya. Siapa yang bersuara?", "intro_t4-2": "Ada kata pendek, ada kata panjang. Dengarkan ya.", "tog_t0-1": "Coba tunjuk, ada benda apa saja di dekatmu?", "tog_t0-2": "Baju Ayah atau Bunda hari ini warnanya apa?", "tog_t0-3": "Coba gambar lingkaran di udara pakai jari!", "tog_t0-4": "Cari dua benda yang sama di sekitarmu!", "tog_t0-5": "Siapa yang lebih besar, kamu atau Ayah?", "tog_t0-6": "Sendok pasangannya apa, ya?", "tog_t0-7": "Mainanmu biasanya dikumpulkan di mana?", "tog_t0-8": "Tepuk, hentak, tepuk, hentak! Ikuti polanya bersama.", "tog_t0-9": "Ayah atau Bunda, beri satu perintah. Misalnya, sentuh hidung!", "tog_t0-10": "Gambar garis panjang di punggung Ayah atau Bunda dengan jari.", "tog_t2-1": "Ayah atau Bunda angkat jari. Berapa jarinya?", "tog_t2-2": "Taruh beberapa sendok. Ada berapa?", "tog_t4-1": "Tirukan suara hewan favoritmu!", "tog_t4-2": "Sebutkan namamu sambil bertepuk!", "n1": "Satu!", "which1": "Mana yang jumlahnya satu?", "miss1": "Yang hilang angka satu!", "give1": "Masukkan satu ke keranjang, lalu ketuk centang.", "n2": "Dua!", "which2": "Mana yang jumlahnya dua?", "miss2": "Yang hilang angka dua!", "give2": "Masukkan dua ke keranjang, lalu ketuk centang.", "n3": "Tiga!", "which3": "Mana yang jumlahnya tiga?", "miss3": "Yang hilang angka tiga!", "give3": "Masukkan tiga ke keranjang, lalu ketuk centang.", "n4": "Empat!", "which4": "Mana yang jumlahnya empat?", "miss4": "Yang hilang angka empat!", "give4": "Masukkan empat ke keranjang, lalu ketuk centang.", "n5": "Lima!", "which5": "Mana yang jumlahnya lima?", "miss5": "Yang hilang angka lima!", "give5": "Masukkan lima ke keranjang, lalu ketuk centang.", "n6": "Enam!", "which6": "Mana yang jumlahnya enam?", "miss6": "Yang hilang angka enam!", "give6": "Masukkan enam ke keranjang, lalu ketuk centang.", "n7": "Tujuh!", "which7": "Mana yang jumlahnya tujuh?", "miss7": "Yang hilang angka tujuh!", "give7": "Masukkan tujuh ke keranjang, lalu ketuk centang.", "n8": "Delapan!", "which8": "Mana yang jumlahnya delapan?", "miss8": "Yang hilang angka delapan!", "give8": "Masukkan delapan ke keranjang, lalu ketuk centang.", "n9": "Sembilan!", "which9": "Mana yang jumlahnya sembilan?", "miss9": "Yang hilang angka sembilan!", "give9": "Masukkan sembilan ke keranjang, lalu ketuk centang.", "n10": "Sepuluh!", "which10": "Mana yang jumlahnya sepuluh?", "miss10": "Yang hilang angka sepuluh!", "give10": "Masukkan sepuluh ke keranjang, lalu ketuk centang.", "howmany": "Ada berapa semuanya?", "nextnum": "Setelah ini angka berapa?", "missq": "Angka berapa yang hilang?", "tapcount": "Ketuk satu per satu sambil berhitung!", "more": "Mana yang lebih banyak?", "less": "Mana yang lebih sedikit?", "ismore": "Yang ini lebih banyak!", "isless": "Yang ini lebih sedikit!", "countagain": "Ayo hitung lagi bersama.", "clap": "Dengar katanya, lalu tepuk drumnya!", "startsame": "awalnya sama!", "endsame": "akhirnya sama!", "wd_bola": "bola.", "sy_bola": "bo ... la.", "wd_buku": "buku.", "sy_buku": "bu ... ku.", "wd_bebek": "bebek.", "sy_bebek": "be ... bek.", "wd_mata": "mata.", "sy_mata": "ma ... ta.", "wd_kucing": "kucing.", "sy_kucing": "ku ... cing.", "wd_ikan": "ikan.", "sy_ikan": "i ... kan.", "wd_apel": "apel.", "sy_apel": "a ... pel.", "wd_topi": "topi.", "sy_topi": "to ... pi.", "wd_roti": "roti.", "sy_roti": "ro ... ti.", "wd_susu": "susu.", "sy_susu": "su ... su.", "wd_kaki": "kaki.", "sy_kaki": "ka ... ki.", "wd_sapi": "sapi.", "sy_sapi": "sa ... pi.", "wd_nasi": "nasi.", "sy_nasi": "na ... si.", "wd_pisang": "pisang.", "sy_pisang": "pi ... sang.", "wd_kuda": "kuda.", "sy_kuda": "ku ... da.", "wd_madu": "madu.", "sy_madu": "ma ... du.", "wd_gajah": "gajah.", "sy_gajah": "ga ... jah.", "wd_ayam": "ayam.", "sy_ayam": "a ... yam.", "wd_ular": "ular.", "sy_ular": "u ... lar.", "wd_rumah": "rumah.", "sy_rumah": "ru ... mah.", "wd_semut": "semut.", "sy_semut": "se ... mut.", "wd_lampu": "lampu.", "sy_lampu": "lam ... pu.", "wd_dasi": "dasi.", "sy_dasi": "da ... si.", "wd_bunga": "bunga.", "sy_bunga": "bu ... nga.", "wd_kopi": "kopi.", "sy_kopi": "ko ... pi.", "wd_peta": "peta.", "sy_peta": "pe ... ta.", "wd_kota": "kota.", "sy_kota": "ko ... ta.", "wd_sapu": "sapu.", "sy_sapu": "sa ... pu.", "wd_kunci": "kunci.", "sy_kunci": "kun ... ci.", "wd_kursi": "kursi.", "sy_kursi": "kur ... si.", "wd_kacang": "kacang.", "sy_kacang": "ka ... cang.", "wd_telur": "telur.", "sy_telur": "te ... lur.", "wd_tas": "tas.", "wd_bus": "bus.", "wd_es": "es.", "wd_sepatu": "sepatu.", "sy_sepatu": "se ... pa ... tu.", "wd_kelinci": "kelinci.", "sy_kelinci": "ke ... lin ... ci.", "wd_pesawat": "pesawat.", "sy_pesawat": "pe ... sa ... wat.", "wd_kelapa": "kelapa.", "sy_kelapa": "ke ... la ... pa.", "wd_jerapah": "jerapah.", "sy_jerapah": "je ... ra ... pah.", "wd_semangka": "semangka.", "sy_semangka": "se ... mang ... ka.", "wd_boneka": "boneka.", "sy_boneka": "bo ... ne ... ka.", "wd_tomat": "tomat.", "sy_tomat": "to ... mat.", "wd_nanas": "nanas.", "sy_nanas": "na ... nas.", "wd_elang": "elang.", "sy_elang": "e ... lang.", "wd_obat": "obat.", "sy_obat": "o ... bat.", "wd_udang": "udang.", "sy_udang": "u ... dang.", "wd_ibu": "ibu.", "sy_ibu": "i ... bu.", "wd_mobil": "mobil.", "sy_mobil": "mo ... bil.", "wd_lebah": "lebah.", "sy_lebah": "le ... bah.", "wd_dadu": "dadu.", "sy_dadu": "da ... du.", "wd_kupu-kupu": "kupu-kupu.", "sy_kupu-kupu": "ku ... pu ... ku ... pu.", "wd_kura-kura": "kura-kura.", "sy_kura-kura": "ku ... ra ... ku ... ra.", "aw_bola": "Mana yang awalnya sama dengan... bola?", "aw_buku": "Mana yang awalnya sama dengan... buku?", "aw_mata": "Mana yang awalnya sama dengan... mata?", "aw_kucing": "Mana yang awalnya sama dengan... kucing?", "aw_sapi": "Mana yang awalnya sama dengan... sapi?", "aw_topi": "Mana yang awalnya sama dengan... topi?", "aw_kopi": "Mana yang awalnya sama dengan... kopi?", "aw_kelapa": "Mana yang awalnya sama dengan... kelapa?", "aw_semut": "Mana yang awalnya sama dengan... semut?", "aw_kaki": "Mana yang awalnya sama dengan... kaki?", "aw_peta": "Mana yang awalnya sama dengan... peta?", "aw_nanas": "Mana yang awalnya sama dengan... nanas?", "ak_topi": "Mana yang akhirnya sama dengan... topi?", "ak_mata": "Mana yang akhirnya sama dengan... mata?", "ak_lampu": "Mana yang akhirnya sama dengan... lampu?", "ak_kunci": "Mana yang akhirnya sama dengan... kunci?", "ak_nasi": "Mana yang akhirnya sama dengan... nasi?", "ak_pisang": "Mana yang akhirnya sama dengan... pisang?", "lt_a": "Mana huruf A?", "la_a": "Mana yang awalnya huruf A?", "lx_a": "Huruf A, seperti apel.", "lt_i": "Mana huruf I?", "la_i": "Mana yang awalnya huruf I?", "lx_i": "Huruf I, seperti ikan.", "lt_u": "Mana huruf U?", "la_u": "Mana yang awalnya huruf U?", "lx_u": "Huruf U, seperti ular.", "lt_e": "Mana huruf E?", "la_e": "Mana yang awalnya huruf E?", "lx_e": "Huruf E, seperti elang.", "lt_o": "Mana huruf O?", "la_o": "Mana yang awalnya huruf O?", "lx_o": "Huruf O, seperti obat.", "lt_b": "Mana huruf B?", "la_b": "Mana yang awalnya huruf B?", "lx_b": "Huruf B, seperti bola.", "lt_m": "Mana huruf M?", "la_m": "Mana yang awalnya huruf M?", "lx_m": "Huruf M, seperti mata.", "lt_k": "Mana huruf K?", "la_k": "Mana yang awalnya huruf K?", "lx_k": "Huruf K, seperti kucing.", "lt_s": "Mana huruf S?", "la_s": "Mana yang awalnya huruf S?", "lx_s": "Huruf S, seperti sapi.", "lt_t": "Mana huruf T?", "la_t": "Mana yang awalnya huruf T?", "lx_t": "Huruf T, seperti topi.", "lt_l": "Mana huruf L?", "la_l": "Mana yang awalnya huruf L?", "lx_l": "Huruf L, seperti lampu.", "lt_p": "Mana huruf P?", "la_p": "Mana yang awalnya huruf P?", "lx_p": "Huruf P, seperti pisang.", "lt_n": "Mana huruf N?", "la_n": "Mana yang awalnya huruf N?", "lx_n": "Huruf N, seperti nasi.", "lt_d": "Mana huruf D?", "la_d": "Mana yang awalnya huruf D?", "lx_d": "Huruf D, seperti dasi.", "lt_r": "Mana huruf R?", "la_r": "Mana yang awalnya huruf R?", "lx_r": "Huruf R, seperti rumah.", "intro_t2-3": "Ada yang banyak, ada yang sedikit. Ayo bandingkan!", "intro_t2-4": "Ayo berhitung bersamaku sampai lima!", "intro_t2-5": "Satu benda, satu hitungan. Ketuk pelan-pelan ya.", "intro_t2-6": "Hitung semuanya. Angka terakhir itu jumlahnya!", "intro_t2-7": "Kiko butuh bantuan. Ambilkan sesuai jumlahnya ya!", "intro_t2-8": "Kenalan dengan angka satu sampai lima!", "intro_t2-9": "Sekarang kita berhitung sampai sepuluh!", "intro_t2-10": "Kenalan dengan angka enam sampai sepuluh!", "intro_t2-11": "Ada angka yang bersembunyi. Ayo cari!", "intro_t2-12": "Mana yang lebih banyak? Lihat baik-baik ya!", "intro_t4-3": "Setiap kata punya ketukan. Ayo tepuk drumnya!", "intro_t4-4": "Dengarkan awal katanya. Mana yang sama?", "intro_t4-5": "Dengarkan akhir katanya. Mana yang berima?", "intro_t4-6": "Setiap kata dimulai dengan huruf. Ayo dengarkan!", "intro_t4-7": "Kenalan dengan huruf A!", "intro_t4-8": "Kenalan dengan huruf I dan U!", "intro_t4-9": "Kenalan dengan huruf E dan O!", "intro_t4-10": "Kenalan dengan huruf B dan M!", "intro_t4-11": "Kenalan dengan huruf K dan S!", "intro_t4-12": "Kenalan dengan huruf T dan L!", "intro_t4-13": "Kenalan dengan huruf P, N, D, dan R!", "intro_t4-14": "Ayo main tebak semua huruf yang sudah kamu kenal!", "tog_t2-3": "Ambil sendok dan garpu. Mana yang lebih banyak?", "tog_t2-4": "Hitung jari tanganmu bersama Ayah atau Bunda!", "tog_t2-5": "Hitung kursi di rumah sambil menyentuhnya satu per satu!", "tog_t2-6": "Hitung berapa orang di rumah ini!", "tog_t2-7": "Ayah atau Bunda minta tiga sendok. Ambilkan ya!", "tog_t2-8": "Cari angka di sekitarmu, di jam atau kalender!", "tog_t2-9": "Lompat sepuluh kali sambil menghitung!", "tog_t2-10": "Tunjukkan tujuh jari! Bisa?", "tog_t2-11": "Hitung mundur dari lima, lalu lompat!", "tog_t2-12": "Siapa yang punya mainan lebih banyak di meja ini?", "tog_t4-3": "Tepuk tangan untuk namamu dan nama Ayah atau Bunda!", "tog_t4-4": "Sebutkan kata yang awalnya ba, seperti bola!", "tog_t4-5": "Ayo cari kata yang akhirnya sama dengan topi!", "tog_t4-6": "Sebutkan benda yang awalnya huruf M!", "tog_t4-7": "Cari benda di rumah yang awalnya huruf A!", "tog_t4-8": "Tulis huruf I dan U di udara dengan jari!", "tog_t4-9": "Bentuk huruf O dengan tanganmu!", "tog_t4-10": "Cari huruf B atau M di bungkus makanan!", "tog_t4-11": "Sebutkan nama hewan yang awalnya huruf K!", "tog_t4-12": "Cari benda yang awalnya huruf T!", "tog_t4-13": "Tulis huruf pertama namamu di punggung Ayah atau Bunda!", "tog_t4-14": "Main tebak huruf: Ayah atau Bunda tulis huruf, kamu sebutkan!"};
 /* ================= dasar ================= */
 const $app = document.getElementById("app");
 const h = (tag, attrs = {}, ...kids) => {
@@ -293,9 +311,41 @@ function shapeSVG(kind, color, size = 88) {
 }
 function dotsCard(n, size = 92) {
   const s = S("svg", { viewBox: "0 0 100 100", width: size, height: size });
-  const L = { 1: [[50, 50]], 2: [[30, 50], [70, 50]], 3: [[25, 72], [50, 28], [75, 72]] };
-  for (const [x, y] of L[n]) s.append(S("circle", { cx: x, cy: y, r: 12, fill: "#FF8A3D", stroke: "#2B3A67", "stroke-width": 4 }));
+  const L = { 1: [[50, 50]], 2: [[30, 50], [70, 50]], 3: [[25, 72], [50, 28], [75, 72]], 4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]] };
+  if (n <= 5) { for (const [x, y] of L[n]) s.append(S("circle", { cx: x, cy: y, r: 12, fill: "#FF8A3D", stroke: "#2B3A67", "stroke-width": 4 })); return s; }
+  s.append(S("rect", { x: 3, y: 26, width: 94, height: 48, rx: 6, fill: "#fff", stroke: "#2B3A67", "stroke-width": 3 }));
+  for (let i = 0; i < 10; i++) { const x = 13 + (i % 5) * 18.5, y = 38 + Math.floor(i / 5) * 24; s.append(S("circle", { cx: x, cy: y, r: 7.5, fill: i < n ? (i < 5 ? "#FF8A3D" : "#3DBE8B") : "#eee", stroke: "#2B3A67", "stroke-width": 2 })); }
   return s;
+}
+const NUMCOL = ["#EF5B5B", "#FF8A3D", "#F2B600", "#3DBE8B", "#4FA3E3", "#9B8AF2", "#F28AB2", "#2FB3A6", "#E0733A", "#6C7BD9"];
+const numEl = (n, size = 76) => h("span", { style: `font-family:Baloo;font-size:${size}px;color:${NUMCOL[(n - 1) % 10]};-webkit-text-stroke:2px #2B3A67;line-height:1` }, String(n));
+const letEl = (l, size = 72) => h("span", { style: `font-family:Baloo;font-size:${size}px;color:${NUMCOL["aiueobmkstlpndr".indexOf(l.toLowerCase()) % 10]};-webkit-text-stroke:2px #2B3A67;line-height:1` }, l);
+const groupEl = (n, e) => h("span", { style: `display:flex;flex-wrap:wrap;width:${n > 4 ? 112 : 96}px;justify-content:center;font-size:${n > 6 ? 18 : n > 3 ? 24 : 32}px;line-height:1.1` }, Array.from({ length: n }, () => e));
+const WORDS = {bola:"⚽",buku:"📖",bebek:"🦆",mata:"👁️",kucing:"🐱",ikan:"🐟",apel:"🍎",topi:"🧢",roti:"🍞",susu:"🥛",kaki:"🦶",sapi:"🐮",nasi:"🍚",pisang:"🍌",kuda:"🐴",madu:"🍯",gajah:"🐘",ayam:"🐔",ular:"🐍",rumah:"🏠",semut:"🐜",lampu:"💡",dasi:"👔",bunga:"🌸",kopi:"☕",peta:"🗺️",kota:"🏙️",sapu:"🧹",kunci:"🔑",kursi:"🪑",kacang:"🥜",telur:"🥚",tas:"👜",bus:"🚌",es:"🧊",sepatu:"👟",kelinci:"🐰",pesawat:"✈️",kelapa:"🥥",jerapah:"🦒",semangka:"🍉",boneka:"🧸",tomat:"🍅",nanas:"🍍",elang:"🦅",obat:"💊",udang:"🦐",ibu:"👩",mobil:"🚗",lebah:"🐝",dadu:"🎲","kupu-kupu":"🦋","kura-kura":"🐢"};
+const SYL = (w) => (LINES["sy_" + w] || w).split("...").length;
+const AWAL = [["bola", "boneka"], ["buku", "bunga"], ["mata", "madu"], ["kucing", "kuda"], ["sapi", "sapu"], ["topi", "tomat"], ["kopi", "kota"], ["kelapa", "kelinci"], ["semut", "sepatu"], ["kaki", "kacang"], ["peta", "pesawat"], ["nanas", "nasi"]];
+const RIMA = [["topi", "sapi", "kopi"], ["mata", "peta", "kota"], ["lampu", "sapu"], ["kunci", "kelinci"], ["nasi", "dasi", "kursi"], ["pisang", "kacang"]];
+const wordOpt = (w, ok) => ({ el: WORDS[w], label: w, ok, k: "wd_" + w });
+function letterItem(set, lv) {
+  const l = pick(set), others = "aiueobmkstlpndr".split("").filter((x) => x !== l);
+  if (Math.random() < .5) {
+    const opts = [l, ...sample(set.length > 1 && lv < 3 ? set.filter((x) => x !== l).concat(sample(others, 3)) : others, nOpt(lv) - 1)].slice(0, nOpt(lv) + (lv > 1 ? 0 : 0));
+    const big = lv === 3 && Math.random() < .5;
+    return { type: "choose", say: ["lt_" + l], options: shuffle([...new Set(opts)]).map((x) => ({ el: () => letEl(big ? x.toUpperCase() : x), ok: x === l })), explain: ["lx_" + l] };
+  }
+  const right = pick(Object.keys(WORDS).filter((w) => w[0] === l)); const wrong = sample(Object.keys(WORDS).filter((w) => w[0] !== l), nOpt(lv) - 1);
+  return { type: "choose", say: ["la_" + l], options: shuffle([wordOpt(right, true), ...wrong.map((w) => wordOpt(w, false))]), explain: ["lx_" + l], speakOpt: true };
+}
+const RNG = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+function whichItem(lo, hi, lv) {
+  const n = pick(RNG(lo, hi)), e = pick(OBJ), pool = RNG(Math.max(1, lo - 1), hi).filter((x) => x !== n);
+  if (Math.random() < .5) return { type: "choose", say: ["which" + n], show: numEl(n, 90), options: shuffle([n, ...sample(pool, nOpt(lv) - 1)]).map((c) => ({ el: () => (c > 5 ? dotsCard(c) : groupEl(c, e)), ok: c === n })), explain: ["n" + n] };
+  return { type: "choose", say: ["howmany"], show: n > 5 ? dotsCard(n, 130) : groupEl(n, e), options: shuffle([n, ...sample(pool, nOpt(lv) - 1)]).map((c) => ({ el: () => numEl(c), ok: c === n })), explain: ["n" + n] };
+}
+function compareItem(max, lv) {
+  const a = 1 + rnd(max - 1), d = 1 + rnd(lv === 3 ? 1 : 3), b = Math.min(max, a + d), e = pick(OBJ), more = Math.random() < .6;
+  const opts = shuffle([a, b]);
+  return { type: "choose", say: [more ? "more" : "less"], options: opts.map((c) => ({ el: () => (c > 5 ? dotsCard(c, 104) : groupEl(c, e)), ok: more ? c === b : c === a })), explain: [more ? "ismore" : "isless"], wide: true };
 }
 
 /* ================= kurikulum =================
@@ -343,6 +393,38 @@ const UNITS = {
     gen: (lv) => { const [sw, se, lw, le] = pick(WORDLEN); const longQ = lv === 1 || Math.random() < .6;
       return { type: "choose", say: ["w" + sw, "w" + lw, longQ ? "longer" : "shorter"], options: shuffle([{ el: se, k: sw, ok: !longQ }, { el: le, k: lw, ok: longQ }]).map((o) => ({ el: o.el, label: LINES["w" + o.k].replace(".", ""), ok: o.ok })), explain: [longQ ? "w" + lw : "w" + sw, longQ ? "islong" : "isshort"] }; } },
 };
+Object.assign(UNITS, {
+  "t2-3": { name: "Banyak sedikit", icon: "⚖️", mission: "Bagi kue: mana piring yang lebih banyak? Ajak si kecil membandingkan.", gen: (lv) => compareItem(5, lv) },
+  "t2-4": { name: "Berhitung 1–5", icon: "🔢", mission: "Hitung anak tangga di rumah atau di jalan sambil menapak satu per satu.",
+    gen: (lv) => { const k = 1 + rnd(4), e = pick(OBJ); return { type: "choose", pre: RNG(1, k).map((i) => "n" + i), say: ["nextnum"], show: groupEl(k, e), options: shuffle([k + 1, ...sample(RNG(1, 5).filter((x) => x !== k + 1), nOpt(lv) - 1)]).map((c) => ({ el: () => groupEl(c, e), ok: c === k + 1 })), explain: ["n" + (k + 1)] }; } },
+  "t2-5": { name: "Satu-satu", icon: "👉", mission: "Hitung kancing atau kerikil sambil memindahkannya satu per satu.", gen: (lv) => ({ type: "tapcount", n: 2 + rnd(lv + 2), e: pick(OBJ), say: ["tapcount"] }) },
+  "t2-6": { name: "Ada berapa?", icon: "🧮", mission: "Tanya si kecil: ada berapa sendok di meja? Angka terakhir itu jawabannya.", gen: (lv) => ({ type: "tapcount", n: 1 + rnd(5), e: pick(OBJ), say: ["tapcount"], ask: true, lv }) },
+  "t2-7": { name: "Ambilkan", icon: "🧺", mission: "Minta si kecil mengambilkan 4 sendok atau 3 apel. Hitung bersama.", gen: (lv) => ({ type: "give", n: 1 + rnd(lv < 2 ? 3 : 5), e: pick(OBJ), say: [] }) },
+  "t2-8": { name: "Angka 1–5", icon: "5️⃣", mission: "Cari angka 1 sampai 5 di kalender, lalu tempelkan jumlah benda yang sama.", gen: (lv) => whichItem(1, 5, lv) },
+  "t2-9": { name: "Berhitung 6–10", icon: "🔟", mission: "Hitung jari kaki bersama, sampai sepuluh!",
+    gen: (lv) => { const k = 5 + rnd(4); return { type: "choose", pre: RNG(1, k).map((i) => "n" + i), say: ["nextnum"], show: dotsCard(k, 130), options: shuffle([k + 1, ...sample(RNG(5, 10).filter((x) => x !== k + 1), nOpt(lv) - 1)]).map((c) => ({ el: () => dotsCard(c), ok: c === k + 1 })), explain: ["n" + (k + 1)] }; } },
+  "t2-10": { name: "Angka 6–10", icon: "🎯", mission: "Tunjukkan jari sesuai angka yang Bunda sebut: tujuh, sembilan, enam.", gen: (lv) => whichItem(6, 10, lv) },
+  "t2-11": { name: "Angka hilang", icon: "🕵️", mission: "Susun kartu angka 1–10 di lantai. Sembunyikan satu. Mana yang hilang?",
+    gen: (lv) => { const st = 1 + rnd(6), seq = RNG(st, st + 4), m = seq[1 + rnd(3)]; return { type: "choose", say: ["missq"], numline: seq.map((x) => (x === m ? null : x)), options: shuffle([m, ...sample(RNG(1, 10).filter((x) => x !== m), nOpt(lv) - 1)]).map((c) => ({ el: () => numEl(c), ok: c === m })), explain: ["miss" + m] }; } },
+  "t2-12": { name: "Bandingkan 10", icon: "🏆", mission: "Main kartu: siapa yang dapat lebih banyak? Hitung dan bandingkan.", gen: (lv) => compareItem(10, lv) },
+  "t4-3": { name: "Tepuk drum", icon: "🥁", mission: "Tepuk tangan untuk setiap suku kata nama anggota keluarga: Bun-da, A-yah.",
+    gen: (lv) => { const w = pick(Object.keys(WORDS).filter((x) => SYL(x) <= [2, 3, 4][lv - 1])); return { type: "clap", w, n: SYL(w), say: ["clap", "wd_" + w] }; } },
+  "t4-4": { name: "Awal sama", icon: "🔊", mission: "Main tebak kata: sebutkan kata yang awalnya sama, misalnya ba-ju dan ba-tu.",
+    gen: (lv) => { const [a, b] = pick(AWAL); const wrong = sample(Object.keys(WORDS).filter((w) => w.slice(0, 2) !== a.slice(0, 2) && w !== a), nOpt(lv) - 1);
+      return { type: "choose", say: ["aw_" + a], show: WORDS[a], options: shuffle([wordOpt(b, true), ...wrong.map((w) => wordOpt(w, false))]), explain: ["wd_" + a, "wd_" + b, "startsame"], speakOpt: true }; } },
+  "t4-5": { name: "Rima", icon: "🎵", mission: "Nyanyikan lagu dan cari kata yang akhirnya sama.",
+    gen: (lv) => { const g = pick(RIMA), a = g[0], b = pick(g.slice(1)); const wrong = sample(Object.keys(WORDS).filter((w) => !g.includes(w) && w.slice(-2) !== a.slice(-2)), nOpt(lv) - 1);
+      return { type: "choose", say: ["ak_" + a], show: WORDS[a], options: shuffle([wordOpt(b, true), ...wrong.map((w) => wordOpt(w, false))]), explain: ["wd_" + a, "wd_" + b, "endsame"], speakOpt: true }; } },
+  "t4-6": { name: "Bunyi awal", icon: "👂", mission: "Main 'Aku melihat sesuatu yang awalnya…' di dalam rumah.", gen: (lv) => { const it = letterItem(["m", "b", "s", "a", "i"], lv); return it.say[0].startsWith("la_") ? it : letterItem(["m", "b", "s", "a", "i"], lv); } },
+  "t4-7": { name: "Huruf A", icon: "🅰️", mission: "Bentuk huruf A dari dua sedotan dan satu tusuk gigi.", gen: (lv) => letterItem(["a"], lv) },
+  "t4-8": { name: "Huruf I U", icon: "🔤", mission: "Cari huruf I dan U di nama-nama anggota keluarga.", gen: (lv) => letterItem(["i", "u"], lv) },
+  "t4-9": { name: "Huruf E O", icon: "⭕", mission: "Bentuk huruf O dengan tangan, lalu dengan tali.", gen: (lv) => letterItem(["e", "o"], lv) },
+  "t4-10": { name: "Huruf B M", icon: "🅱️", mission: "Cari huruf B dan M di bungkus makanan.", gen: (lv) => letterItem(["b", "m"], lv) },
+  "t4-11": { name: "Huruf K S", icon: "🐍", mission: "Tulis huruf S di pasir atau di tepung, berliuk seperti ular.", gen: (lv) => letterItem(["k", "s"], lv) },
+  "t4-12": { name: "Huruf T L", icon: "🗼", mission: "Bentuk huruf T dan L dari stik es krim.", gen: (lv) => letterItem(["t", "l"], lv) },
+  "t4-13": { name: "Huruf P N D R", icon: "📝", mission: "Tulis huruf pertama nama si kecil, lalu hias bersama.", gen: (lv) => letterItem(["p", "n", "d", "r"], lv) },
+  "t4-14": { name: "Semua huruf", icon: "🏅", mission: "Main tebak huruf: Bunda tulis huruf, si kecil sebutkan dan cari bendanya.", gen: (lv) => letterItem("aiueobmkstlpndr".split(""), lv) },
+});
 function flashItem(range, lv) {
   const n = pick(range), e = pick(OBJ);
   const counts = range.length <= nOpt(lv) ? range : [n, ...sample(range.filter((x) => x !== n), nOpt(lv) - 1)];
@@ -350,8 +432,8 @@ function flashItem(range, lv) {
 }
 const TANGGA = [
   { id: "t0", name: "Mulai dari Nol", color: "#FF8A3D", icon: "🌱", units: ["t0-1", "t0-2", "t0-3", "t0-4", "t0-5", "t0-6", "t0-7", "t0-8", "t0-9", "t0-10"] },
-  { id: "t2", name: "Siap Berhitung", color: "#3DBE8B", icon: "🔢", units: ["t2-1", "t2-2"], soon: 10 },
-  { id: "t4", name: "Siap Membaca", color: "#9B8AF2", icon: "🔤", units: ["t4-1", "t4-2"], soon: 12 },
+  { id: "t2", name: "Siap Berhitung", color: "#3DBE8B", icon: "🔢", units: ["t2-1", "t2-2", "t2-3", "t2-4", "t2-5", "t2-6", "t2-7", "t2-8", "t2-9", "t2-10", "t2-11", "t2-12"] },
+  { id: "t4", name: "Siap Membaca", color: "#9B8AF2", icon: "🔤", units: ["t4-1", "t4-2", "t4-3", "t4-4", "t4-5", "t4-6", "t4-7", "t4-8", "t4-9", "t4-10", "t4-11", "t4-12", "t4-13", "t4-14"] },
 ];
 const unitTangga = (id) => TANGGA.find((t) => t.units.includes(id));
 function isOpen(id) { const t = unitTangga(id), i = t.units.indexOf(id); return i === 0 || (ST.skipT0 && t.id === "t0") || passedOnce(t.units[i - 1]); }
@@ -396,26 +478,42 @@ async function runPlacement() {
   say(ok >= 5 ? "placegood" : "placestart");
 }
 function nextUnit(t) { return t.units.find((u) => isOpen(u) && !passedOnce(u)); }
+const THEME = { t0: { bg: "linear-gradient(#d9f7c9,#b7e7a3)", road: "#e9c98f", deco: ["🌳", "🌷", "🍄", "🌼", "🦋", "🌻"] }, t2: { bg: "linear-gradient(#bfe8fb,#fdf0c8)", road: "#fff3c4", deco: ["🌴", "🐚", "⛱️", "🦀", "🐠", "⭐"] }, t4: { bg: "linear-gradient(#ddd3ff,#f6c9e1)", road: "#fff", deco: ["🌙", "✨", "🦉", "🍄", "🌟", "🎈"] } };
 function screenMap() {
   showKiko(true);
-  const worlds = TANGGA.map((t) => {
-    const nx = nextUnit(t);
-    return h("div", { class: "world" },
-      h("h2", { style: `background:${t.color}` }, t.icon, " ", t.name),
-      h("div", { class: "stairs" },
-        t.units.map((u, i) => {
-          const s = status(u), open = isOpen(u);
-          return h("button", { class: `st ${open ? "open" : "lock"} ${u === nx ? "next" : ""}`, style: `height:${74 + i * 4}px`, onclick: () => { sfx.tap(); open ? startUnit(u) : say("locked"); } },
-            open ? UNITS[u].icon : "🔒", h("b", {}, String(i + 1)),
-            s === 2 ? h("span", { class: "badge" }, "⭐") : s === 3 ? h("span", { class: "badge" }, "🔁") : passedOnce(u) ? h("span", { class: "badge" }, "✅") : null);
-        }),
-        t.soon ? h("div", { class: "st lock", style: "width:auto;padding:0 12px;font-size:14px;height:74px" }, `+${t.soon} segera`) : null));
+  let scrollTo = null;
+  const worlds = TANGGA.map((t, ti) => {
+    const nx = nextUnit(t), th = THEME[t.id], n = t.units.length, GAP = 118, top = 70, Hh = top + n * GAP + 10;
+    const pos = t.units.map((u, i) => [50 + 30 * Math.sin(i * 1.05 + ti), top + i * GAP]);
+    const trail = h("div", { class: "trail", style: `height:${Hh}px` });
+    const road = S("svg", { class: "road", viewBox: `0 0 100 ${Hh}`, preserveAspectRatio: "none" });
+    let d = `M${pos[0][0]} ${pos[0][1]}`; for (let i = 1; i < n; i++) { const [x0, y0] = pos[i - 1], [x1, y1] = pos[i]; d += ` C${x0} ${y0 + GAP / 2} ${x1} ${y1 - GAP / 2} ${x1} ${y1}`; }
+    road.append(S("path", { d, stroke: "#2B3A67", "stroke-width": 26, fill: "none", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }));
+    road.append(S("path", { d, stroke: th.road, "stroke-width": 19, fill: "none", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }));
+    road.append(S("path", { d, stroke: "#fff", "stroke-width": 3, "stroke-dasharray": "2 14", fill: "none", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke", opacity: .9 }));
+    trail.append(road);
+    for (let i = 0; i < n + 3; i++) { const side = i % 2 ? 6 + rnd(14) : 80 + rnd(14); trail.append(h("div", { class: "deco", style: `left:${side}%;top:${30 + i * (Hh / (n + 3))}px;font-size:${26 + rnd(16)}px;transform:rotate(${rnd(30) - 15}deg)` }, pick(th.deco))); }
+    let doneCount = 0;
+    t.units.forEach((u, i) => {
+      const s = status(u), open = isOpen(u), passed = passedOnce(u); if (passed) doneCount++;
+      const cls = !open ? "lock" : u === nx ? "next" : passed ? "done" : "open";
+      const node = h("button", { class: `node ${cls}`, style: `left:${pos[i][0]}%;top:${pos[i][1]}px;${cls === "open" || cls === "next" ? "background:" + (cls === "next" ? "#fff" : "#fff") + ";border-color:" + t.color : ""}`, onclick: () => { sfx.tap(); open ? startUnit(u) : say("locked"); } },
+        open ? UNITS[u].icon : "🔒",
+        passed ? h("span", { class: "stars" }, s === 2 ? "⭐⭐⭐" : "⭐") : null,
+        h("span", { class: "num", style: `background:${t.color}` }, String(i + 1)),
+        h("span", { class: "lbl" }, UNITS[u].name),
+        u === nx ? h("span", { class: "here" }, "🦊") : null);
+      trail.append(node);
+      if (u === nx && !scrollTo) scrollTo = node;
+    });
+    return h("div", { class: "worldx", style: `background:${th.bg}` }, h("div", { class: "sign", style: `background:${t.color}` }, t.icon, " ", t.name, h("small", {}, `${doneCount}/${n}`)), trail);
   });
+  const map = h("div", { class: "map" }, worlds);
   mount(h("div", { class: "top" },
       h("div", { style: "font-family:Baloo;font-size:26px;flex:1;text-shadow:0 2px 0 #fff" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
       h("button", { class: "round", onclick: screenAlbum }, "🏅"),
-      h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")),
-    h("div", { class: "map" }, worlds));
+      h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")), map);
+  if (scrollTo) requestAnimationFrame(() => scrollTo.scrollIntoView({ block: "center" }));
   const tk = screenToken; say("map").then(() => setTimeout(() => { if (alive(tk)) bubble(null); }, 1200));
 }
 
@@ -492,7 +590,7 @@ function playItem(item, ctx) {
     showKiko(true);
     const home = () => { resolve(null); screenMap(); };
     const done = (ok) => { ctx.results.push(ok); sfx.step(); resolve(ok); };
-    ({ choose: renderChoose, drag: renderDrag, trace: renderTrace, balloons: renderBalloons, feed: renderFeed, peek: renderPeek })[item.type](item, ctx, home, done);
+    ({ choose: renderChoose, drag: renderDrag, trace: renderTrace, balloons: renderBalloons, feed: renderFeed, peek: renderPeek, tapcount: renderTapCount, give: renderGive, clap: renderClap })[item.type](item, ctx, home, done);
   });
 }
 
@@ -501,10 +599,10 @@ function renderChoose(item, ctx, home, done) {
   const tok = mount(header(ctx, home), stage);
   let locked = true, wrong = 0;
   const opts = item.options.map((o) => {
-    const b = h("button", { class: "opt" }, typeof o.el === "function" ? o.el() : o.el, o.label ? h("small", {}, o.label) : null);
+    const b = h("button", { class: "opt", style: item.wide ? "width:min(44vw,190px);height:150px" : "" }, typeof o.el === "function" ? o.el() : o.el, o.label ? h("small", {}, o.label) : null);
     b.onclick = async () => {
       if (locked) return; locked = true;
-      if (o.ok) { b.classList.add("ok"); if (await onRight(b, tok, ctx)) done(wrong === 0); return; }
+      if (o.ok) { b.classList.add("ok"); if (item.speakOpt && o.k) await say(o.k); if (await onRight(b, tok, ctx)) done(wrong === 0); return; }
       wrong++; b.classList.add("bad"); onWrongSfx();
       if (ctx.exam) { await wait(600); if (alive(tok)) done(false); return; }
       const good = opts[item.options.findIndex((x) => x.ok)];
@@ -514,7 +612,9 @@ function renderChoose(item, ctx, home, done) {
     return b;
   });
   (async () => {
-    if (item.show) stage.append(h("div", { class: "card" }, item.show));
+    if (item.show) stage.append(h("div", { class: "card" }, typeof item.show === "string" ? item.show : item.show));
+    if (item.numline) stage.append(h("div", { class: "card", style: "gap:6px;flex-wrap:nowrap;padding:12px" }, item.numline.map((x) => h("div", { style: "width:52px;height:64px;flex:0 0 auto;border-radius:14px;border:3px solid #2B3A67;display:grid;place-items:center;background:" + (x ? "#fff" : "#FFD166"), class: x ? "" : "q" }, x ? numEl(x, 46) : h("span", { style: "font-family:Baloo;font-size:40px" }, "?")))));
+    if (item.pre) { for (const k of item.pre) { await say(k); if (!alive(tok)) return; } }
     if (item.train) stage.append(h("div", { class: "card" }, h("div", { class: "train" }, "🚂", item.train.map((e, i) => h("div", { class: "car", style: `animation-delay:${i * .08}s` }, e)), h("div", { class: "car q" }, "?"))));
     if (item.flash) {
       const f = h("div", { class: "card", style: "min-width:240px;min-height:150px" }, Array.from({ length: item.flash.n }, () => h("span", { style: "animation:pop .3s" }, item.flash.e)));
@@ -655,6 +755,90 @@ function renderPeek(item, ctx, home, done) {
     if (!alive(tok)) return; preload(item.explain);
     await say(item.say); locked = false;
   })();
+}
+
+
+function renderTapCount(item, ctx, home, done) {
+  const field = h("div", { class: "field", style: "min-height:330px" });
+  const stage = h("div", { class: "stage" }, field);
+  const tok = mount(header(ctx, home), stage);
+  say(item.say);
+  requestAnimationFrame(() => {
+    const W = field.clientWidth, H = Math.max(300, field.clientHeight), spots = [];
+    let count = 0;
+    for (let i = 0; i < item.n; i++) {
+      let x, y, t = 0; do { x = 20 + rnd(W - 110); y = 10 + rnd(H - 110); t++; } while (t < 60 && spots.some(([a, b]) => Math.hypot(a - x, b - y) < 100)); spots.push([x, y]);
+      const d = h("div", { class: "drag", style: `left:${x}px;top:${y}px;animation-delay:${i * .08}s;cursor:pointer` }, item.e);
+      d.onclick = async () => {
+        if (d.dataset.done) return; d.dataset.done = 1; count++;
+        d.style.transform = "scale(.85)"; d.style.opacity = ".55";
+        d.append(h("b", { style: `position:absolute;top:-6px;right:-6px;width:38px;height:38px;border-radius:50%;background:#FFD166;border:3px solid #2B3A67;font:800 22px Baloo;display:grid;place-items:center;opacity:1` }, String(count)));
+        tone([[420 + count * 60, .1]], "sine", .2); say("n" + count);
+        if (count === item.n) {
+          await wait(900); if (!alive(tok)) return;
+          if (!item.ask) { if (await onRight(field, tok, ctx)) done(true); return; }
+          const pool = RNG(1, 6).filter((x) => x !== item.n);
+          renderChoose({ type: "choose", say: ["howmany"], show: groupEl(item.n, item.e), options: shuffle([item.n, ...sample(pool, nOpt(item.lv || 2) - 1)]).map((c) => ({ el: () => numEl(c), ok: c === item.n })), explain: ["n" + item.n] }, ctx, home, done);
+        }
+      };
+      field.append(d);
+    }
+  });
+}
+function renderGive(item, ctx, home, done) {
+  const field = h("div", { class: "field" });
+  const counter = h("div", { style: "font-family:Baloo;font-size:40px" }, "0");
+  const ok = h("button", { class: "btn g", style: "min-height:56px;padding:4px 22px" }, "✅");
+  const stage = h("div", { class: "stage" }, h("div", { class: "card", style: "font-size:30px;gap:14px" }, numEl(item.n, 70), h("span", {}, item.e)), field, h("div", { style: "display:flex;gap:16px;align-items:center" }, counter, ok));
+  const tok = mount(header(ctx, home), stage);
+  say("give" + item.n);
+  let inBasket = 0, wrong = 0;
+  requestAnimationFrame(() => {
+    const W = field.clientWidth;
+    const basket = h("div", { class: "basket", style: `left:${(W - 170) / 2}px` }, "🧺"); field.append(basket);
+    const make = (i) => {
+      const d = h("div", { class: "drag", style: `animation-delay:${i * .05}s` }, item.e);
+      const x0 = 10 + (i % 7) * ((W - 100) / 6), y0 = 4 + Math.floor(i / 7) * 60;
+      d.style.left = x0 + "px"; d.style.top = y0 + "px"; field.append(d);
+      let sx = null, sy, ox, oy;
+      d.addEventListener("pointerdown", (e) => { d.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = parseFloat(d.style.left); oy = parseFloat(d.style.top); d.classList.add("lift"); });
+      d.addEventListener("pointermove", (e) => { if (sx == null) return; d.style.left = ox + e.clientX - sx + "px"; d.style.top = oy + e.clientY - sy + "px"; });
+      d.addEventListener("pointerup", () => {
+        if (sx == null) return; sx = null; d.classList.remove("lift");
+        const [cx, cy] = center(d), r = basket.getBoundingClientRect();
+        if (cx > r.left - 20 && cx < r.right + 20 && cy > r.top - 30) { d.style.pointerEvents = "none"; d.style.transition = "all .2s"; const fr = field.getBoundingClientRect(); d.style.left = r.left - fr.left + 30 + rnd(60) + "px"; d.style.top = r.top - fr.top + 20 + rnd(30) + "px"; d.style.transform = "scale(.55)"; inBasket++; counter.textContent = inBasket; tone([[400 + inBasket * 60, .1]], "sine", .2); say("n" + inBasket); }
+        else { d.style.transition = "all .3s"; d.style.left = x0 + "px"; d.style.top = y0 + "px"; }
+      });
+    };
+    for (let i = 0; i < Math.min(10, item.n + 4); i++) make(i);
+  });
+  ok.onclick = async () => {
+    if (inBasket === item.n) { if (await onRight(ok, tok, ctx)) done(wrong === 0); return; }
+    wrong++; onWrongSfx();
+    if (ctx.exam) { await wait(500); if (alive(tok)) done(false); return; }
+    await say([encKey(), "countagain"]); if (alive(tok)) renderGive(item, { ...ctx, results: ctx.results }, home, (r) => done(false));
+  };
+}
+function renderClap(item, ctx, home, done) {
+  const drum = h("button", { style: "font-size:130px;line-height:1;filter:drop-shadow(0 8px 0 #2B3A67);transition:transform .08s" }, "🥁");
+  const beats = h("div", { style: "display:flex;gap:10px;min-height:44px" });
+  const stage = h("div", { class: "stage" }, h("div", { class: "card" }, WORDS[item.w], h("small", { style: "font-size:22px;font-family:Baloo" }, item.w)), beats, drum);
+  const tok = mount(header(ctx, home), stage);
+  let n = 0, timer = null, ready = false, tries = 0;
+  (async () => { await say(item.say); ready = true; })();
+  drum.onpointerdown = () => {
+    if (!ready) return; n++; drum.style.transform = "scale(.88)"; setTimeout(() => (drum.style.transform = ""), 90);
+    tone([[110, .18, 60]], "sine", .45); beats.append(h("span", { style: "font-size:34px;animation:pop .25s" }, "👏"));
+    clearTimeout(timer); timer = setTimeout(check, 1500);
+  };
+  async function check() {
+    ready = false;
+    if (n === item.n) { if (await onRight(drum, tok, ctx)) done(tries === 0); return; }
+    tries++; onWrongSfx();
+    if (ctx.exam) { await wait(500); if (alive(tok)) done(false); return; }
+    await say([encKey(), LINES["sy_" + item.w] ? "sy_" + item.w : "wd_" + item.w]); if (!alive(tok)) return;
+    beats.innerHTML = ""; n = 0; ready = true;
+  }
 }
 
 function renderTrace(item, ctx, home, done) {
