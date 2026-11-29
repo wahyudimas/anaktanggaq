@@ -176,7 +176,7 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 .chest{font-size:130px;animation:chestshake .9s ease-in-out 2}
 @keyframes chestshake{20%{transform:rotate(-10deg) scale(1.05)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg) scale(1.1)}80%{transform:rotate(4deg)}}
 .node .paid{position:absolute;right:-10px;top:-10px;font-size:22px;background:#fff;border:2px solid var(--navy);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(620px,100%);padding:4px 4px 120px}
+.tiles{flex:1;overflow-y:auto;margin:0 auto;align-content:start;box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(620px,100%);padding:4px 4px 120px}
 .tile{position:relative;height:205px;border:4px solid var(--navy);border-radius:28px;box-shadow:0 8px 0 var(--navy);overflow:hidden;padding:0;animation:popin .45s backwards;cursor:pointer}
 .tile:active{transform:translateY(5px);box-shadow:0 3px 0 var(--navy)}
 .tile .land{position:absolute;left:50%;bottom:-36px;width:80%;height:96px;margin-left:-40%;border-radius:50%;border:4px solid var(--navy)}
@@ -193,7 +193,7 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 @keyframes kwalk{0%{transform:translateX(-120vw) rotate(-8deg)}60%{transform:translateX(10px) rotate(4deg)}100%{transform:none}}
 .ctitle{position:absolute;top:70px;left:0;right:0;text-align:center;font:800 46px Baloo;color:#fff;-webkit-text-stroke:2.5px var(--navy);text-shadow:0 5px 0 var(--navy);animation:popin .6s .5s backwards}
 .cskip{position:fixed;right:14px;top:14px;z-index:5}.cgo{position:fixed;right:22px;bottom:28px;z-index:5;font-size:28px;animation:popin .5s 2.5s backwards}
-.studio{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(560px,100%);padding-bottom:170px}
+.studio{flex:1;overflow-y:auto;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(560px,100%);padding-bottom:170px}
 .canvas{width:min(400px,92vw);background:#fff;border:5px solid var(--navy);border-radius:26px;box-shadow:0 8px 0 var(--navy);touch-action:none}
 .pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sw{width:46px;height:46px;border-radius:50%;border:4px solid var(--navy);cursor:pointer}.sw.on{transform:scale(1.2);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--navy)}
 .row2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -205,7 +205,7 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 .tile .who{position:absolute;left:6px;right:6px;bottom:50px;text-align:center;font:800 12px Nunito;color:var(--navy);background:#fffc;border-radius:10px;padding:1px 4px;width:fit-content;margin:auto}
 .tile .bigic{bottom:66px!important}.tile .ribbon{z-index:2}.tile .ribbon{top:40px}
 .tile .ribbon+.who{}.lvchip{display:inline-block;color:#fff;font:800 12px Baloo;padding:1px 9px;border-radius:10px}
-.guidebtn{width:min(620px,100%);margin:0 0 12px;padding:12px;border:3px dashed var(--navy);border-radius:18px;background:#fffbe8;font:800 17px Nunito;color:var(--navy);cursor:pointer}
+.guidebtn{flex:none;width:min(620px,calc(100% - 20px));margin:0 auto 10px;padding:12px;border:3px dashed var(--navy);border-radius:18px;background:#fffbe8;font:800 17px Nunito;color:var(--navy);cursor:pointer}
 </style>
 </head>
 <body>
@@ -1665,7 +1665,7 @@ function recommend(a) {
 }
 function screenGuide() {
   showKiko(false); setBg(null); const a = {}; let i = 0;
-  const box = h("div", { class: "panel", style: "text-align:center" });
+  const box = h("div", { class: "panel", style: "text-align:center;flex:none;overflow:visible" });
   const step = () => {
     box.innerHTML = ""; const q = GQ[i];
     if (!q) return result();
@@ -1682,9 +1682,9 @@ function screenGuide() {
       h("button", { class: "btn s w", style: "margin-top:8px", onclick: screenMap }, "🏠 Kembali ke peta"));
   };
   mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:24px" }, "Mulai dari mana?")),
-    h("div", { class: "panel", style: "margin-bottom:10px" }, h("h2", { style: "margin:0 0 6px" }, "Tangga kesiapan"),
+    h("div", { style: "flex:1;overflow-y:auto;padding-bottom:40px" }, h("div", { class: "panel", style: "margin-bottom:10px;flex:none;overflow:visible" }, h("h2", { style: "margin:0 0 6px" }, "Tangga kesiapan"),
       ...["t0", "t1", "t2", "t4", "t3", "t5", "t7", "t8", "t6"].map((id) => { const [lv, who] = LVL[id]; return h("div", { class: "row" }, h("span", {}, `${TANGGA.find((t) => t.id === id).icon} ${ISLE[id]}`), h("span", { style: "text-align:right" }, h("span", { class: "lvchip", style: `background:${LVCOL[lv]}` }, lv), h("br"), h("small", {}, who))); }),
-      h("p", { class: "note" }, "Level 1: baru mulai. Level 2: sudah bisa berhitung atau kenal huruf. Level 3: mulai membaca dan menulis kata. Pilih sesuai kesiapan anak, bukan umurnya.")), box);
+      h("p", { class: "note" }, "Level 1: baru mulai. Level 2: sudah bisa berhitung atau kenal huruf. Level 3: mulai membaca dan menulis kata. Pilih sesuai kesiapan anak, bukan umurnya.")), box));
   step();
 }
 /* ================= mulai ================= */
