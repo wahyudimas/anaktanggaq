@@ -175,6 +175,7 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 .walker{position:absolute;z-index:3;font-size:46px;margin:-60px 0 0 30px;pointer-events:none}
 .chest{font-size:130px;animation:chestshake .9s ease-in-out 2}
 @keyframes chestshake{20%{transform:rotate(-10deg) scale(1.05)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg) scale(1.1)}80%{transform:rotate(4deg)}}
+.node .paid{position:absolute;right:-10px;top:-10px;font-size:22px;background:#fff;border:2px solid var(--navy);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -825,7 +826,7 @@ function screenHome() {
     const done = t.units.filter(passedOnce).length, pct = Math.round(done / t.units.length * 100), th = THEME[t.id];
     const dc = th.deco.slice(0, 4).map((e, j) => h("span", { class: "dc", style: `left:${[6, 22, 72, 88][j]}%;bottom:${[10, 40, 36, 8][j]}px;transform:rotate(${[-12, 8, -6, 12][j]}deg)` }, e));
     return h("button", { class: "isle", style: `animation-delay:${i * .07}s`, onclick: () => { sfx.whoosh(); screenWorld(t.id); } },
-      h("div", { class: "art", style: `background:${th.bg}` }, ...dc, h("div", { class: "land", style: `background:${LAND[t.id]}` }), h("div", { class: "bigic" }, t.icon), h("div", { class: "iname" }, "🏝️ ", ISLE[t.id]), h("div", { class: "lv" }, done ? `${done}/${t.units.length} ⭐` : "Baru")),
+      h("div", { class: "art", style: `background:${th.bg}` }, ...dc, h("div", { class: "land", style: `background:${LAND[t.id]}` }), h("div", { class: "bigic" }, t.icon), h("div", { class: "iname" }, "🏝️ ", ISLE[t.id]), h("div", { class: "lv" }, t.id === "t0" ? "Gratis" : t.units.every(canAccess) ? (done ? `${done}/${t.units.length} ⭐` : "Terbuka") : "2 gratis · 💎")),
       h("div", { class: "body" }, h("div", { style: "flex:1;min-width:0" }, h("h3", { style: `color:${t.color}` }, t.name), h("p", { style: "opacity:.75" }, t.for), h("p", {}, "🎯 ", t.goal),
         h("div", { class: "bar" }, h("i", { style: `width:${pct}%;background:${t.color}` })), h("p", { style: "font-size:13px;opacity:.75" }, `${done} dari ${t.units.length} anak tangga`)),
         h("div", { style: `width:56px;height:56px;border-radius:50%;background:${t.color};color:#fff;display:grid;place-items:center;font-size:26px;border:3px solid #2B3A67;flex:0 0 auto` }, "▶")));
@@ -835,7 +836,7 @@ function screenHome() {
       h("div", { style: "font-family:Baloo;font-size:26px;flex:1;text-shadow:0 2px 0 #fff" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
       h("button", { class: "round", onclick: screenAlbum }, "🏅"),
       h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")),
-    h("div", { class: "home" }, h("div", { class: "hero" }, h("h2", {}, "🗺️ Peta Petualangan Kiko"), h("p", { class: "note" }, "Pilih pulau, lalu naik satu anak tangga sehari.")), cards, soon.length ? h("h2", { style: "font-size:20px;margin-top:6px" }, "Segera hadir") : null, soon));
+    h("div", { class: "home" }, h("div", { class: "hero" }, h("h2", {}, "🗺️ Peta Petualangan Kiko"), h("p", { class: "note" }, "Pilih pulau, lalu naik satu anak tangga sehari."), owned().length < 8 ? h("button", { class: "btn s", style: "margin-top:6px", onclick: () => parentGate(() => screenBuy()) }, "💎 Buka semua pulau") : null), cards, soon.length ? h("h2", { style: "font-size:20px;margin-top:6px" }, "Segera hadir") : null, soon));
   const tk = screenToken; say("home").then(() => setTimeout(() => { if (alive(tk)) bubble(null); }, 1200));
 }
 function screenWorld(tid) {
@@ -856,11 +857,11 @@ function screenWorld(tid) {
     t.units.forEach((u, i) => {
       const s = status(u), open = isOpen(u), passed = passedOnce(u); if (passed) doneCount++;
       const cls = !open ? "lock" : u === nx ? "next" : passed ? "done" : "open";
-      const node = h("button", { class: `node ${cls}`, style: `left:${pos[i][0]}%;top:${pos[i][1]}px;${cls === "open" || cls === "next" ? "background:" + (cls === "next" ? "#fff" : "#fff") + ";border-color:" + t.color : ""}`, onclick: () => { sfx.tap(); open ? startUnit(u) : say("locked"); } },
+      const node = h("button", { class: `node ${cls}`, style: `left:${pos[i][0]}%;top:${pos[i][1]}px;${cls === "open" || cls === "next" ? "background:" + (cls === "next" ? "#fff" : "#fff") + ";border-color:" + t.color : ""}`, onclick: () => { sfx.tap(); !canAccess(u) ? screenLocked(u) : open ? startUnit(u) : say("locked"); } },
         open ? UNITS[u].icon : "🔒",
         passed ? h("span", { class: "stars" }, s === 2 ? "⭐⭐⭐" : "⭐") : null,
         h("span", { class: "num", style: `background:${t.color}` }, String(i + 1)),
-        h("span", { class: "lbl" }, UNITS[u].name),
+        h("span", { class: "lbl" }, UNITS[u].name), !canAccess(u) ? h("span", { class: "paid" }, "💎") : null,
         null);
       trail.append(node);
       if (u === nx && !scrollTo) { scrollTo = node; walkTo = pos[i]; walkFrom = pos[Math.max(0, i - 1)]; const w = h("div", { class: "walker", style: `left:${pos[i][0]}%;top:${pos[i][1]}px` }, "🦊"); trail.append(w); if (i > 0) w.animate([{ left: walkFrom[0] + "%", top: walkFrom[1] + "px", transform: "translateY(0)" }, { transform: "translateY(-30px)", offset: .25 }, { transform: "translateY(0)", offset: .5 }, { transform: "translateY(-30px)", offset: .75 }, { left: pos[i][0] + "%", top: pos[i][1] + "px", transform: "translateY(0)" }], { duration: 1500, easing: "ease-in-out", delay: 400, fill: "backwards" }); }
@@ -890,6 +891,7 @@ function dueReviews() {
 }
 const PRACTICE = 6, EXAM = 6, PASS = 5;
 async function startUnit(id) {
+  if (!canAccess(id)) return screenLocked(id);
   if (!canPlay()) return screenRest(true);
   const u = UNITS[id], p = P(id); p.tries++; save();
   const t0 = Date.now();
@@ -1443,6 +1445,7 @@ function screenParent() {
       h("div", { class: "row" }, h("span", {}, "Anak tangga lulus"), h("b", {}, String(week.filter((l) => l.s >= PASS).length))),
       weak.length ? h("p", { class: "note" }, "Perlu ditemani: ", weak.map((u) => UNITS[u].name).join(", "), ". Coba misinya: ", UNITS[weak[0]].mission) : h("p", { class: "note" }, "Belum ada yang perlu diulang."),
       rows,
+      h("h2", {}, "Akses"), h("div", { class: "row" }, h("span", {}, owned().length ? "Terbuka: " + owned().map((x) => TANGGA.find((t) => t.id === x).name).join(", ") : "Versi gratis"), h("button", { class: "btn s w", onclick: () => screenBuy() }, "Beli / kode")),
       h("h2", {}, "Pengaturan"),
       h("div", { class: "row" }, h("span", {}, "Batas sesi"), sel),
       h("div", { class: "row" }, h("span", {}, `Sesi hari ini: ${sessionCount()}`), h("button", { class: "btn s w", onclick: () => { ST.sessionsToday.n = 0; save(); screenMap(); } }, "Buka 1 sesi lagi")),
@@ -1453,6 +1456,52 @@ function screenParent() {
       h("p", { class: "note" }, "Anjuran dokter anak untuk usia prasekolah: layar paling lama 1 jam sehari dan didampingi. Satu sesi di sini ±7–10 menit.")));
 }
 
+/* ================= akses berbayar ================= */
+const ACCESS = {"ad7d5ac7630dbb68d4adfbcce484812a2b0b114fcedc7a749b41ea5f99d48d4b": ["t1", "t2", "t4", "t7"], "e0ec7196bfe40857f535c537e807b7ac250674b723821b2cc66bccf757360369": ["t3", "t5", "t8"], "87620f833710e5d50fc7bcbfe276102f6da0fa3bc6dac0f5142e43b608e50fef": ["t6"], "29552fa0a5cffec764f7bd37f8392023387eedcbebe0bef7e5e3611a46cf6638": ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"]};
+const SHOP = [
+  { k: "tk", name: "Paket Siap TK", icon: "🎒", price: "Rp79.000", t: ["t1", "t2", "t4", "t7"], url: "https://lynk.id/riezkygroup" },
+  { k: "sd", name: "Paket Siap SD", icon: "🏫", price: "Rp79.000", t: ["t3", "t5", "t8"], url: "https://lynk.id/riezkygroup" },
+  { k: "en", name: "English Fun", icon: "🌍", price: "Rp29.000", t: ["t6"], url: "https://lynk.id/riezkygroup" },
+  { k: "all", name: "Semua Akses", icon: "⭐", price: "Rp129.000", t: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"], url: "https://lynk.id/riezkygroup", best: true },
+];
+const FREE_N = 2;
+function owned() { return ST.own || (ST.own = []); }
+function isFreeUnit(u) { const t = unitTangga(u); return t.id === "t0" || t.units.indexOf(u) < FREE_N; }
+function canAccess(u) { return isFreeUnit(u) || owned().includes(unitTangga(u).id); }
+async function redeem(code) {
+  const c = code.trim().toUpperCase().replace(/\s+/g, ""); if (!c) return null;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(c));
+  const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const ts = ACCESS[hex]; if (!ts) return false; ST.own = [...new Set([...owned(), ...ts])]; save(); return ts;
+}
+function screenLocked(u) {
+  const t = unitTangga(u); showKiko(true);
+  mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => screenWorld(t.id) }, "⬅️")),
+    h("div", { class: "stage" }, h("div", { class: "chest" }, "🔐"), h("h1", { class: "title" }, "Pulau ini masih dikunci"),
+      h("div", { class: "goalbox", style: "text-align:center" }, `Dua anak tangga pertama di ${ISLE[t.id]} bisa dicoba gratis. Minta Ayah atau Bunda membuka sisanya, ya!`),
+      h("button", { class: "btn", onclick: () => parentGate(() => screenBuy(t.id)) }, "👪 Untuk orang tua")));
+}
+function screenBuy(focus) {
+  showKiko(false);
+  const msg = h("p", { class: "note", style: "min-height:22px" }, "");
+  const inp = h("input", { placeholder: "Contoh: SIAPTK-XXXX-XXXX", style: "font:800 20px Nunito;padding:12px;border-radius:14px;border:3px solid #2B3A67;width:100%;text-transform:uppercase;user-select:text;-webkit-user-select:text" });
+  const go = async () => { const r = await redeem(inp.value); if (r === null) return;
+    if (!r) { msg.textContent = "Kode belum cocok. Cek lagi huruf dan tanda strip-nya, atau hubungi kami lewat Lynk."; msg.style.color = "#c0392b"; sfx.boing(); return; }
+    sfx.fanfare(); confettiRain(); msg.style.color = "#1e8e5a"; msg.textContent = "Berhasil! Terbuka: " + r.map((x) => TANGGA.find((t) => t.id === x).name).join(", ") + "."; setTimeout(() => screenMap(), 2200); };
+  const cards = SHOP.map((p) => { const have = p.t.every((x) => owned().includes(x)), hit = focus && p.t.includes(focus);
+    return h("div", { style: `display:flex;flex-direction:column;gap:6px;border:3px solid ${p.best ? "#FF8A3D" : "#2B3A67"};border-radius:18px;padding:12px;margin:10px 0;background:${hit ? "#fff7e0" : "#fff"}` },
+      h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px" }, h("b", { style: "font-family:Baloo;font-size:22px" }, `${p.icon} ${p.name}`), h("b", { style: "font-family:Baloo;font-size:22px;color:#FF8A3D" }, p.price)),
+      p.best ? h("span", { class: "tag t1", style: "align-self:flex-start" }, "Paling hemat: semua pulau, termasuk yang menyusul") : null,
+      h("span", { class: "note" }, p.t.map((x) => { const t = TANGGA.find((q) => q.id === x); return `${t.icon} ${t.name} (${t.units.length})`; }).join(" · ")),
+      have ? h("b", { style: "color:#1e8e5a" }, "✅ Sudah terbuka") : h("a", { class: "btn s", href: p.url, target: "_blank", rel: "noopener", style: "text-align:center;text-decoration:none;display:block" }, "Beli di Lynk"));
+  });
+  mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:24px" }, "Buka semua pulau")),
+    h("div", { class: "panel" },
+      h("p", { class: "note" }, "Gratis selamanya: seluruh Pulau Pelangi (Mulai dari Nol) dan 2 anak tangga pertama di setiap pulau lain. Sekali bayar, tanpa langganan, tanpa iklan."),
+      h("h2", {}, "Sudah punya kode?"), inp, h("button", { class: "btn g s", style: "margin-top:8px", onclick: go }, "Buka dengan kode"), msg,
+      h("h2", {}, "Pilih paket"), cards,
+      h("p", { class: "note" }, "Cara beli: bayar di Lynk, unduh Kartu Akses (PDF) berisi kode, lalu ketik kodenya di sini. Kemajuan anak tersimpan di HP ini.")));
+}
 /* ================= mulai ================= */
 if (!ST.kid) screenWelcome(); else if (!ST.placed) screenPlacementIntro(); else screenMap();
 </script>
