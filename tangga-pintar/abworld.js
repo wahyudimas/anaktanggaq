@@ -258,7 +258,7 @@ function buildWorld(scene) {
   for (const [x, z, c] of houses) { const h = new THREE.Group(); at(h, x, 0, z); h.rotation.y = Math.atan2(-x, -z); h.add(at(box(4, 2.6, 3.4, 0xfff6e6, 0.12), 0, 1.3)); const roof = new THREE.Mesh(new THREE.ConeGeometry(3.3, 1.8, 4), M(c)); roof.rotation.y = Math.PI / 4; roof.castShadow = true; at(roof, 0, 3.5); h.add(roof); h.add(at(box(0.8, 1.3, 0.1, 0x9b6a3c, 0.05), 0, 0.65, 1.72)); h.add(at(box(0.8, 0.7, 0.08, C.glass, 0.05), 1.2, 1.6, 1.72)); scene.add(h); W.statics.push({ x, z, r: 2.7 }); }
   const rnd = mulberry(7);
   for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, rr = 36 + rnd() * 8; const x = Math.cos(a) * rr, z = Math.sin(a) * rr; if (houses.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 5)) continue; tree(scene, x, z, 0.8 + rnd() * 0.6); W.statics.push({ x, z, r: 0.6 }); }
-  for (const [x, z] of [[-6, 10], [14, 8], [-14, 4], [2, -12], [24, 4], [-24, 14]]) { tree(scene, x, z, 1); W.statics.push({ x, z, r: 0.6 }); }
+  for (const [x, z] of [[-6, 10], [14, 8], [-14, 4], [2, -18], [24, 4], [-24, 14]]) { tree(scene, x, z, 1); W.statics.push({ x, z, r: 0.6 }); }
   for (let i = 0; i < 10; i++) { const c = cone(); at(c, ROAD.x0 + 2 + i * 5.3, 0, ROAD.z - ROAD.w / 2 - 0.6); scene.add(c); }
   for (const [x, z] of [[SITE.x + 7, SITE.z + 2], [SITE.x + 7.6, SITE.z + 2.6], [QUARRY.x - 8, QUARRY.z + 6]]) { const b = cyl(0.35, 0.9, C.ora); at(b, x, 0.45, z); scene.add(b); const s = cyl(0.36, 0.12, C.white); at(s, x, 0.6, z); scene.add(s); W.statics.push({ x, z, r: 0.45 }); }
   // papan nama
@@ -416,9 +416,12 @@ export function createWorld(cv, id, hooks) {
   for (const [px, pz, n] of [[QUARRY.x, QUARRY.z, 300], [QUARRY.x + 5, QUARRY.z - 4, 240], [QUARRY.x - 4, QUARRY.z + 3, 160]]) for (let i = 0; i < n; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 2.0; grains.add(px + Math.cos(a) * r, groundH(px + Math.cos(a) * r, pz + Math.sin(a) * r) + 0.15 + rnd() * 0.9 * (1 - r / 2.2), pz + Math.sin(a) * r, 0.12 + rnd() * 0.04, ["#e9b86a", "#d9a352", "#f2c77e"][i % 3]); }
   for (let i = 0; i < 14; i++) grains.add(QUARRY.x + 9 + rnd() * 5, 0.5, QUARRY.z + 6 + rnd() * 5, 0.32 + rnd() * 0.1, ["#9aa0b4", "#8a90a4", "#b0b5c4"][i % 3]);
   // kendaraan: parkir semua; yang dipilih aktif
+  // penanda tujuan untuk truk: panah kuning melayang
+  const goal = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.4, 14), new THREE.MeshStandardMaterial({ color: 0xffc94a, emissive: 0xffa000, emissiveIntensity: 0.7, roughness: 0.4 })); goal.rotation.x = Math.PI; goal.visible = false; scene.add(goal);
   const SPAWN = { eks: [QUARRY.x + 6, QUARRY.z + 1, Math.PI], truk: [QUARRY.x + 10, QUARRY.z - 5, Math.PI * 0.9], bul: [QUARRY.x + 4, QUARRY.z + 9, 0], stoom: [ROAD.x0 - 3, ROAD.z, 0], molen: [MOLD.x + 6, MOLD.z + 1, 0], crane: [SITE.x + 3, SITE.z - 3, 0] };
   const veh = {};
   for (const k of ["eks", "truk", "bul", "stoom", "molen"]) { const P = buildVehicle(k); const [x, z, yaw] = SPAWN[k]; P.x = x; P.z = z; P.yaw = yaw; P.speed = 0; P.rot = 0; scene.add(P.g); veh[k] = P; place(P); }
+  if (id === "truk") { const T = veh.truk; T.g.updateMatrixWorld(true); const lv = new THREE.Vector3(); for (let i = 0; i < 95; i++) { lv.set(0.3 + (i % 8) * 0.28, 0.3 + Math.floor(i / 40) * 0.26, -0.6 + (Math.floor(i / 8) % 5) * 0.3).applyMatrix4(T.bed.matrixWorld); grains.add(lv.x, lv.y, lv.z, 0.13, ["#e9b86a", "#d9a352", "#f2c77e"][i % 3]); } } // truk mulai dengan muatan supaya langsung bisa dijungkit
   const crane = buildCrane(scene);
   const blocks = []; const bcols = [C.pink, C.sky, C.ora, C.grn, C.vio, C.yel];
   for (let i = 0; i < 6; i++) { const w = 1.0 + (i % 3) * 0.4, hh = 0.6 + (i % 2) * 0.5; const m = box(w, hh, 1.0, bcols[i], 0.08); scene.add(m); blocks.push({ m, x: SITE.x + 6 + (i % 3) * 1.8, z: SITE.z + 2 + Math.floor(i / 3) * 1.6, y: 0, w, h: hh, d: 1.0, vy: 0 }); }
@@ -546,7 +549,7 @@ export function createWorld(cv, id, hooks) {
     // alat lain diparkir rapi di pinggir supaya jalur kerja bebas (seperti di proyek sungguhan)
     if (on) { let i = 0; for (const o of Object.values(veh)) if (o !== P && !(P === crane) && !(P.id === "eks" && o === veh.truk)) { o.x = -33; o.z = -8 + i * 5; o.yaw = 0; o.speed = 0; place(o); i++; } }
     if (on && P.id === "eks") { /* truk diparkir di samping, sejajar, kabin menghadap kabin (cara muat paling cepat: putar ±90°) */ }
-    if (on && P.id === "truk") AUTO.st = 20;
+    if (on && P.id === "truk") AUTO.st = (P.load || 0) > 20 ? 0 : 20;
     if (false) { const T = veh.truk; let n = 0; T.g.updateMatrixWorld(true); for (let i = 0; i < 120; i++) { v3.set(0.3 + (i % 8) * 0.28, 0.3 + Math.floor(i / 40) * 0.26, -0.6 + (Math.floor(i / 8) % 5) * 0.3).applyMatrix4(P.bed.matrixWorld); grains.add(v3.x, v3.y, v3.z, 0.13, ["#e9b86a", "#d9a352", "#f2c77e"][i % 3]); n++; } }
   }
   function autoFrame(dt) {
@@ -578,9 +581,10 @@ export function createWorld(cv, id, hooks) {
         case 1: A.msg = "5. Luruskan truk dulu, membelakangi tempat buang"; { const r = steerTo(P, ap.x + 6, ap.z, false, 0.5, 0.8); Object.assign(inp, r); if (r.d < 1) next(); } break;
         case 2: A.msg = "6. Mundur pelan dan lurus (secepat orang jalan)"; { const r = steerTo(P, DUMP.x + 2.2, DUMP.z, true, 0.4, 0.4); Object.assign(inp, r); if (r.d < 0.5) next(); } break;
         case 3: A.msg = "7. Berhenti perlahan, pastikan tanah datar"; if (A.t > 1) next(); break;
-        case 4: A.msg = "8. Angkat bak pelan-pelan, pasir meluncur keluar"; k.U = s.tilt < 0.9; if (A.t > 4) next(); break;
+        case 4: A.msg = "8. Angkat bak pelan-pelan, pasir meluncur keluar"; k.U = s.tilt < 0.9; if (A.t > 5 && s.tilt > 0.6) { const sh = Math.sin(A.t * 7) > 0.2; k.D = sh; k.U = !sh; } if ((A.t > 3.5 && (P.load || 0) < 6) || A.t > 16) next(); break;
         case 5: A.msg = "9. Tunggu bak kosong, lalu turunkan bak dulu"; k.D = s.tilt > 0; if (s.tilt <= 0.001 && A.t > 1) next(); break;
-        case 6: A.msg = "10. Bak sudah turun, baru jalan lagi ke corong"; { const r = steerTo(P, DUMP.x + 8, DUMP.z + 4, false, 0.8, 1.5); Object.assign(inp, r); if (r.d < 1.6) { A.st = 20; A.t = 0; } } break;
+        case 6: A.msg = "10. Bak sudah turun, baru jalan lagi ke corong"; { const r = steerTo(P, DUMP.x + 8, DUMP.z + 4, false, 0.8, 1.5); Object.assign(inp, r); if (r.d < 1.6) { A.st = 23; A.t = 0; } } break;
+        case 23: A.msg = "11. Kembali ke corong lewat sisi cetakan semen (hindari penghalang)"; { const r = steerTo(P, -10.5, -17, false, 0.8, 1.5); Object.assign(inp, r); if (r.d < 2 || A.t > 25) { A.st = 20; A.t = 0; } } break;
       }
     }
     if (P.id === "bul") {
@@ -692,6 +696,7 @@ export function createWorld(cv, id, hooks) {
           // isi pasir di bawah corong: bak di bawah corong, truk berhenti, bak turun
           P.bed.updateMatrixWorld(true); v3.set(1.35, 0, 0).applyMatrix4(P.bed.matrixWorld); const under = Math.hypot(v3.x - SILO.x, v3.z - SILO.z) < 1.4 && Math.abs(P.speed) < 0.4 && P.st.tilt < 0.02;
           W.siloStream.visible = under && (P.load || 0) < 110; info.underSilo = under;
+          { const tg = (P.load || 0) > 20 ? DUMP : SILO; info.goal = tg; info.goalD = Math.hypot(P.x - tg.x, P.z - tg.z); goal.visible = info.goalD > 3; goal.position.set(tg.x, 5 + Math.sin(performance.now() / 300) * 0.4, tg.z); goal.scale.setScalar(1.5); goal.rotation.y += dt * 2; }
           if (W.siloStream.visible) { W.siloStream.scale.y = 1.6; W.siloStream.position.y = 2.1; P.fillT = (P.fillT || 0) + dt; while (P.fillT > 0.035) { P.fillT -= 0.035; grains.add(SILO.x + (Math.random() - 0.5) * 0.25, 2.6, SILO.z + (Math.random() - 0.5) * 0.25, 0.12 + Math.random() * 0.03, ["#e9b86a", "#d9a352", "#f2c77e"][(Math.random() * 3) | 0], (Math.random() - 0.5) * 0.8, -1, (Math.random() - 0.5) * 0.8); } if (Math.random() < 0.3) puffs.emit(v3.set(SILO.x, 1.6, SILO.z), 0xe8d2a8, 0.3, 0.2); }
         }
         if (P.id === "truk") { P.bed.updateMatrixWorld(true); const inv = P.bed.matrixWorld.clone().invert(); let n = 0; for (const p of grains.ps) { v3.set(p.x, p.y, p.z).applyMatrix4(inv); if (v3.x > 0 && v3.x < 2.7 && v3.y > -0.1 && v3.y < 1.2 && Math.abs(v3.z) < 0.85) n++; } P.load = n; }
@@ -735,12 +740,12 @@ export function createWorld(cv, id, hooks) {
       if (!fdt) renderer.render(scene, cam);
       // HUD
       let hud = "";
-      if (P.id === "eks" || P.id === "truk" || P.id === "bul") { const n = grains.ps.filter((p) => Math.hypot(p.x - DUMP.x, p.z - DUMP.z) < DUMP.r).length; hud = P.id === "truk" ? (info.underSilo ? "⏳ Mengisi pasir… muatan " + (P.load || 0) : (P.load > 3 ? "Muatan: " + P.load + " · " : "Bak kosong → ke corong 'Isi Pasir' · ") + "Dibuang: " + n) : "Pasir dibuang: " + n + (DG.vol > 0.05 ? " · Digali: " + DG.vol.toFixed(1) + " m³" : ""); }
+      if (P.id === "eks" || P.id === "truk" || P.id === "bul") { const n = grains.ps.filter((p) => Math.hypot(p.x - DUMP.x, p.z - DUMP.z) < DUMP.r).length; hud = P.id === "truk" ? (info.underSilo ? "⏳ Mengisi pasir… muatan " + (P.load || 0) : ((P.load || 0) > 20 ? "Muatan " + P.load + " → ikuti panah kuning ke lingkaran oranye (" + Math.round(info.goalD || 0) + " m), lalu ⬆️ Bak naik" : "Bak kosong → ikuti panah ke corong 'Isi Pasir Truk' (" + Math.round(info.goalD || 0) + " m), masuk pelan lalu berhenti") + " · Dibuang: " + n) : "Pasir dibuang: " + n + (DG.vol > 0.05 ? " · Digali: " + DG.vol.toFixed(1) + " m³" : ""); }
       if (P.id === "stoom") hud = "Jalan halus: " + (W.flat ?? 0) + "%";
       if (P.id === "molen") { const n = grains.ps.filter((p) => /^#(a9|93|b8)/.test(p.c) && Math.abs(p.x - MOLD.x) < MOLD.w / 2 && Math.abs(p.z - MOLD.z) < MOLD.d / 2).length; hud = "Semen: " + n + " · sisa " + P.st.left; }
       if (P === crane) hud = crane.st.hold >= 0 ? "Balok terangkat! Tekan 🪝 untuk lepas" : "Menara tertinggi: " + info.tall.toFixed(1) + " m";
       if (AUTO.on) hud = "🤖 " + AUTO.msg;
-      return { moving, hud, auto: AUTO.on, stars, total: W.stars.length, map: { me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
+      return { moving, hud, auto: AUTO.on, stars, total: W.stars.length, map: { goal: P.id === "truk" && info.goal ? [info.goal.x, info.goal.z] : null, me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
     },
     setZoom(z) { zoom = z; },
     resetDig() { digReset(); digMeshUpdate(); },

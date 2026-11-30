@@ -2,7 +2,7 @@
 (function () {
   const AB = [
     { id: "eks", nm: "Ekskavator", col: "#FFC94A", free: true, tip: "Gerakkan lengan dan sendok untuk memindahkan pasir ke truk." },
-    { id: "truk", nm: "Truk Jungkit", col: "#FF8A3D", free: true, tip: "Jalankan truk, lalu naikkan bak untuk menumpahkan pasir." },
+    { id: "truk", nm: "Truk Jungkit", col: "#FF8A3D", free: true, tip: "Bak sudah berisi pasir. Ikuti panah kuning ke lingkaran oranye, lalu tekan Bak naik. Kosong? Isi di corong pasir." },
     { id: "crane", nm: "Crane", col: "#FFC94A", tip: "Geser kait, turunkan, lalu ambil balok berat dan susun." },
     { id: "bul", nm: "Buldoser", col: "#FFC94A", tip: "Turunkan pisau, lalu dorong pasir dan batu." },
     { id: "stoom", nm: "Mesin Gilas", col: "#3DBE8B", tip: "Jalan maju mundur sampai jalannya halus." },
@@ -327,7 +327,7 @@
     const QL = { auto: "⚙️ Otomatis", high: "✨ Bagus", low: "🪶 Ringan" }, QN = { auto: "high", high: "low", low: "auto" };
     const qBtn = h("button", { class: "round wq", title: "Grafis", onclick: () => { const cur = (world?.quality || "auto").replace("auto-low", "auto"); const nx = QN[cur]; world?.setQuality(nx); toast("Grafis: " + QL[nx]); sfx.tap(); } }, "⚙️");
     top.lastChild.append(qBtn);
-    const toastEl = h("div", { class: "wtoast" }); const toast = (m) => { toastEl.textContent = m; toastEl.classList.remove("show"); void toastEl.offsetWidth; toastEl.classList.add("show"); };
+    const toastEl = h("div", { class: "wtoast" }); const toast = (m) => { toastEl.textContent = m; toastEl.classList.remove("show"); void toastEl.offsetWidth; toastEl.classList.add("show"); }; setTimeout(() => toast(v.tip), 900);
     const root = h("div", { class: "wfull " + dev }, toastEl, cv, top, hud, starEl, map, left, right, dev === "hp" ? rot : "", legend);
     const tok = mount(root);
     if (touch) try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape").catch(() => {})).catch(() => {}); } catch (e) {}
@@ -344,6 +344,7 @@
       dot(z.QUARRY.x, z.QUARRY.z, 13, "#e9c38a"); dot(z.SITE.x, z.SITE.z, 11, "#c9a374"); dot(z.MOLD.x, z.MOLD.z, 7, "#d8c8a8"); dot(z.DUMP.x, z.DUMP.z, 6, "#FF8A3D"); if (z.SILO) dot(z.SILO.x, z.SILO.z, 6, "#8C93A8");
       c.fillStyle = "#6b5a4a"; c.fillRect(z.ROAD.x0 * S, (z.ROAD.z - 2) * S, (z.ROAD.x1 - z.ROAD.x0) * S, 4 * S);
       d.stars.forEach(([x, y]) => dot(x, y, 4, "#FFD23F"));
+      if (d.goal) { c.strokeStyle = "#FFC94A"; c.lineWidth = 4; c.beginPath(); c.arc(d.goal[0] * S, d.goal[1] * S, 11 + Math.sin(Date.now() / 250) * 2.5, 0, 7); c.stroke(); c.strokeStyle = "#2B3A67"; c.lineWidth = 1.5; c.stroke(); }
       c.translate(d.me.x * S, d.me.z * S); c.rotate(-d.me.yaw); c.fillStyle = "#e5484d"; c.beginPath(); c.moveTo(10, 0); c.lineTo(-7, -7); c.lineTo(-4, 0); c.lineTo(-7, 7); c.closePath(); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke();
       c.restore();
     }
