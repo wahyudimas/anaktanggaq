@@ -262,6 +262,10 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 .popup img{max-width:100%;max-height:min(330px,40vh);filter:drop-shadow(0 14px 10px #0004);animation:bob 3.2s ease-in-out 1s infinite}
 .bnav{flex:none;display:flex;gap:10px;justify-content:center;align-items:center;padding:6px 0 14px}
 .pageT{position:absolute;left:4%;right:4%;bottom:8px;top:46%;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2}.pageT .pnum{bottom:-2px}
+.tile .cap{position:absolute;left:8px;right:8px;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:0;background:#fffef6f2;border:3px solid var(--navy);border-radius:14px;padding:2px 6px;line-height:1.15;z-index:1}
+.tile .cap b{font:800 15px Baloo;color:var(--navy)}.tile .cap small{font:800 11px Nunito;color:var(--navy);opacity:.8;text-align:center}
+.tile .frimg{bottom:74px!important;height:96px!important}
+.bubble.bye{opacity:0;transform:translateY(8px);transition:.3s}
 </style>
 </head>
 <body>
@@ -319,6 +323,7 @@ function bubble(text) {
   if (BUBBLE) BUBBLE.remove();
   if (!text || !KIKO || KIKO.style.display === "none") return;
   BUBBLE = h("div", { class: "bubble" }, text); document.body.append(BUBBLE);
+  const me = BUBBLE; clearTimeout(bubble.t); bubble.t = setTimeout(() => { if (BUBBLE === me) { me.classList.add("bye"); setTimeout(() => { me.remove(); if (BUBBLE === me) BUBBLE = null; }, 300); } }, 1800 + String(text).length * 75);
 }
 
 /* ================= suara ================= */
@@ -857,7 +862,7 @@ function isOpen(id) { const t = unitTangga(id), i = t.units.indexOf(id); return 
 
 /* ================= layar ================= */
 let screenToken = 0;
-function mount(...nodes) { screenToken++; stopVoice(); bubble(null); $app.innerHTML = ""; $app.append(...nodes); return screenToken; }
+function mount(...nodes) { screenToken++; stopVoice(); bubble(null); $app.innerHTML = ""; $app.append(...nodes.filter((n) => n != null)); return screenToken; }
 const alive = (tok) => tok === screenToken;
 function sessionCount() { if (ST.sessionsToday.d !== today()) ST.sessionsToday = { d: today(), n: 0 }; return ST.sessionsToday.n; }
 const canPlay = () => sessionCount() < ST.settings.sessions;
@@ -1607,7 +1612,7 @@ function screenHome() {
     return h("button", { class: "tile art" + (t.event ? " ev" : ""), style: `animation-delay:${i * .06}s;background:url(${IMG("isle_" + t.id)})`, onclick: () => openIsle(t.id) },
       (ST.friends || []).includes(t.id) ? h("img", { class: "mini", src: IMG(FRIEND[t.id][0]) }) : null,
       t.event ? h("div", { class: "ribbon" }, "🎉 BARU") : null, locked ? h("div", { class: "gem" }, "💎") : null,
-      h("div", { class: "lvb", style: `background:${LVCOL[LVL[t.id][0]]}` }, LVL[t.id][0]), (ST.rec || []).includes(t.id) ? h("div", { class: "ribbon", style: "background:#FFB020" }, "⭐ Cocok") : null, h("div", { class: "who" }, LVL[t.id][1]), h("div", { class: "nm" }, ISLE[t.id]), h("div", { class: "st5" }, "★".repeat(stars), h("i", {}, "★".repeat(5 - stars))));
+      h("div", { class: "lvb", style: `background:${LVCOL[LVL[t.id][0]]}` }, LVL[t.id][0]), (ST.rec || []).includes(t.id) ? h("div", { class: "ribbon", style: "background:#FFB020" }, "⭐ Cocok") : null, h("div", { class: "cap" }, h("b", {}, ISLE[t.id]), h("small", {}, LVL[t.id][1])), h("div", { class: "st5" }, "★".repeat(stars), h("i", {}, "★".repeat(5 - stars))));
   });
   mount(h("div", { class: "top" },
       h("div", { style: "font-family:Baloo;font-size:26px;flex:1;text-shadow:0 2px 0 #fff" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
@@ -1819,8 +1824,7 @@ function screenFriends() {
   const ids = TANGGA.map((t) => t.id);
   mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "⬅️"), h("div", { style: "font-family:Baloo;font-size:24px;flex:1;text-shadow:0 2px 0 #fff" }, "🐾 Teman Pulau")),
     h("div", { class: "tiles" }, ids.map((id) => { const got = ST.friends.includes(id) || hasFriend(id), [img, nm] = FRIEND[id];
-      return h("div", { class: "tile", style: `background:url(${IMG("isle_" + id)}) center/cover` }, h("img", { src: IMG(img), class: "frimg" + (got ? "" : " lock") }), h("div", { class: "nm" }, got ? nm : "❔ " + ISLE[id]),
-        got ? null : h("div", { class: "who" }, `Lulus ${friendNeed(id)} anak tangga`)); })));
+      return h("div", { class: "tile", style: `background:url(${IMG("isle_" + id)}) center/cover` }, h("img", { src: IMG(img), class: "frimg" + (got ? "" : " lock") }), h("div", { class: "cap" }, h("b", {}, got ? nm : "❔ " + ISLE[id]), got ? null : h("small", {}, `Lulus ${friendNeed(id)} anak tangga`))); })));
   say("friends");
 }
 /* ================= Dongeng (buku pop-up 3D) ================= */
