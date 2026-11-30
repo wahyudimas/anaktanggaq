@@ -336,7 +336,7 @@
       const S = 220 / (d.R * 2.1), c = mctx; c.clearRect(0, 0, 220, 220); c.save(); c.translate(110, 110);
       c.fillStyle = "#95d47e"; c.beginPath(); c.arc(0, 0, d.R * S, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = "#2B3A67"; c.stroke();
       const z = world.zones; const dot = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x * S, y * S, r, 0, 7); c.fill(); };
-      dot(z.QUARRY.x, z.QUARRY.z, 13, "#e9c38a"); dot(z.SITE.x, z.SITE.z, 11, "#c9a374"); dot(z.MOLD.x, z.MOLD.z, 7, "#d8c8a8"); dot(z.DUMP.x, z.DUMP.z, 6, "#FF8A3D");
+      dot(z.QUARRY.x, z.QUARRY.z, 13, "#e9c38a"); dot(z.SITE.x, z.SITE.z, 11, "#c9a374"); dot(z.MOLD.x, z.MOLD.z, 7, "#d8c8a8"); dot(z.DUMP.x, z.DUMP.z, 6, "#FF8A3D"); if (z.SILO) dot(z.SILO.x, z.SILO.z, 6, "#8C93A8");
       c.fillStyle = "#6b5a4a"; c.fillRect(z.ROAD.x0 * S, (z.ROAD.z - 2) * S, (z.ROAD.x1 - z.ROAD.x0) * S, 4 * S);
       d.stars.forEach(([x, y]) => dot(x, y, 4, "#FFD23F"));
       c.translate(d.me.x * S, d.me.z * S); c.rotate(-d.me.yaw); c.fillStyle = "#e5484d"; c.beginPath(); c.moveTo(10, 0); c.lineTo(-7, -7); c.lineTo(-4, 0); c.lineTo(-7, 7); c.closePath(); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke();
