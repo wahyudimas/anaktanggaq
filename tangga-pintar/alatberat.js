@@ -280,25 +280,55 @@
     crane: [["⬆️", "Tali naik", "U"], ["⬇️", "Tali turun", "D"], ["🪝", "Ambil/Lepas", "G"]],
   };
   function hasGL() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
+  // jenis perangkat: hp / tab (layar sentuh) atau pc
+  function devKind() { const touch = matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0; if (!touch) return "pc"; return Math.min(innerWidth, innerHeight) < 600 ? "hp" : "tab"; }
+  // joystick: tetap (pc) atau melayang — muncul di tempat jari menyentuh (hp/tab)
+  function makeStick(zone, cls, out, float) {
+    const knob = h("div", { class: "knob" }), base = h("div", { class: "joy " + cls }, knob); zone.append(base);
+    let id = null, cx = 0, cy = 0; const R = () => base.offsetWidth / 2;
+    const mv = (e) => { let dx = (e.clientX - cx) / R(), dy = (e.clientY - cy) / R(); const L = Math.hypot(dx, dy); if (L > 1) { dx /= L; dy /= L; } const dz = (u) => (Math.abs(u) < 0.12 ? 0 : u); out.x = dz(dx); out.y = dz(-dy); knob.style.transform = `translate(${dx * R() * 0.55}px,${dy * R() * 0.55}px)`; };
+    zone.addEventListener("pointerdown", (e) => { if (id !== null) return; e.preventDefault(); id = e.pointerId; try { zone.setPointerCapture(id); } catch (_) {}
+      if (float) { const zr = zone.getBoundingClientRect(); base.style.left = e.clientX - zr.left - R() + "px"; base.style.top = e.clientY - zr.top - R() + "px"; base.classList.add("act"); cx = e.clientX; cy = e.clientY; }
+      else { const r = base.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+      mv(e); navigator.vibrate?.(8); if (AC && AC.state === "suspended") AC.resume(); });
+    zone.addEventListener("pointermove", (e) => { if (e.pointerId === id) mv(e); });
+    const end = (e) => { if (e.pointerId !== id) return; id = null; out.x = out.y = 0; knob.style.transform = ""; base.classList.remove("act"); if (float) { base.style.left = ""; base.style.top = ""; } };
+    zone.addEventListener("pointerup", end); zone.addEventListener("pointercancel", end);
+    return base;
+  }
   function playWorld(v) {
     if (!hasGL()) return playAB(v);
     showKiko(false);
+    const dev = devKind(), touch = dev !== "pc";
     const cv = h("canvas", { class: "wcv" }), hud = h("div", { class: "abhud" }), starEl = h("div", { class: "wstar" }, "⭐ 0"), map = h("canvas", { class: "wmap", width: 220, height: 220 });
-    const keys = {}, joy = { x: 0, y: 0 };
-    const knob = h("div", { class: "knob" }), pad = h("div", { class: "joy" }, knob);
-    let jid = null;
-    const jmove = (e) => { const r = pad.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const L = Math.hypot(dx, dy); if (L > 1) { dx /= L; dy /= L; } joy.x = dx; joy.y = -dy; knob.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; };
-    pad.addEventListener("pointerdown", (e) => { e.preventDefault(); jid = e.pointerId; pad.setPointerCapture(jid); jmove(e); if (AC && AC.state === "suspended") AC.resume(); });
-    pad.addEventListener("pointermove", (e) => { if (e.pointerId === jid) jmove(e); });
-    const jend = () => { jid = null; joy.x = joy.y = 0; knob.style.transform = ""; }; pad.addEventListener("pointerup", jend); pad.addEventListener("pointercancel", jend);
-    const btns = ACT[v.id].map(([ic, nm, k]) => { const b = h("button", { class: "abbtn" }, h("span", {}, ic), h("small", {}, nm)); const on = (e) => { e.preventDefault(); keys[k] = true; b.classList.add("on"); }; const off = () => { keys[k] = false; b.classList.remove("on"); }; b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off); b.addEventListener("contextmenu", (e) => e.preventDefault()); return b; });
+    const keys = {}, joy = { x: 0, y: 0 }, arm = { x: 0, y: 0 };
+    const mkBtn = ([ic, nm, k], cls = "abbtn") => { const b = h("button", { class: cls }, h("span", {}, ic), h("small", {}, nm)); const on = (e) => { e.preventDefault(); keys[k] = true; b.classList.add("on"); navigator.vibrate?.(10); }; const off = () => { keys[k] = false; b.classList.remove("on"); }; b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off); b.addEventListener("contextmenu", (e) => e.preventDefault()); return b; };
     const kb = {}; const kd = (e) => { kb[e.key.toLowerCase()] = true; if (e.key === " ") e.preventDefault(); }, ku = (e) => { kb[e.key.toLowerCase()] = false; };
     addEventListener("keydown", kd); addEventListener("keyup", ku);
-    const tok = mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => { stop(); sfx.tap(); screenProyek(); } }, "⬅️"), h("b", { style: "font-family:Baloo;font-size:22px" }, v.nm), h("button", { class: "round", title: "Klakson", onclick: horn }, "📯")),
-      h("div", { class: "stage wstage" }, h("div", { class: "wwrap" }, cv, hud, starEl, map, h("div", { class: "wtip" }, v.id === "crane" ? "Joystick: putar & geser kait" : "Joystick: setir · geser layar: putar kamera")), h("div", { class: "wpad" }, pad, h("div", { class: "wbtns" }, btns))));
+    let zi = 0; const zooms = [1, 0.7, 1.45]; const zoomBtn = h("button", { class: "round wzoom", title: "Kamera", onclick: () => { zi = (zi + 1) % 3; world?.setZoom(zooms[zi]); sfx.tap(); } }, "🎥");
+    const top = h("div", { class: "top" }, h("button", { class: "round", onclick: () => { stop(); sfx.tap(); screenProyek(); } }, "⬅️"), h("b", { style: "font-family:Baloo;font-size:22px" }, v.nm), h("div", { style: "display:flex;gap:8px" }, zoomBtn, h("button", { class: "round", title: "Klakson", onclick: horn }, "📯")));
+    let tok;
+    if (!touch) {
+      // PC: tombol di bawah + keyboard
+      const pad = h("div", { class: "wpadL" }); makeStick(pad, "", joy, false);
+      tok = mount(top, h("div", { class: "stage wstage" }, h("div", { class: "wwrap" }, cv, hud, starEl, map, h("div", { class: "wtip" }, v.id === "eks" ? "WASD: jalan · I/K: lengan · J/L: julur · U/O: sendok" : "WASD / panah: jalan · Q/E: angkat-turun · Spasi")), h("div", { class: "wpad" }, pad, h("div", { class: "wbtns" }, ACT[v.id].map((x) => mkBtn(x))))));
+    } else {
+      // HP / TABLET: layar penuh, kontrol melayang di atas gambar
+      // kiri: area setir (jari di mana saja → joystick muncul). kanan: tombol besar, atau joystick lengan untuk ekskavator.
+      const left = h("div", { class: "tzone tleft" }, h("div", { class: "tlabel" }, v.id === "crane" ? "Geser: putar crane" : "Geser untuk jalan"));
+      makeStick(left, "float", joy, true);
+      let right;
+      if (v.id === "eks") {
+        const rz = h("div", { class: "tzone tarm" }, h("div", { class: "tlabel" }, "Geser: gerak lengan")); makeStick(rz, "float arm", arm, true);
+        right = h("div", { class: "tright" }, rz, h("div", { class: "tcol" }, mkBtn(["🥄", "Ambil", "a3+"], "tbtn"), mkBtn(["🫗", "Buang", "a3-"], "tbtn")));
+      } else right = h("div", { class: "tright" }, h("div", { class: "tcol" }, ACT[v.id].map((x) => mkBtn(x, "tbtn"))));
+      const rot = h("div", { class: "trot" }, "📱↻ Putar HP mendatar biar lebih seru");
+      tok = mount(h("div", { class: "wfull " + dev }, cv, top, hud, starEl, map, left, right, dev === "hp" ? rot : ""));
+      try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape").catch(() => {})).catch(() => {}); } catch (e) {}
+    }
     say("ab_" + v.id);
     let world = null, raf, played = 0, praised = false, stars = 0;
-    const hooks = { horn, bump: () => tone([[120, 0.12, 60]], "square", 0.12), grab: () => tone([[700, 0.08], [900, 0.08]], "square", 0.1), clack: () => tone([[300, 0.1]], "square", 0.1), miss: () => tone([[200, 0.08]], "sine", 0.08),
+    const hooks = { horn, bump: (sp) => { tone([[120, 0.12, 60]], "square", 0.12); navigator.vibrate?.(Math.min(80, 20 + sp * 8)); }, grab: () => tone([[700, 0.08], [900, 0.08]], "square", 0.1), clack: () => tone([[300, 0.1]], "square", 0.1), miss: () => tone([[200, 0.08]], "sine", 0.08),
       star: (n, tot) => { stars = n; sfx.ding(); ST.coins = (ST.coins || 0) + 1; save?.(); if (n === tot) { sfx.fanfare(); say("ab_yey"); } } };
     import("./abworld.js").then((m) => { try { world = m.createWorld(cv, v.id, hooks); } catch (e) { console.error(e); stop(); playAB(v); } }).catch((e) => { console.error(e); stop(); playAB(v); });
     const mctx = map.getContext("2d");
@@ -316,14 +346,14 @@
       if (screenToken !== tok) return stop();
       if (world) {
         const ix = joy.x + (kb.arrowright || kb.d ? 1 : 0) - (kb.arrowleft || kb.a ? 1 : 0), iy = joy.y + (kb.arrowup || kb.w ? 1 : 0) - (kb.arrowdown || kb.s ? 1 : 0);
-        const k2 = { ...keys, G: keys.G || kb[" "], U: keys.U || kb.q, D: keys.D || kb.e, S: keys.S || kb.q, P: keys.P || kb[" "], H: keys.H || kb.h };
+        const k2 = { ...keys, arm: { x: arm.x + (kb.l ? 1 : 0) - (kb.j ? 1 : 0), y: arm.y + (kb.i ? 1 : 0) - (kb.k ? 1 : 0) }, "a3+": keys["a3+"] || kb.u, "a3-": keys["a3-"] || kb.o, G: keys.G || kb[" "], U: keys.U || kb.q, D: keys.D || kb.e, S: keys.S || kb.q, P: keys.P || kb[" "], H: keys.H || kb.h };
         const r = world.frame({ x: Math.max(-1, Math.min(1, ix)), y: Math.max(-1, Math.min(1, iy)) }, k2);
         engine(r.moving, v.id === "stoom" ? 0.8 : 1.1); hud.textContent = r.hud; starEl.textContent = `⭐ ${r.stars}/${r.total}`; drawMap(r.map);
         if (r.moving) played++; if (played > 900 && !praised) { praised = true; sfx.fanfare(); say("ab_yey"); ST.coins = (ST.coins || 0) + 5; save?.(); }
       }
       raf = requestAnimationFrame(frame);
     }
-    function stop() { cancelAnimationFrame(raf); engineOff(); world?.dispose(); world = null; removeEventListener("keydown", kd); removeEventListener("keyup", ku); }
+    function stop() { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); cancelAnimationFrame(raf); engineOff(); world?.dispose(); world = null; removeEventListener("keydown", kd); removeEventListener("keyup", ku); }
     raf = requestAnimationFrame(frame);
   }
   /* ---------- layar ---------- */
@@ -403,5 +433,33 @@
 .wbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 @media (max-width:600px){.joy{width:118px;height:118px}.knob{width:52px;height:52px}.wwrap{height:52vh}.wbtns .abbtn{width:70px;height:66px}.wbtns .abbtn span{font-size:24px}}
 @media (max-width:600px){.abgrid{grid-template-columns:repeat(2,1fr)}.abbtn{width:78px;height:74px}.abbtn span{font-size:26px}}`;
+  css.textContent += `
+.wpadL{position:relative;flex:none}
+.wfull{position:fixed;inset:0;z-index:50;background:#9FD8F7;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.wfull .wcv{position:absolute;inset:0;width:100%;height:100%}
+.wfull .top{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(8px + env(safe-area-inset-top)) 12px 0;pointer-events:none}.wfull .top>*{pointer-events:auto}
+.wfull .top b{background:#fffd;border:3px solid var(--navy);border-radius:14px;padding:0 12px}
+.wfull .wstar{top:72px;left:12px}.wfull .wmap{top:72px;right:12px}
+.wfull .abhud{position:absolute;top:auto;bottom:auto;top:118px;left:12px;transform:none;font-size:14px;z-index:2;max-width:46vw}
+.tzone{position:absolute;bottom:0;z-index:2;touch-action:none}
+.tleft{left:0;width:46%;height:62%}
+.tlabel{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);font:800 13px Nunito;color:#fff;background:#2B3A6799;border-radius:12px;padding:3px 10px;white-space:nowrap;pointer-events:none}
+.joy.float{position:absolute;left:calc(50% - 70px);bottom:60px;opacity:.55;transition:opacity .15s;box-shadow:none;background:radial-gradient(circle,#ffffffaa 0 40%,#e9f5fd88 41%)}
+.joy.float.act{opacity:1;bottom:auto}
+.joy.arm .knob{background:#7EC8F2}
+.tright{position:absolute;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:10px;padding:0 calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) 0}
+.tarm{position:relative;width:170px;height:200px}
+.tarm .tlabel{bottom:0}
+.tcol{display:flex;flex-direction:column-reverse;flex-wrap:wrap-reverse;gap:12px;max-height:60vh}
+.tbtn{width:84px;height:84px;border-radius:50%;background:#FFD166ee;border:4px solid var(--navy);box-shadow:0 5px 0 var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--navy);touch-action:none;font:inherit}
+.tbtn span{font-size:30px;line-height:1}.tbtn small{font:800 11px Nunito}
+.tbtn.on{transform:translateY(4px) scale(.95);box-shadow:0 1px 0 var(--navy);background:#FFB938}
+.wfull.tab .tbtn{width:108px;height:108px}.wfull.tab .tbtn span{font-size:40px}.wfull.tab .tbtn small{font-size:13px}
+.wfull.tab .joy{width:180px;height:180px}.wfull.tab .knob{width:76px;height:76px}.wfull.tab .tarm{width:220px;height:240px}.wfull.tab .wmap{width:150px;height:150px}
+.wfull.hp .joy{width:130px;height:130px}.wfull.hp .knob{width:56px;height:56px}
+.trot{display:none;position:absolute;top:45%;left:50%;transform:translateX(-50%);background:#2B3A67dd;color:#fff;font:800 14px Nunito;padding:8px 14px;border-radius:14px;z-index:4;pointer-events:none;animation:tipfade 1s 4s forwards;white-space:nowrap}
+@media (orientation:portrait){.wfull.hp .trot{display:block}.wfull.hp .tleft{height:45%;width:50%}.wfull.hp .tarm{width:140px;height:170px}.wfull.hp .tbtn{width:72px;height:72px}}
+@media (orientation:landscape) and (max-height:500px){.wfull .wstar{top:62px}.wfull .wmap{top:8px;right:auto;left:50%;transform:translateX(-50%);width:84px;height:84px}.wfull .abhud{top:104px}}
+`;
   document.head.append(css);
 })();

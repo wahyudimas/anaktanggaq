@@ -29,13 +29,37 @@ function groundH(x, z) {
 }
 
 /* ================= bagian umum ================= */
-function wheel(r) { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(r * 0.72, r * 0.3, 12, 24), M(C.dark, { r: 0.9 })); t.castShadow = true; g.add(t); const hub = cyl(r * 0.48, r * 0.6, 0xd9dde6, 16, { m: 0.3 }); hub.rotation.x = Math.PI / 2; g.add(hub); return g; }
+const Y = new THREE.Vector3(0, 1, 0);
+function wheelOld(r) { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(r * 0.72, r * 0.3, 12, 24), M(C.dark, { r: 0.9 })); t.castShadow = true; g.add(t); const hub = cyl(r * 0.48, r * 0.6, 0xd9dde6, 16, { m: 0.3 }); hub.rotation.x = Math.PI / 2; g.add(hub); return g; }
+function wheel(r, rim = C.yel) {
+  const g = new THREE.Group(); const w = r * 0.85;
+  const t = cyl(r, w, 0x2e3244, 28, { r: 0.95 }); t.rotation.x = Math.PI / 2; g.add(t);
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; const l = box(r * 0.22, r * 0.12, w * 0.46, 0x262a3a, 0.02, { r: 1 }); l.position.set(Math.cos(a) * r, Math.sin(a) * r, (i % 2 ? 1 : -1) * w * 0.22); l.rotation.z = a + (i % 2 ? 0.5 : -0.5); g.add(l); }
+  for (const s of [-1, 1]) { const rm = cyl(r * 0.55, 0.04, rim, 20, { m: 0.35, r: 0.4 }); rm.rotation.x = Math.PI / 2; rm.position.z = s * (w / 2 + 0.01); g.add(rm); const hb = cyl(r * 0.2, 0.08, 0xd9dde6, 12, { m: 0.6, r: 0.3 }); hb.rotation.x = Math.PI / 2; hb.position.z = s * (w / 2 + 0.04); g.add(hb); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; const b = cyl(0.025, 0.06, 0x6b7186, 6, { m: 0.6 }); b.rotation.x = Math.PI / 2; b.position.set(Math.cos(a) * r * 0.34, Math.sin(a) * r * 0.34, s * (w / 2 + 0.03)); g.add(b); } }
+  return g;
+}
+function beacon(P, g, x, y, z) { const b = new THREE.Group(); at(b, x, y, z); b.add(at(cyl(0.09, 0.05, C.dark, 12), 0, 0.02)); b.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xff9a1f, { e: 0xff7a00, ei: 0.7, t: 0.85, r: 0.2 })), 0, 0.05)); const f = at(box(0.02, 0.08, 0.14, 0xfff3c0, 0.005, { e: 0xffd27a, ei: 1.2 }), 0, 0.09); b.add(f); g.add(b); (P.beacons ||= []).push(f); }
+function rail(g, pts, c = C.yel) { for (let i = 0; i < pts.length - 1; i++) { const a = new THREE.Vector3(...pts[i]), b = new THREE.Vector3(...pts[i + 1]); const m = cyl(0.025, a.distanceTo(b), c, 6, { m: 0.3 }); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(Y, b.clone().sub(a).normalize()); g.add(m); } }
+function mirror(g, x, y, z) { g.add(at(cyl(0.015, 0.3, C.dark, 6), x, y, z)); g.add(at(box(0.04, 0.2, 0.12, C.dark, 0.02), x + 0.02, y + 0.15, z)); g.add(at(box(0.01, 0.16, 0.09, 0xd9f2ff, 0.005, { m: 0.8, r: 0.1 }), x + 0.045, y + 0.15, z)); }
+function grille(g, x, y, z, w, h, n = 5) { g.add(at(box(0.04, h, w, 0x3a3f55, 0.02), x, y, z)); for (let i = 0; i < n; i++) g.add(at(box(0.05, 0.03, w * 0.9, 0x8c93a8, 0.01, { m: 0.5 }), x + 0.01, y - h / 2 + (i + 0.5) * h / n, z)); }
+// silinder hidrolik antara dua titik jangkar (diperbarui tiap frame)
+function ram(V, A, B, r = 0.07) { const bar = cyl(r, 1, 0x3a3f55, 12, { m: 0.4 }); const rod = cyl(r * 0.55, 1, 0xe8ecf2, 12, { m: 0.9, r: 0.15 }); V.add(bar, rod); return { A, B, bar, rod }; }
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3();
+function ramUpdate(V, R) { R.A.getWorldPosition(_a); R.B.getWorldPosition(_b); V.worldToLocal(_a); V.worldToLocal(_b); _d.copy(_b).sub(_a); const L = _d.length(); _d.normalize(); const q = new THREE.Quaternion().setFromUnitVectors(Y, _d); const lb = Math.min(L * 0.62, 1.6); R.bar.quaternion.copy(q); R.bar.scale.set(1, lb, 1); R.bar.position.copy(_a).addScaledVector(_d, lb / 2); const lr = L - lb * 0.85; R.rod.quaternion.copy(q); R.rod.scale.set(1, Math.max(0.05, lr), 1); R.rod.position.copy(_b).addScaledVector(_d, -lr / 2); }
+const pin = (parent, x, y, z = 0) => { const o = new THREE.Object3D(); o.position.set(x, y, z); parent.add(o); return o; };
 function wheels(list, r) { return list.map(([x, z]) => at(wheel(r), x, r, z)); }
 function cabin(w, h, d, c) { const g = new THREE.Group(); g.add(at(box(w, h, d, c, 0.1), 0, h / 2)); g.add(at(box(w * 0.84, h * 0.42, d * 1.02, C.glass, 0.05, { r: 0.1, m: 0.2 }), 0, h * 0.68)); g.add(at(box(w * 1.06, 0.06, d * 1.06, c, 0.03), 0, h + 0.02)); return g; }
 function lamps(g, x, y, z) { for (const s of [-1, 1]) g.add(at(sph(0.08, 0xfff6c8, { e: 0xfff1a0, ei: 0.9 }), x, y, z * s)); }
 function trackPair(len) {
-  const g = new THREE.Group(); g.userData.rollers = [];
-  for (const z of [-0.55, 0.55]) { g.add(at(box(len, 0.42, 0.3, C.dark, 0.2, { r: 0.9 }), 0, 0.21, z)); for (let i = 0; i < 4; i++) { const w = cyl(0.13, 0.32, 0xc9ced9, 14, { m: 0.3 }); w.rotation.x = Math.PI / 2; at(w, -len / 2 + 0.25 + i * (len - 0.5) / 3, 0.21, z); g.add(w); g.userData.rollers.push(w); } }
+  const g = new THREE.Group(); g.userData.rollers = []; g.userData.shoes = []; g.userData.len = len;
+  const R = 0.24, L = len - 2 * R, per = 2 * L + 2 * Math.PI * R, N = Math.round(per / 0.16);
+  for (const z of [-0.55, 0.55]) { for (const sx of [-1, 1]) { const sp = new THREE.Group(); at(sp, sx * L / 2, R, z); const d = cyl(R * 0.92, 0.2, sx > 0 ? 0x8c93a8 : 0x555b73, 16, { m: 0.5 }); d.rotation.x = Math.PI / 2; sp.add(d); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; sp.add(at(box(0.08, 0.06, 0.12, 0x555b73, 0.01), Math.cos(a) * R, Math.sin(a) * R, 0).rotateZ(a)); } g.add(sp); g.userData.rollers.push(sp); }
+    for (let i = 0; i < N; i++) { const s = box(0.14, 0.05, 0.34, 0x2e3244, 0.015, { r: 0.95 }); s.castShadow = false; g.add(s); g.userData.shoes.push({ m: s, u: (i / N) * per, z }); } }
+  g.userData.per = per; g.userData.R = R; g.userData.L = L;
+  g.userData.place = (off) => { for (const o of g.userData.shoes) { let u = ((o.u + off) % per + per) % per; let x, y, a; if (u < L) { x = L / 2 - u; y = 0.025; a = 0; } else if ((u -= L) < Math.PI * R) { const t = u / R; x = -L / 2 - Math.sin(t) * R; y = R - Math.cos(t) * R + 0.025 * Math.cos(t); a = -t; } else if ((u -= Math.PI * R) < L) { x = -L / 2 + u; y = 2 * R - 0.025 + 0.0; a = Math.PI; } else { u -= L; const t = u / R; x = L / 2 + Math.sin(t) * R; y = R + Math.cos(t) * R; a = Math.PI - t; } o.m.position.set(x, y, o.z); o.m.rotation.z = a; } };
+  g.userData.place(0);
+  for (const z of [-0.55, 0.55]) g.add(at(box(L, 0.18, 0.12, C.dark, 0.04), 0, R, z * 0.78));
+  return g;
   return g;
 }
 
@@ -48,31 +72,45 @@ function buildVehicle(id) {
     up.add(col(at(box(2.0, 0.7, 1.4, C.yel, 0.15), -0.1, 0.35), 1.0, 0.35, 0.7));
     up.add(at(box(0.55, 0.6, 1.3, C.steel, 0.15), -1.15, 0.45));
     const cb = cabin(0.9, 1.0, 0.75, C.yel); at(cb, 0.1, 0.65, 0.3); up.add(cb); lamps(up, 0.95, 0.5, 0.45);
-    P.pipe = at(cyl(0.05, 0.45, C.dark), -0.8, 0.95, -0.45); up.add(P.pipe);
+    P.pipe = at(cyl(0.05, 0.45, C.dark), -0.8, 0.95, -0.45); up.add(P.pipe); up.add(at(cyl(0.07, 0.06, C.dark), -0.8, 1.2, -0.45));
+    up.add(at(cyl(0.75, 0.12, C.dark, 28), 0, -0.04)); // cincin putar
+    grille(up, -1.43, 0.45, 0, 1.0, 0.45, 6); up.add(at(box(0.3, 0.05, 1.42, C.navy, 0.02), -0.5, 0.71)); // garis
+    up.add(at(box(0.9, 0.14, 0.4, C.dark, 0.03), -0.4, 0.72, -0.45)); // tutup mesin
+    rail(up, [[-1.1, 0.72, 0.68], [-1.1, 1.05, 0.68], [0.2, 1.05, 0.68], [0.2, 0.72, 0.68]]);
+    beacon(P, cb, 0, 1.06, -0.2); mirror(up, 0.55, 0.75, 0.68);
+    for (const z of [-0.2, 0.2]) up.add(at(box(0.3, 0.06, 0.12, C.dark, 0.02), 0.95, 0.06, z + 0.3)); // tangga
     P.boom = new THREE.Group(); at(P.boom, 0.55, 0.8, -0.3); up.add(P.boom);
-    P.boom.add(at(box(2.3, 0.26, 0.3, C.yel, 0.1), 1.15, 0));
+    const bm = box(2.4, 0.3, 0.32, C.yel, 0.12); at(bm, 1.1, 0.12); bm.rotation.z = 0.12; P.boom.add(bm); P.boom.add(at(cyl(0.09, 0.4, C.steel, 12, { m: 0.5 }), 2.3, 0).rotateX(Math.PI / 2)); P.boom.add(at(cyl(0.09, 0.4, C.steel, 12, { m: 0.5 }), 0, 0).rotateX(Math.PI / 2));
+    P.boom.add(at(cyl(0.035, 2.1, C.dark, 6), 1.1, 0.3, 0.12).rotateZ(Math.PI / 2 - 0.12)); P.boom.add(at(cyl(0.035, 2.1, C.dark, 6), 1.1, 0.3, -0.12).rotateZ(Math.PI / 2 - 0.12)); // selang
     P.stick = new THREE.Group(); at(P.stick, 2.3, 0); P.boom.add(P.stick);
-    P.stick.add(at(box(1.7, 0.22, 0.26, C.yel, 0.08), 0.85, 0));
+    P.stick.add(at(box(1.8, 0.24, 0.26, C.yel, 0.08), 0.8, 0)); P.stick.add(at(box(0.4, 0.2, 0.22, C.yel, 0.06), -0.1, 0.2));
     P.bkt = new THREE.Group(); at(P.bkt, 1.7, 0); P.stick.add(P.bkt);
     // sendok: lantai + punggung + 2 sisi (lokal: buka ke +y saat menggenggam)
     P.bkt.add(col(at(box(0.7, 0.06, 0.8, C.steel, 0.02, { m: 0.4 }), 0.35, -0.03), 0.35, 0.05, 0.4));
     P.bkt.add(col(at(box(0.06, 0.6, 0.8, C.steel, 0.02, { m: 0.4 }), 0.0, 0.27), 0.05, 0.3, 0.4));
     for (const z of [-0.4, 0.4]) P.bkt.add(col(at(box(0.7, 0.5, 0.05, C.steel, 0.02, { m: 0.4 }), 0.35, 0.22, z), 0.35, 0.25, 0.04));
     for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 8), M(0x6b7186)); at(t, 0.74, -0.03, -0.3 + i * 0.2).rotateZ(-Math.PI / 2); P.bkt.add(t); }
-    P.st = { b1: 0.45, b2: -1.6, b3: 1.2 }; P.r = 1.6;
+    P.rams = [ram(V, pin(up, 0.7, 0.3, -0.3), pin(P.boom, 1.2, -0.12), 0.08), ram(V, pin(P.boom, 1.5, 0.3), pin(P.stick, -0.2, 0.25), 0.07), ram(V, pin(P.stick, 0.2, 0.18), pin(P.bkt, -0.05, 0.3), 0.06)];
+    P.st = { b1: 0.45, b2: -1.6, b3: 1.2 }; P.r = 1.6; P.mass = 1.4;
   }
   if (id === "truk") {
     V.add(col(at(box(4.2, 0.3, 1.4, C.dark, 0.08), 0, 0.75), 2.1, 0.15, 0.7));
     const cb = cabin(1.2, 1.25, 1.6, C.ora); at(cb, 1.45, 0.85); V.add(cb); lamps(V, 2.06, 1.1, 0.55);
     P.pipe = at(cyl(0.06, 0.6, C.dark), 0.75, 2.1, -0.75); V.add(P.pipe);
-    P.ws = wheels([[-1.4, -0.8], [-1.4, 0.8], [-0.6, -0.8], [-0.6, 0.8], [1.4, -0.8], [1.4, 0.8]], 0.42); P.ws.forEach((w) => V.add(w));
+    P.ws = wheels([[-1.4, -0.8], [-1.4, 0.8], [-0.6, -0.8], [-0.6, 0.8], [1.4, -0.8], [1.4, 0.8]], 0.42); P.ws.forEach((w) => V.add(w)); P.front = P.ws.slice(4);
     P.bed = new THREE.Group(); at(P.bed, -1.95, 0.95); V.add(P.bed);
     P.bed.add(col(at(box(2.7, 0.08, 1.7, C.ora, 0.03), 1.35, 0.04), 1.35, 0.06, 0.85));
     P.bed.add(col(at(box(0.08, 0.85, 1.7, C.ora, 0.03), 2.7, 0.45), 0.06, 0.45, 0.85));
     for (const z of [-0.85, 0.85]) P.bed.add(col(at(box(2.7, 0.85, 0.08, C.ora, 0.03), 1.35, 0.45, z), 1.35, 0.45, 0.06));
     P.gate = new THREE.Group(); at(P.gate, 0, 0.88); P.bed.add(P.gate); P.gateM = col(at(box(0.08, 0.85, 1.7, 0xe07a33, 0.03), 0, -0.43), 0.06, 0.45, 0.85); P.gate.add(P.gateM);
     P.piston = at(cyl(0.07, 1, 0xd9dde6, 12, { m: 0.5 }), -0.4, 1.0); V.add(P.piston);
-    P.st = { tilt: 0 }; P.r = 2.1;
+    grille(V, 2.07, 0.75, 0, 1.0, 0.4, 5); V.add(at(box(0.16, 0.2, 1.7, C.dark, 0.04), 2.12, 0.5)); // gril & bemper
+    for (const [x, z] of [[1.4, -0.8], [1.4, 0.8]]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.34, 20, 1, true, 0, Math.PI), M(C.dark, { ds: true })); f.rotation.x = Math.PI / 2; f.rotation.y = Math.PI / 2; at(f, x, 0.5, z); V.add(f); }
+    V.add(at(cyl(0.2, 0.7, 0xc9ced9, 16, { m: 0.6, r: 0.3 }), 0.4, 0.55, 0.72).rotateZ(Math.PI / 2)); // tangki
+    for (const z of [-0.82, 0.82]) mirror(V, 2.0, 1.4, z); beacon(P, V, 1.45, 2.12, 0);
+    for (let i = 1; i < 6; i++) P.bed.add(at(box(0.06, 0.85, 0.04, 0xe07a33, 0.01), i * 0.45, 0.45, 0.88)), P.bed.add(at(box(0.06, 0.85, 0.04, 0xe07a33, 0.01), i * 0.45, 0.45, -0.88));
+    P.bed.add(at(box(0.5, 0.08, 1.7, C.ora, 0.03), 2.95, 0.9).rotateZ(-0.5)); // pelindung kabin
+    P.st = { tilt: 0 }; P.r = 2.1; P.mass = 1.2; P.wheelbase = 2.6;
   }
   if (id === "bul") {
     P.tr = trackPair(2.4); V.add(P.tr);
@@ -83,7 +121,11 @@ function buildVehicle(id) {
     const bl = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 2.4, 24, 1, true, Math.PI * 0.78, Math.PI * 0.44), M(C.steel, { m: 0.45, r: 0.35, ds: true })); bl.rotation.x = Math.PI / 2; bl.castShadow = true; at(bl, -0.35, 0.5); P.blade.add(bl);
     P.blade.add(col(at(new THREE.Object3D(), 0.25, 0.45), 0.12, 0.45, 1.2));
     for (const z of [-0.5, 0.5]) { const a = box(1.2, 0.12, 0.12, C.navy, 0.05); at(a, -0.5, 0.6, z); a.rotation.z = -0.25; P.blade.add(a); }
-    P.st = { bl: 0 }; P.r = 1.7;
+    grille(V, -1.11, 0.85, 0, 1.1, 0.55, 6); beacon(P, cb, 0, 1.06, 0.3);
+    rail(V, [[-0.95, 1.25, 0.62], [-0.95, 1.55, 0.62], [0.05, 1.55, 0.62]]);
+    P.rip = new THREE.Group(); at(P.rip, -1.25, 0.6); V.add(P.rip); P.rip.add(at(box(0.15, 0.15, 0.9, C.dark, 0.03), -0.2, 0)); const sh = box(0.1, 0.7, 0.1, C.steel, 0.02, { m: 0.5 }); at(sh, -0.3, -0.3); sh.rotation.z = 0.3; P.rip.add(sh);
+    P.rams = [ram(V, pin(V, 0.9, 1.15, 0.45), pin(P.blade, -0.2, 0.75, 0.45), 0.06), ram(V, pin(V, 0.9, 1.15, -0.45), pin(P.blade, -0.2, 0.75, -0.45), 0.06)];
+    P.st = { bl: 0 }; P.r = 1.7; P.mass = 1.6;
   }
   if (id === "stoom") {
     V.add(col(at(box(2.2, 0.8, 1.5, C.grn, 0.15), -0.4, 0.95), 1.1, 0.4, 0.75));
@@ -94,20 +136,30 @@ function buildVehicle(id) {
     P.drum = new THREE.Group(); at(P.drum, 1.45, 0.62); V.add(P.drum);
     const d = cyl(0.62, 1.7, 0xc9ced9, 32, { m: 0.55, r: 0.3 }); d.rotation.x = Math.PI / 2; P.drum.add(d);
     for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; const b = box(0.06, 0.03, 1.72, C.steel); at(b, Math.cos(a) * 0.62, Math.sin(a) * 0.62).rotateZ(a); P.drum.add(b); }
-    P.st = {}; P.r = 1.8;
+    for (const [x, z] of [[-1.25, -0.5], [-1.25, 0.5], [-0.15, -0.5], [-0.15, 0.5]]) V.add(at(box(0.07, 1.1, 0.07, C.dark, 0.02), x, 2.0, z)); V.add(at(box(1.35, 0.08, 1.25, C.grn, 0.04), -0.7, 2.57)); // kanopi
+    V.add(at(box(0.1, 0.12, 1.75, C.steel, 0.02, { m: 0.5 }), 2.1, 0.45)); // pengikis
+    for (const z of [-0.95, 0.95]) V.add(at(box(0.9, 0.5, 0.08, C.grn, 0.03), 1.45, 1.0, z));
+    beacon(P, V, -0.7, 2.62, 0); grille(V, -1.51, 0.95, 0, 1.2, 0.5, 6);
+    P.st = {}; P.r = 1.8; P.mass = 1.8;
   }
   if (id === "molen") {
     V.add(col(at(box(4.6, 0.3, 1.4, C.dark, 0.08), 0, 0.75), 2.3, 0.15, 0.7));
     const cb = cabin(1.2, 1.25, 1.6, C.sky); at(cb, 1.7, 0.85); V.add(cb); lamps(V, 2.31, 1.1, 0.55);
     P.pipe = at(cyl(0.06, 0.6, C.dark), 1.0, 2.1, -0.75); V.add(P.pipe);
-    P.ws = wheels([[-1.6, -0.8], [-1.6, 0.8], [-0.8, -0.8], [-0.8, 0.8], [1.6, -0.8], [1.6, 0.8]], 0.42); P.ws.forEach((w) => V.add(w));
+    P.ws = wheels([[-1.6, -0.8], [-1.6, 0.8], [-0.8, -0.8], [-0.8, 0.8], [1.6, -0.8], [1.6, 0.8]], 0.42); P.ws.forEach((w) => V.add(w)); P.front = P.ws.slice(4);
     P.drumP = new THREE.Group(); at(P.drumP, -0.4, 1.75); P.drumP.rotation.z = 0.2; V.add(P.drumP);
     const prof = []; for (let i = 0; i <= 20; i++) { const u = i / 20; prof.push(new THREE.Vector2(0.2 + Math.sin(u * Math.PI) * 0.72 + u * 0.08, (u - 0.5) * 3.0)); }
     const cnv = document.createElement("canvas"); cnv.width = 256; cnv.height = 64; const x = cnv.getContext("2d"); x.fillStyle = "#f4f6fa"; x.fillRect(0, 0, 256, 64); x.fillStyle = "#ff8a3d"; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32 + 16, 0); x.lineTo(i * 32 + 40, 64); x.lineTo(i * 32 + 24, 64); x.fill(); }
     const tx = new THREE.CanvasTexture(cnv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(2, 1);
     P.drum = new THREE.Mesh(new THREE.LatheGeometry(prof, 36), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.45 })); P.drum.rotation.z = Math.PI / 2; P.drum.castShadow = true; P.drumP.add(P.drum);
     P.chute = at(box(0.9, 0.07, 0.35, C.steel, 0.02, { m: 0.4 }), -2.3, 1.15); P.chute.rotation.z = 0.5; V.add(P.chute);
-    P.st = { spin: 0, dr: 0, left: 260 }; P.r = 2.3;
+    grille(V, 2.32, 0.75, 0, 1.0, 0.4, 5); V.add(at(box(0.16, 0.2, 1.7, C.dark, 0.04), 2.37, 0.5));
+    for (const z of [-0.82, 0.82]) mirror(V, 2.25, 1.4, z); beacon(P, V, 1.7, 2.12, 0);
+    V.add(at(cyl(0.3, 0.9, 0x5aa9e6, 16, { m: 0.3 }), 0.9, 1.35, 0).rotateZ(Math.PI / 2)); // tangki air
+    const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.15, 0.5, 14, 1, true), M(C.steel, { ds: true, m: 0.4 })); at(hop, -1.85, 2.45); V.add(hop);
+    for (let i = 0; i < 6; i++) V.add(at(box(0.04, 0.04, 0.4, C.steel), -2.0, 0.9 + i * 0.25, 0.6)); V.add(at(box(0.04, 1.5, 0.04, C.steel), -2.0, 1.55, 0.4)); V.add(at(box(0.04, 1.5, 0.04, C.steel), -2.0, 1.55, 0.8));
+    for (const x of [-1.6, 0.8]) V.add(at(box(0.15, 0.7, 1.2, C.dark, 0.03), x, 1.2)); // dudukan drum
+    P.st = { spin: 0, dr: 0, left: 260 }; P.r = 2.3; P.mass = 1.5; P.wheelbase = 3.2;
   }
   return P;
 }
@@ -213,7 +265,7 @@ function Grains(scene, max) {
           const cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell), cz = Math.floor(p.z / cell);
           for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
             const a = grid.get(((cx + i) | 0) * 73856093 ^ ((cy + j) | 0) * 19349663 ^ ((cz + k) | 0) * 83492791); if (!a) continue;
-            for (const o of a) { if (o.k <= p.k) continue; const dx = o.x - p.x, dy = o.y - p.y, dz = o.z - p.z, m = p.r + o.r, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= m * m || d2 < 1e-8) continue; const d = Math.sqrt(d2), ov = (m - d) / 2, nx = dx / d, ny = dy / d, nz = dz / d; p.x -= nx * ov; p.y -= ny * ov; p.z -= nz * ov; o.x += nx * ov; o.y += ny * ov; o.z += nz * ov; const rv = (o.vx - p.vx) * nx + (o.vy - p.vy) * ny + (o.vz - p.vz) * nz; if (rv < 0) { const j2 = rv * 0.5; p.vx += j2 * nx; p.vy += j2 * ny; p.vz += j2 * nz; o.vx -= j2 * nx; o.vy -= j2 * ny; o.vz -= j2 * nz; } }
+            for (const o of a) { if (o.k <= p.k) continue; const dx = o.x - p.x, dy = o.y - p.y, dz = o.z - p.z, m = p.r + o.r, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= m * m || d2 < 1e-8) continue; const d = Math.sqrt(d2), ov = (m - d) / 2, nx = dx / d, ny = dy / d, nz = dz / d; p.x -= nx * ov; p.y -= ny * ov; p.z -= nz * ov; o.x += nx * ov; o.y += ny * ov; o.z += nz * ov; const rv = (o.vx - p.vx) * nx + (o.vy - p.vy) * ny + (o.vz - p.vz) * nz; { const tx = (o.vx - p.vx) - rv * nx, tz = (o.vz - p.vz) - rv * nz; p.vx += tx * 0.12; p.vz += tz * 0.12; o.vx -= tx * 0.12; o.vz -= tz * 0.12; } if (rv < 0) { const j2 = rv * 0.6; p.vx += j2 * nx; p.vy += j2 * ny; p.vz += j2 * nz; o.vx -= j2 * nx; o.vy -= j2 * ny; o.vz -= j2 * nz; } }
           }
           // OBB
           for (const c of cols) {
@@ -227,10 +279,10 @@ function Grains(scene, max) {
               p.x = tmp.x; p.y = tmp.y; p.z = tmp.z; const L = Math.hypot(ox, oy, oz) || 1, nx = ox / L, ny = oy / L, nz = oz / L;
               const vn = p.vx * nx + p.vy * ny + p.vz * nz; if (vn < 0) { p.vx -= vn * nx; p.vy -= vn * ny; p.vz -= vn * nz; }
               if (c.v) { p.vx += (c.v.x - p.vx) * 0.25; p.vz += (c.v.z - p.vz) * 0.25; if (ny > 0.5) p.vy = Math.max(p.vy, c.v.y); }
-              p.vx *= 0.96; p.vz *= 0.96;
+              p.vx *= 0.9; p.vz *= 0.9;
             }
           }
-          const g = groundH(p.x, p.z); if (p.y < g + p.r) { p.y = g + p.r; if (p.vy < 0) p.vy = 0; p.vx *= 0.7; p.vz *= 0.7; }
+          const g = groundH(p.x, p.z); if (p.y < g + p.r) { p.y = g + p.r; if (p.vy < 0) p.vy = 0; p.vx *= 0.6; p.vz *= 0.6; if (p.vx * p.vx + p.vz * p.vz < 0.01) p.vx = p.vz = 0; }
           const rr = Math.hypot(p.x, p.z); if (rr > R_ISLAND - 1) { p.x *= (R_ISLAND - 1) / rr; p.z *= (R_ISLAND - 1) / rr; }
         }
       }
@@ -260,7 +312,7 @@ function Puffs(scene) {
 /* ================= ekspor ================= */
 export function createWorld(cv, id, hooks) {
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(1.75, devicePixelRatio)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(matchMedia("(pointer:coarse)").matches ? 1.5 : 1.75, devicePixelRatio)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(); const W = buildWorld(scene); const puffs = Puffs(scene);
   const cam = new THREE.PerspectiveCamera(52, 1.6, 0.1, 220);
   const grains = Grains(scene, 520);
@@ -276,11 +328,11 @@ export function createWorld(cv, id, hooks) {
   const blocks = []; const bcols = [C.pink, C.sky, C.ora, C.grn, C.vio, C.yel];
   for (let i = 0; i < 6; i++) { const w = 1.0 + (i % 3) * 0.4, hh = 0.6 + (i % 2) * 0.5; const m = box(w, hh, 1.0, bcols[i], 0.08); scene.add(m); blocks.push({ m, x: SITE.x + 6 + (i % 3) * 1.8, z: SITE.z + 2 + Math.floor(i / 3) * 1.6, y: 0, w, h: hh, d: 1.0, vy: 0 }); }
   const P = id === "crane" ? crane : veh[id];
-  function place(P) { const y = Math.max(groundH(P.x + Math.cos(P.yaw) * 1.2, P.z - Math.sin(P.yaw) * 1.2), groundH(P.x - Math.cos(P.yaw) * 1.2, P.z + Math.sin(P.yaw) * 1.2)); const yf = groundH(P.x + Math.cos(P.yaw) * 1.3, P.z - Math.sin(P.yaw) * 1.3), yb = groundH(P.x - Math.cos(P.yaw) * 1.3, P.z + Math.sin(P.yaw) * 1.3); P.y = (yf + yb) / 2; P.pitch = Math.atan2(yf - yb, 2.6); P.g.position.set(P.x, P.y, P.z); P.g.rotation.set(0, P.yaw, 0); P.g.rotateZ(P.pitch); }
+  function place(P) { const y = Math.max(groundH(P.x + Math.cos(P.yaw) * 1.2, P.z - Math.sin(P.yaw) * 1.2), groundH(P.x - Math.cos(P.yaw) * 1.2, P.z + Math.sin(P.yaw) * 1.2)); const yf = groundH(P.x + Math.cos(P.yaw) * 1.3, P.z - Math.sin(P.yaw) * 1.3), yb = groundH(P.x - Math.cos(P.yaw) * 1.3, P.z + Math.sin(P.yaw) * 1.3); P.y = (yf + yb) / 2; P.pitch = Math.atan2(yf - yb, 2.6); const sx = Math.sin(P.yaw) * 0.8, sz = Math.cos(P.yaw) * 0.8; const yl = groundH(P.x - sx, P.z - sz), yr = groundH(P.x + sx, P.z + sz); P.groll = Math.atan2(yr - yl, 1.6); P.g.position.set(P.x, P.y + (P.sy || 0), P.z); P.g.rotation.set(0, P.yaw, 0); P.g.rotateZ(P.pitch + (P.sp || 0)); P.g.rotateX(P.groll + (P.sr || 0)); }
   // statis: kendaraan parkir jadi penghalang
   const statics = W.statics;
   // kamera
-  let camYaw = 0, camPitch = 0.42, drag = null, focus = new THREE.Vector3(P.x ?? SITE.x, 0, P.z ?? SITE.z), camPos = null, shake = 0;
+  let zoom = 1, camYaw = 0, camPitch = 0.42, drag = null, focus = new THREE.Vector3(P.x ?? SITE.x, 0, P.z ?? SITE.z), camPos = null, shake = 0;
   cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener("pointermove", (e) => { if (!drag) return; camYaw = drag.yaw - (e.clientX - drag.x) / 200; camPitch = Math.max(0.12, Math.min(1.2, drag.pitch + (e.clientY - drag.y) / 300)); });
   const up = () => (drag = null); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
@@ -289,43 +341,63 @@ export function createWorld(cv, id, hooks) {
   let last = performance.now(), t = 0, smoke = 0, wasMv = false, squash = 0, stars = 0, flatPrev = -1;
   const v3 = new THREE.Vector3();
 
+  // fisika kendaraan: massa, gaya mesin, rem, hambatan gulir, gravitasi di tanjakan, setir Ackermann (roda) / diferensial (rantai), suspensi pegas-peredam
+  const SPEC = { eks: { max: 3.2, acc: 2.2, brake: 6, turn: 0.9, tr: 1 }, bul: { max: 3.6, acc: 2.6, brake: 6, turn: 0.95, tr: 1 }, truk: { max: 7.5, acc: 3.2, brake: 7, wb: 2.6 }, molen: { max: 6.5, acc: 2.8, brake: 7, wb: 3.2 }, stoom: { max: 3.0, acc: 1.8, brake: 5, wb: 2.6 } };
   function drive(P, inp, dt) {
-    const thr = inp.y || 0, steer = inp.x || 0;
-    const max = P.id === "stoom" ? 3.2 : 6;
-    P.speed += (thr * max - P.speed) * Math.min(1, dt * (thr ? 1.6 : 2.5));
-    if (Math.abs(P.speed) > 0.05) P.yaw -= steer * dt * 1.6 * Math.sign(P.speed) * Math.min(1, Math.abs(P.speed) / 2);
-    else if (P.id === "eks" || P.id === "bul") P.yaw -= steer * dt * 1.0; // berputar di tempat (rantai)
+    const S = SPEC[P.id], thr = inp.y || 0, steer = inp.x || 0, m = (P.mass || 1) * (1 + (P.load || 0) * 0.0025);
+    // gaya dorong → percepatan (lebih berat = lebih lambat)
+    const target = thr * S.max, braking = thr && Math.sign(thr) !== Math.sign(P.speed) && Math.abs(P.speed) > 0.2;
+    const a = braking ? S.brake : thr ? S.acc / m : 1.2 + (S.tr ? 2.5 : 0); // tanpa gas: hambatan gulir (rantai lebih besar)
+    P.speed += clamp(target - P.speed, -a * dt, a * dt);
+    P.speed -= 9.8 * Math.sin(P.pitch || 0) * dt * (S.tr ? 0.25 : 0.5); // tanjakan memperlambat, turunan mempercepat
+    // setir
+    P.steerA = (P.steerA || 0) + (steer * 0.55 - (P.steerA || 0)) * Math.min(1, dt * 6);
+    let yawRate;
+    if (S.tr) yawRate = steer * S.turn * (Math.abs(P.speed) < 0.3 ? 1 : 0.75) * (P.speed < -0.1 ? -1 : 1);
+    else yawRate = (P.speed / S.wb) * Math.tan(P.steerA);
+    P.yaw -= yawRate * dt; P.front?.forEach((w) => (w.rotation.y = -P.steerA));
     let nx = P.x + Math.cos(P.yaw) * P.speed * dt, nz = P.z - Math.sin(P.yaw) * P.speed * dt;
-    // tabrakan dengan statis & kendaraan parkir
     const obs = statics.concat(Object.values(veh).filter((o) => o !== P).map((o) => ({ x: o.x, z: o.z, r: o.r })));
     let hit = false;
     for (const o of obs) {
-      if (o.r) { const d = Math.hypot(nx - o.x, nz - o.z), m = o.r + P.r * 0.8; if (d < m) { nx = o.x + (nx - o.x) / d * m; nz = o.z + (nz - o.z) / d * m; hit = true; } }
+      if (o.r) { const d = Math.hypot(nx - o.x, nz - o.z), mm = o.r + P.r * 0.8; if (d < mm) { nx = o.x + (nx - o.x) / d * mm; nz = o.z + (nz - o.z) / d * mm; hit = true; } }
       else { const dx = nx - o.x, dz = nz - o.z, px = o.hx + P.r * 0.7 - Math.abs(dx), pz = o.hz + P.r * 0.7 - Math.abs(dz); if (px > 0 && pz > 0) { if (px < pz) nx += Math.sign(dx) * px; else nz += Math.sign(dz) * pz; hit = true; } }
     }
     const rr = Math.hypot(nx, nz); if (rr > R_ISLAND - 3) { nx *= (R_ISLAND - 3) / rr; nz *= (R_ISLAND - 3) / rr; hit = true; }
-    if (hit && Math.abs(P.speed) > 1.5) { hooks.bump?.(); shake = 0.3; }
-    if (hit) P.speed *= 0.6;
+    if (hit && Math.abs(P.speed) > 1.5) { hooks.bump?.(Math.abs(P.speed)); shake = 0.3; P.spv = (P.spv || 0) - Math.sign(P.speed) * 0.6; }
+    if (hit) P.speed *= 0.5;
     P.vel = new THREE.Vector3((nx - P.x) / dt, 0, (nz - P.z) / dt); P.x = nx; P.z = nz; P.rot += P.speed * dt;
-    const oy = P.y; place(P); P.vel.y = (P.y - oy) / dt;
+    // suspensi: pegas-peredam untuk naik-turun, angguk (rem/gas) dan miring (belok)
+    const oy = P.y, oacc = P.lastSpeed ?? P.speed; place(P); const dy = P.y - oy; P.lastSpeed = P.speed;
+    const k = S.tr ? 140 : 70, c = S.tr ? 16 : 7;
+    P.syv = (P.syv || 0) + (-k * (P.sy || 0) - c * (P.syv || 0) - dy / dt * 0.6 * (S.tr ? 0.3 : 1)) * dt; P.sy = clamp((P.sy || 0) + P.syv * dt, -0.12, 0.12);
+    const lon = (P.speed - oacc) / dt; P.spv = (P.spv || 0) + (-k * (P.sp || 0) - c * (P.spv || 0) - lon * 0.012) * dt; P.sp = clamp((P.sp || 0) + P.spv * dt, -0.06, 0.06);
+    const lat = P.speed * yawRate; P.srv = (P.srv || 0) + (-k * (P.sr || 0) - c * (P.srv || 0) + lat * (S.tr ? 0.006 : 0.016)) * dt; P.sr = clamp((P.sr || 0) + P.srv * dt, -0.08, 0.08);
+    place(P); P.vel.y = (P.y - oy) / dt;
+    if (!S.tr && Math.abs(lat) > 6 && Math.random() < 0.3) skid(P);
     return Math.abs(P.speed) > 0.2 || Math.abs(steer) > 0.1;
   }
+  function skid(P) { v3.set(P.x - Math.cos(P.yaw) * P.r * 0.7, 0.15, P.z + Math.sin(P.yaw) * P.r * 0.7); puffs.emit(v3, 0xdcc199, 0.4, 0.22); }
 
   function act(P, k, dt) {
     const s = P.st, a = (key) => (k[key] ? 1 : 0);
     if (P.id === "eks") {
-      s.b1 = clamp(s.b1 + (a("a1-") - a("a1+")) * dt * 0.8, -0.35, 1.05);
-      s.b2 = clamp(s.b2 + (a("a2+") - a("a2-")) * dt * 0.9, -2.5, -0.5);
+      const arm = k.arm || { x: 0, y: 0 };
+      // hidrolik: kecepatan lengan naik halus (bukan langsung), lengan bergetar sedikit saat berhenti
+      s.v1 = (s.v1 || 0) + (((a("a1-") - a("a1+")) + arm.y) * 0.8 - (s.v1 || 0)) * Math.min(1, dt * 5);
+      s.v2 = (s.v2 || 0) + (((a("a2+") - a("a2-")) + arm.x) * 0.9 - (s.v2 || 0)) * Math.min(1, dt * 5);
+      s.b1 = clamp(s.b1 + s.v1 * dt, -0.35, 1.05);
+      s.b2 = clamp(s.b2 + s.v2 * dt, -2.5, -0.5);
       s.b3 = clamp(s.b3 + (a("a3+") - a("a3-")) * dt * 1.4, -0.6, 2.4);
       P.boom.rotation.z = s.b1; P.stick.rotation.z = s.b2; P.bkt.rotation.z = s.b3 - 0.0;
       // jangan menembus tanah
       P.g.updateMatrixWorld(true); P.bkt.getWorldPosition(v3); if (v3.y < groundH(v3.x, v3.z) + 0.15) { s.b1 += 0.02; P.boom.rotation.z = s.b1; }
       // bantu menyendok: saat sendok rendah & menggenggam, tarik butiran dekat ke dalam sendok
       if (k["a3+"]) { P.bkt.updateMatrixWorld(true); const inv = P.bkt.matrixWorld.clone().invert(); const lp = new THREE.Vector3(); let n = 0; for (const p of grains.ps) { lp.set(p.x, p.y, p.z).applyMatrix4(inv); if (lp.x > -0.1 && lp.x < 1.2 && lp.y > -0.4 && lp.y < 0.9 && Math.abs(lp.z) < 0.6 && n < 3) { lp.set(0.35 + (Math.random() - 0.5) * 0.3, 0.25 + Math.random() * 0.15, (Math.random() - 0.5) * 0.5).applyMatrix4(P.bkt.matrixWorld); p.x += (lp.x - p.x) * 0.3; p.y += (lp.y - p.y) * 0.3; p.z += (lp.z - p.z) * 0.3; n++; } } }
-      return k["a1-"] || k["a1+"] || k["a2-"] || k["a2+"] || k["a3-"] || k["a3+"];
+      return k["a1-"] || k["a1+"] || k["a2-"] || k["a2+"] || k["a3-"] || k["a3+"] || Math.abs(arm.x) + Math.abs(arm.y) > 0.1;
     }
-    if (P.id === "truk") { s.tilt = clamp(s.tilt + (a("U") - a("D") * 1.3) * dt * 0.7, 0, 0.95); P.bed.rotation.z = s.tilt; P.gate.rotation.z = -clamp((s.tilt - 0.12) * 2.2, 0, 1.2); P.gateM.userData.col = s.tilt > 0.18 ? null : [0.06, 0.45, 0.85]; P.piston.scale.y = 0.4 + s.tilt * 1.8; P.piston.rotation.z = -0.5 + s.tilt * 0.4; return k.U || k.D; }
-    if (P.id === "bul") { s.bl = clamp(s.bl + (a("U") - a("D")) * dt * 0.8, 0, 0.7); P.blade.position.y = s.bl; return k.U || k.D; }
+    if (P.id === "truk") { s.tv = (s.tv || 0) + ((a("U") * 0.55 - a("D") * 0.9) - (s.tv || 0)) * Math.min(1, dt * 4); s.tilt = clamp(s.tilt + s.tv * dt, 0, 0.95); if (s.tilt === 0) s.tv = 0; P.bed.rotation.z = s.tilt; P.gate.rotation.z = -clamp((s.tilt - 0.12) * 2.2, 0, 1.2); P.gateM.userData.col = s.tilt > 0.18 ? null : [0.06, 0.45, 0.85]; P.piston.scale.y = 0.4 + s.tilt * 1.8; P.piston.rotation.z = -0.5 + s.tilt * 0.4; return k.U || k.D; }
+    if (P.id === "bul") { s.bl = clamp(s.bl + (a("U") - a("D")) * dt * 0.8, 0, 0.7); P.blade.position.y = s.bl; P.blade.rotation.z = -s.bl * 0.25; P.rip.rotation.z = s.bl * 0.4; return k.U || k.D; }
     if (P.id === "molen") {
       s.spin = k.S ? Math.min(4, s.spin + dt * 3) : s.spin * (1 - dt * 0.8); s.dr += s.spin * dt; P.drum.rotation.y = s.dr;
       if (k.P && s.left > 0) { s.pt = (s.pt || 0) + dt; while (s.pt > 0.06 && s.left > 0) { s.pt -= 0.06; s.left--; P.chute.updateMatrixWorld(true); v3.set(-0.45, 0.05, 0).applyMatrix4(P.chute.matrixWorld); const back = new THREE.Vector3(-Math.cos(P.yaw), 0, Math.sin(P.yaw)); grains.add(v3.x, v3.y, v3.z, 0.15, ["#a9aebd", "#9399aa", "#b8bcc8"][s.left % 3], back.x * 1.5, 0, back.z * 1.5); } }
@@ -383,8 +455,11 @@ export function createWorld(cv, id, hooks) {
         const m1 = drive(P, inp, dt), m2 = act(P, keys, dt); moving = m1 || m2;
         // animasi roda/rantai
         P.ws?.forEach((w) => (w.rotation.z = -P.rot / 0.42));
-        if (P.tr) { P.tr.userData.rollers.forEach((r) => (r.rotation.y = -P.rot * 3)); }
+        for (const V2 of Object.values(veh)) { if (V2.tr) { V2.tr.userData.place(-(V2.rot || 0) + (V2 === P ? 0 : 0)); V2.tr.userData.rollers.forEach((r) => (r.rotation.z = -(V2.rot || 0) / V2.tr.userData.R)); } V2.rams?.forEach((R) => ramUpdate(V2.g, R)); V2.beacons?.forEach((f) => (f.rotation.y = t * (V2 === P ? 6 : 0))); }
+        if (P.id === "eks" || P.id === "bul") { if (P.tr) { const turn = (inp.x || 0) * 0.6; /* rantai kiri/kanan beda arah saat putar */ } }
+        if (P.id === "truk") { P.bed.updateMatrixWorld(true); const inv = P.bed.matrixWorld.clone().invert(); let n = 0; for (const p of grains.ps) { v3.set(p.x, p.y, p.z).applyMatrix4(inv); if (v3.x > 0 && v3.x < 2.7 && v3.y > -0.1 && v3.y < 1.2 && Math.abs(v3.z) < 0.85) n++; } P.load = n; }
         if (P.drum && P.id === "stoom") P.drum.rotation.z = -P.rot / 0.62;
+        if (P.id === "truk" && P.load > 3) info.load = P.load;
         const bob = moving ? Math.sin(t * 28) * 0.012 : Math.sin(t * 3) * 0.006; if (P.up) P.up.position.y = 0.45 + bob; else P.g.children[0].position.y += 0;
         focus.lerp(new THREE.Vector3(P.x, P.y + 1.2, P.z), Math.min(1, dt * 4));
       }
@@ -408,19 +483,20 @@ export function createWorld(cv, id, hooks) {
       // kamera kejar
       shake = Math.max(0, shake - dt);
       const baseYaw = P === crane ? crane.st.yaw + Math.PI * 0.75 : P.yaw + Math.PI;
-      const dist = P === crane ? 22 : 11, height = P === crane ? 9 : 4.5 + camPitch * 6;
+      const dist = (P === crane ? 22 : 8.5) * zoom, height = P === crane ? 9 : 4.5 + camPitch * 6;
       const yaw = baseYaw + camYaw; const want = new THREE.Vector3(focus.x + Math.cos(yaw) * dist * Math.cos(camPitch * 0.5), focus.y + height, focus.z - Math.sin(yaw) * dist * Math.cos(camPitch * 0.5));
       if (!camPos) camPos = want.clone(); camPos.lerp(want, Math.min(1, dt * 2.2)); cam.position.copy(camPos).add(new THREE.Vector3((Math.random() - 0.5) * shake * 0.2, (Math.random() - 0.5) * shake * 0.2, 0)); cam.lookAt(focus);
       W.sun.position.set(focus.x - 12, 26, focus.z + 10); W.sun.target.position.copy(focus);
       renderer.render(scene, cam);
       // HUD
       let hud = "";
-      if (P.id === "eks" || P.id === "truk" || P.id === "bul") { const n = grains.ps.filter((p) => Math.hypot(p.x - DUMP.x, p.z - DUMP.z) < DUMP.r).length; hud = "Pasir di tempat buang: " + n; }
+      if (P.id === "eks" || P.id === "truk" || P.id === "bul") { const n = grains.ps.filter((p) => Math.hypot(p.x - DUMP.x, p.z - DUMP.z) < DUMP.r).length; hud = (P.id === "truk" && P.load > 3 ? "Muatan: " + P.load + " · " : "") + "Pasir dibuang: " + n; }
       if (P.id === "stoom") hud = "Jalan halus: " + (W.flat ?? 0) + "%";
-      if (P.id === "molen") { const n = grains.ps.filter((p) => /^#(a9|93|b8)/.test(p.c) && Math.abs(p.x - MOLD.x) < MOLD.w / 2 && Math.abs(p.z - MOLD.z) < MOLD.d / 2).length; hud = "Semen di cetakan: " + n + " · sisa " + P.st.left; }
+      if (P.id === "molen") { const n = grains.ps.filter((p) => /^#(a9|93|b8)/.test(p.c) && Math.abs(p.x - MOLD.x) < MOLD.w / 2 && Math.abs(p.z - MOLD.z) < MOLD.d / 2).length; hud = "Semen: " + n + " · sisa " + P.st.left; }
       if (P === crane) hud = crane.st.hold >= 0 ? "Balok terangkat! Tekan 🪝 untuk lepas" : "Menara tertinggi: " + info.tall.toFixed(1) + " m";
       return { moving, hud, stars, total: W.stars.length, map: { me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
     },
+    setZoom(z) { zoom = z; },
     zones: { QUARRY, SITE, ROAD, MOLD, DUMP, RAMP },
     dispose() { ro.disconnect(); renderer.dispose(); },
   };
