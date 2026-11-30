@@ -513,6 +513,7 @@ export function createWorld(cv, id, hooks) {
         if (s.dv > GV * 4) s.dv = 0; }
       const curling = k["a3+"] || (arm.b || 0) > 0.2, opening = s.b3 < 0.55 && !curling; // mulut menghadap ke bawah & tidak sedang menggulung → tumpah
       if ((curling || (Math.abs(s.v2 || 0) > 0.2 && s.b3 > 0.4)) && !opening && P.carry.length < 34) { for (const p of grains.ps) { if (p.held) continue; lp.set(p.x, p.y, p.z).applyMatrix4(inv); if (Math.hypot(lp.x - 0.45, lp.y + 0.2) < 0.72 && Math.abs(lp.z) < 0.62) { const n = P.carry.length; if (n >= 34) break; p.held = true; P.carry.push({ p, l: new THREE.Vector3(0.28 + (n % 4) * 0.1, -0.32 + Math.floor(n / 12) * 0.12 + ((n * 7) % 5) * 0.012, -0.3 + (Math.floor(n / 4) % 3) * 0.3) }); } } }
+      P.pouring = !!(opening && P.carry.length);
       if (opening && P.carry.length) { const out = P.carry.splice(0, Math.min(P.carry.length, Math.ceil(dt * 60))); for (const c of out) { c.p.held = false; c.p.vx = (P.vel?.x || 0) + (Math.random() - 0.5) * 0.4; c.p.vy = -0.5; c.p.vz = (P.vel?.z || 0) + (Math.random() - 0.5) * 0.4; } }
       for (const c of P.carry) { lp.copy(c.l).applyMatrix4(bm); c.p.x = lp.x; c.p.y = lp.y; c.p.z = lp.z; c.p.vx = c.p.vy = c.p.vz = 0; }
       return k["a1-"] || k["a1+"] || k["a2-"] || k["a2+"] || k["a3-"] || k["a3+"] || Math.abs(arm.x) + Math.abs(arm.y) + Math.abs(arm.s || 0) + Math.abs(arm.b || 0) + Math.abs(s.vs) > 0.1;
@@ -745,7 +746,9 @@ export function createWorld(cv, id, hooks) {
       if (P.id === "molen") { const n = grains.ps.filter((p) => /^#(a9|93|b8)/.test(p.c) && Math.abs(p.x - MOLD.x) < MOLD.w / 2 && Math.abs(p.z - MOLD.z) < MOLD.d / 2).length; hud = "Semen: " + n + " · sisa " + P.st.left; }
       if (P === crane) hud = crane.st.hold >= 0 ? "Balok terangkat! Tekan 🪝 untuk lepas" : "Menara tertinggi: " + info.tall.toFixed(1) + " m";
       if (AUTO.on) hud = "🤖 " + AUTO.msg;
-      return { moving, hud, auto: AUTO.on, stars, total: W.stars.length, map: { goal: P.id === "truk" && info.goal ? [info.goal.x, info.goal.z] : null, me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
+      const sk = P.st || {}, cur = P === crane ? [sk.yaw, sk.rad, sk.len, sk.hold] : P.id === "eks" ? [sk.b1, sk.b2, sk.b3, sk.sw] : P.id === "truk" ? [sk.tilt] : P.id === "bul" ? [sk.bl] : []; let hy = 0; if (P._pa && dt > 0) for (let i = 0; i < cur.length; i++) hy += Math.abs((cur[i] || 0) - (P._pa[i] || 0)); P._pa = cur.map((v) => v || 0); hy = clamp(hy / Math.max(dt, 1e-3) / 1.1, 0, 1);
+      const snd = { id: P.id, sp: P === crane ? 0 : P.speed || 0, max: SPEC[P.id]?.max || 3, thr: Math.abs(inp.y || 0), st: Math.abs(inp.x || 0), act: P === crane ? clamp(hy * 1.5, 0, 1) : hy, dig: !!P.digging, pour: P.id === "truk" ? (info.underSilo && (P.load || 0) < 110 ? 1 : sk.tilt > 0.3 && (P.load || 0) > 4 ? clamp((sk.tilt - 0.25) * 2, 0, 1) : 0) : P.pouring ? 1 : 0, spin: P.id === "molen" ? sk.spin || 0 : 0, load: P.load || 0 };
+      return { snd, moving, hud, auto: AUTO.on, stars, total: W.stars.length, map: { goal: P.id === "truk" && info.goal ? [info.goal.x, info.goal.z] : null, me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
     },
     setZoom(z) { zoom = z; },
     resetDig() { digReset(); digMeshUpdate(); },

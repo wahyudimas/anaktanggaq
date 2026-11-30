@@ -12,27 +12,15 @@
   const W = 800, H = 500, G = 420;
   const NAVY = "#2B3A67";
 
-  /* ---------- suara mesin ---------- */
-  let eng = null;
-  function engine(on, pitch = 1) {
-    if (!ST.settings.sound) on = false;
-    try {
-      if (on && !eng) {
-        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-        const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
-        o.type = "sawtooth"; o2.type = "square"; f.type = "lowpass"; f.frequency.value = 380; g.gain.value = 0.0001;
-        o.connect(f); o2.connect(f); f.connect(g); g.connect(AC.destination); o.start(); o2.start();
-        eng = { o, o2, g };
-      }
-      if (eng) {
-        const t = AC.currentTime;
-        eng.o.frequency.setTargetAtTime(on ? 55 * pitch : 40, t, .1); eng.o2.frequency.setTargetAtTime(on ? 28 * pitch : 20, t, .1);
-        eng.g.gain.setTargetAtTime(on ? .07 : 0.0001, t, .12);
-      }
-    } catch (e) {}
+  /* ---------- suara mesin (alatsuara.js: mesin diesel, rantai, ban, hidrolik, dll.) ---------- */
+  let SND = null;
+  function sndCtx() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); if (!SND && window.AlatSuara) SND = window.AlatSuara(AC, AC.destination); return SND; }
+  function engine(s) {
+    if (!ST.settings.sound) { SND?.stop(); return; }
+    try { const E = sndCtx(); if (!E || !s) return; if (!E.on) E.start(s.id); E.update(s, 1 / 60); } catch (e) {}
   }
-  function engineOff() { if (eng) { try { eng.o.stop(); eng.o2.stop(); } catch (e) {} eng = null; } }
-  const horn = () => tone([[440, .18], [440, .25]], "square", .12);
+  function engineOff() { try { SND?.stop(); } catch (e) {} }
+  const horn = () => { if (!ST.settings.sound) return; try { sndCtx()?.horn(); } catch (e) {} };
 
   /* ---------- fisika butiran ---------- */
   function grains(n, x0, x1, yTop, r = 7, cols = ["#E9B86A", "#D9A352", "#F2C77E"]) {
@@ -357,7 +345,7 @@
         ACT[v.id].forEach(([, , key], n) => { if (kb[btnKeys[n]]) k2[key] = true; });
         if (kb.h) k2.H = true; if (kb[" "] && v.id === "crane") k2.G = true;
         const r = world.frame({ x: Math.max(-1, Math.min(1, ix)), y: Math.max(-1, Math.min(1, iy)) }, k2);
-        engine(r.moving, v.id === "stoom" ? 0.8 : 1.1); hud.textContent = r.hud; hud.classList.toggle("autoh", !!r.auto); starEl.textContent = `⭐ ${r.stars}/${r.total}`; drawMap(r.map);
+        engine(r.snd); hud.textContent = r.hud; hud.classList.toggle("autoh", !!r.auto); starEl.textContent = `⭐ ${r.stars}/${r.total}`; drawMap(r.map);
         if (r.moving) played++; if (played > 900 && !praised) { praised = true; sfx.fanfare(); say("ab_yey"); ST.coins = (ST.coins || 0) + 5; save?.(); }
       }
       raf = requestAnimationFrame(frame);
@@ -401,7 +389,7 @@
     function frame() {
       if (screenToken !== tok) return stop();
       t += 1 / 60; st.t = t;
-      const m = sim.step(st, inp); engine(!!m, v.id === "stoom" ? .8 : 1.1);
+      const m = sim.step(st, inp); engine({ id: v.id, sp: m ? 2 : 0, max: 3, thr: m ? 1 : 0, act: 0 });
       if (m) moved++; if (moved > 900 && !praised) { praised = true; sfx.fanfare(); say("ab_yey"); ST.coins = (ST.coins || 0) + 5; save?.(); }
       if (r3) { r3.render(st, t, !!m); hud.textContent = HUD[v.id](st); } else if (c) { bg(c, t); groundDraw(c); sim.draw(c, st); hud.textContent = ""; }
       raf = requestAnimationFrame(frame);
