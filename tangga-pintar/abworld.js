@@ -27,13 +27,33 @@ const SILO = { x: -20, z: -24 }; // corong pengisi pasir untuk truk
 // gundukan pasir nyata: tanah ikut menggunung, mengecil saat pasirnya diambil
 const MOUNDS = [{ x: -18, z: -10, r: 2.8, h: 1.0, k: 1 }, { x: -13, z: -14, r: 2.6, h: 0.9, k: 1 }, { x: -22, z: -7, r: 2.3, h: 0.75, k: 1 }];
 let roadH = null; // tinggi gundukan jalan
+/* ===== tanah yang bisa digali: permukaan (heightfield) 24x24 m, sel 25 cm ===== */
+const DG = { x0: QUARRY.x - 12, z0: QUARRY.z - 12, n: 96, cs: 0.25, floor: -2.6, vol: 0, dirty: false, mesh: null }; DG.h = new Float32Array(DG.n * DG.n);
+const GV = 0.02, GMAX = 1100; // 1 butiran = 0,02 m³ tanah lepas
+function digH(x, z) { const fx = (x - DG.x0) / DG.cs, fz = (z - DG.z0) / DG.cs; if (fx < 0 || fz < 0 || fx >= DG.n - 1 || fz >= DG.n - 1) return 0; const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, n = DG.n, h = DG.h; return (h[j * n + i] * (1 - u) + h[j * n + i + 1] * u) * (1 - v) + (h[(j + 1) * n + i] * (1 - u) + h[(j + 1) * n + i + 1] * u) * v; }
+function inMound(x, z) { for (const m of MOUNDS) if ((x - m.x) ** 2 + (z - m.z) ** 2 < (m.r * 1.15) ** 2) return true; return false; }
+function digRelax(cx, cz, rad) { // tanah longsor sampai sudut curam pasir (sekitar 35°), volume tetap
+  const { n, cs, h } = DG, mx = 0.7 * cs, i0 = Math.max(1, Math.floor((cx - rad - DG.x0) / cs)), i1 = Math.min(n - 2, Math.ceil((cx + rad - DG.x0) / cs)), j0 = Math.max(1, Math.floor((cz - rad - DG.z0) / cs)), j1 = Math.min(n - 2, Math.ceil((cz + rad - DG.z0) / cs));
+  for (let pass = 0; pass < 3; pass++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const a = j * n + i; for (const b of [a + 1, a + n]) { const d = h[a] - h[b]; if (d > mx) { const m = (d - mx) * 0.4; h[a] -= m; h[b] += m; } else if (d < -mx) { const m = (-d - mx) * 0.4; h[a] += m; h[b] -= m; } } }
+}
+function digCarve(cx, cz, rad, ty, rate) { // sendok memotong semua tanah yang lebih tinggi dari ty; mengembalikan volume (m³)
+  const { n, cs, h } = DG; let vol = 0; const i0 = Math.max(1, Math.floor((cx - rad - DG.x0) / cs)), i1 = Math.min(n - 2, Math.ceil((cx + rad - DG.x0) / cs)), j0 = Math.max(1, Math.floor((cz - rad - DG.z0) / cs)), j1 = Math.min(n - 2, Math.ceil((cz + rad - DG.z0) / cs));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = DG.x0 + i * cs, z = DG.z0 + j * cs; if ((x - cx) ** 2 + (z - cz) ** 2 > rad * rad || inMound(x, z)) continue; const a = j * n + i; let cut = (h[a] - ty) * rate; cut = Math.min(cut, h[a] - DG.floor); if (cut > 0) { h[a] -= cut; vol += cut * cs * cs; } }
+  if (vol > 0) { digRelax(cx, cz, rad + 1.0); DG.dirty = true; DG.vol += vol; } return vol;
+}
+function digMeshUpdate() {
+  const m = DG.mesh; if (!m) return; const { n, h } = DG, pa = m.geometry.attributes.position, ca = m.geometry.attributes.color;
+  for (let k = 0; k < n * n; k++) { const y = h[k]; pa.setY(k, y + 0.012); const t = Math.min(1, Math.max(0, -y / 1.1)); let ao = 0; if (y < -0.02 && k > n && k < n * n - n - 1) ao = Math.min(0.4, Math.max(0, ((h[k - 1] + h[k + 1] + h[k - n] + h[k + n]) / 4 - y) * 1.6)); const f = 1 - ao; ca.setXYZ(k, (1 - 0.42 * t) * f, (1 - 0.56 * t) * f, (1 - 0.66 * t) * f); }
+  pa.needsUpdate = ca.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); DG.dirty = false;
+}
+function digReset() { DG.h.fill(0); DG.vol = 0; DG.dirty = true; }
 function groundH(x, z) {
   let h = 0;
   for (const m of MOUNDS) { const d2 = ((x - m.x) ** 2 + (z - m.z) ** 2) / (m.r * m.r); if (d2 < 1) { const u = 1 - d2; h = Math.max(h, m.h * m.k * u * u * (1 + 0.06 * Math.sin(x * 3.1 + z * 2.3))); } }
   const rx = (x - RAMP.x), rz = Math.abs(z - RAMP.z);
   if (rz < RAMP.w / 2 && rx > -RAMP.len / 2 && rx < RAMP.len / 2) { const u = (rx + RAMP.len / 2) / RAMP.len; h = Math.max(h, u < 0.7 ? (u / 0.7) * RAMP.h : RAMP.h * (1 - (u - 0.7) / 0.3)); }
   if (roadH && Math.abs(z - ROAD.z) < ROAD.w / 2 && x > ROAD.x0 && x < ROAD.x1) { const i = Math.floor(x - ROAD.x0), j = Math.floor(z - (ROAD.z - ROAD.w / 2)); h = Math.max(h, roadH[i * ROAD.w + Math.max(0, Math.min(ROAD.w - 1, j))] || 0); }
-  return h;
+  return h + (DG.vol > 0 ? digH(x, z) : 0);
 }
 
 /* ================= bagian umum ================= */
@@ -115,17 +135,17 @@ function buildVehicle(id) {
     P.pipe = at(cyl(0.06, 0.6, C.dark), 0.75, 2.1, -0.75); V.add(P.pipe);
     P.ws = wheels([[-1.4, -0.8], [-1.4, 0.8], [-0.6, -0.8], [-0.6, 0.8], [1.4, -0.8], [1.4, 0.8]], 0.42); P.ws.forEach((w) => V.add(w)); P.front = P.ws.slice(4);
     P.bed = new THREE.Group(); at(P.bed, -1.95, 0.95); V.add(P.bed);
-    P.bed.add(col(at(box(2.7, 0.08, 1.7, C.ora, 0.03), 1.35, 0.04), 1.35, 0.06, 0.85));
-    P.bed.add(col(at(box(0.08, 0.85, 1.7, C.ora, 0.03), 2.7, 0.45), 0.06, 0.45, 0.85));
-    for (const z of [-0.85, 0.85]) P.bed.add(col(at(box(2.7, 0.85, 0.08, C.ora, 0.03), 1.35, 0.45, z), 1.35, 0.45, 0.06));
-    P.gate = new THREE.Group(); at(P.gate, 0, 0.88); P.bed.add(P.gate); P.gateM = col(at(box(0.08, 0.85, 1.7, 0xe07a33, 0.03), 0, -0.43), 0.06, 0.45, 0.85); P.gate.add(P.gateM);
+    P.bed.add(at(box(2.7, 0.08, 1.7, C.ora, 0.03), 1.35, 0.04)); const cbx = (x, y, z, hx, hy, hz) => { const o = new THREE.Object3D(); at(o, x, y, z); o.userData.col = [hx, hy, hz]; P.bed.add(o); return o; }; cbx(1.35, -0.2, 0, 1.35, 0.3, 0.85); // lantai tebal: butiran tidak tembus saat truk mengayun
+    P.bed.add(at(box(0.08, 1.15, 1.7, C.ora, 0.03), 2.7, 0.6)); cbx(2.84, 0.6, 0, 0.2, 0.6, 0.9);
+    for (const z of [-0.85, 0.85]) { P.bed.add(at(box(2.7, 1.15, 0.08, C.ora, 0.03), 1.35, 0.6, z)); cbx(1.35, 0.6, z * 1.165, 1.4, 0.6, 0.2); }
+    P.gate = new THREE.Group(); at(P.gate, 0, 1.18); P.bed.add(P.gate); P.gateM = at(box(0.08, 1.15, 1.7, 0xe07a33, 0.03), 0, -0.58); P.gate.add(P.gateM); P.gateC = new THREE.Object3D(); at(P.gateC, -0.14, -0.58, 0); P.gateC.userData.col = [0.2, 0.6, 0.9]; P.gate.add(P.gateC);
     P.piston = at(cyl(0.07, 1, 0xd9dde6, 12, { m: 0.5 }), -0.4, 0.75); P.piston.visible = false; V.add(P.piston);
     grille(V, 2.07, 0.75, 0, 1.0, 0.4, 5); V.add(at(box(0.16, 0.2, 1.7, C.dark, 0.04), 2.12, 0.5)); // gril & bemper
     for (const [x, z] of [[1.4, -0.8], [1.4, 0.8]]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.34, 20, 1, true, 0, Math.PI), M(C.dark, { ds: true })); f.rotation.x = Math.PI / 2; f.rotation.y = Math.PI / 2; at(f, x, 0.5, z); V.add(f); }
     V.add(at(cyl(0.2, 0.7, 0xc9ced9, 16, { m: 0.6, r: 0.3 }), 0.4, 0.55, 0.72).rotateZ(Math.PI / 2)); // tangki
     for (const z of [-0.82, 0.82]) mirror(V, 2.0, 1.4, z); beacon(P, V, 1.45, 2.12, 0);
-    for (let i = 1; i < 6; i++) P.bed.add(at(box(0.06, 0.85, 0.04, 0xe07a33, 0.01), i * 0.45, 0.45, 0.88)), P.bed.add(at(box(0.06, 0.85, 0.04, 0xe07a33, 0.01), i * 0.45, 0.45, -0.88));
-    P.bed.add(at(box(0.5, 0.08, 1.7, C.ora, 0.03), 2.95, 0.9).rotateZ(-0.5)); // pelindung kabin
+    for (let i = 1; i < 6; i++) P.bed.add(at(box(0.06, 1.15, 0.04, 0xe07a33, 0.01), i * 0.45, 0.6, 0.88)), P.bed.add(at(box(0.06, 1.15, 0.04, 0xe07a33, 0.01), i * 0.45, 0.6, -0.88));
+    P.bed.add(at(box(0.5, 0.08, 1.7, C.ora, 0.03), 2.95, 1.2).rotateZ(-0.5)); // pelindung kabin
     P.st = { tilt: 0 }; P.r = 2.1; P.mass = 1.2; P.wheelbase = 2.6;
   }
   if (id === "bul") {
@@ -205,10 +225,11 @@ function buildWorld(scene) {
   scene.add(new THREE.HemisphereLight(0xdcefff, 0x8a7350, 1.15));
   const sun = new THREE.DirectionalLight(0xfff0d4, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 70 }); sun.shadow.bias = -0.0006; scene.add(sun); scene.add(sun.target); W.sun = sun;
   // pulau
-  const grass = new THREE.Mesh(new THREE.CylinderGeometry(R_ISLAND, R_ISLAND - 1, 1.2, 72), texMat("grass", "#7fb862", 38, 40, 900)); grass.position.y = -0.6; grass.receiveShadow = true; scene.add(grass);
-  const cliff = new THREE.Mesh(new THREE.ConeGeometry(R_ISLAND - 1, 16, 48), M(0x9b7a52, { r: 1 })); cliff.rotation.x = Math.PI; cliff.position.y = -9.2; scene.add(cliff);
+  const DGP = (() => { const gx0 = DG.x0, gx1 = DG.x0 + (DG.n - 1) * DG.cs, gz0 = DG.z0, gz1 = DG.z0 + (DG.n - 1) * DG.cs; return [new THREE.Plane(new THREE.Vector3(-1, 0, 0), gx0), new THREE.Plane(new THREE.Vector3(1, 0, 0), -gx1), new THREE.Plane(new THREE.Vector3(0, 0, -1), gz0), new THREE.Plane(new THREE.Vector3(0, 0, 1), -gz1)]; })(); const dgClip = (m) => { m.clippingPlanes = DGP; m.clipIntersection = true; return m; };
+  const grass = new THREE.Mesh(new THREE.CylinderGeometry(R_ISLAND, R_ISLAND - 1, 1.2, 72), dgClip(texMat("grass", "#7fb862", 38, 40, 900).clone())); grass.position.y = -0.6; grass.receiveShadow = true; scene.add(grass);
+  const cliff = new THREE.Mesh(new THREE.ConeGeometry(R_ISLAND - 1, 16, 48), dgClip(M(0x9b7a52, { r: 1 }).clone())); cliff.rotation.x = Math.PI; cliff.position.y = -9.2; scene.add(cliff);
   const patch = (x, z, r, c, sx = 1) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), texMat("p" + c, "#" + c.toString(16).padStart(6, "0"), 34, Math.round(r / 1.5), 500)); m.rotation.x = -Math.PI / 2; m.scale.x = sx; at(m, x, 0.012, z); m.receiveShadow = true; scene.add(m); return m; };
-  patch(QUARRY.x, QUARRY.z, 10, 0xd9b27a, 1.3); patch(SITE.x, SITE.z, 9, 0xc9a374, 1.2); patch(MOLD.x, MOLD.z, 5, 0xc9b79a);
+  patch(SITE.x, SITE.z, 9, 0xc9a374, 1.2); patch(MOLD.x, MOLD.z, 5, 0xc9b79a);
   const ring = new THREE.Mesh(new THREE.RingGeometry(DUMP.r - 0.25, DUMP.r, 48), M(C.ora, { e: C.ora, ei: 0.4 })); ring.rotation.x = -Math.PI / 2; at(ring, DUMP.x, 0.03, DUMP.z); scene.add(ring); patch(DUMP.x, DUMP.z, DUMP.r - 0.25, 0xe8c99a);
   // jalan tanah utama (lingkar)
   const lane = new THREE.Mesh(new THREE.RingGeometry(27, 31, 80), texMat("lane", "#c9a878", 30, 30, 1200)); lane.rotation.x = -Math.PI / 2; lane.position.y = 0.01; lane.receiveShadow = true; scene.add(lane);
@@ -248,7 +269,7 @@ function buildWorld(scene) {
 
   // ===== corong pasir (silo) untuk mengisi truk =====
   { const g = new THREE.Group(); at(g, SILO.x, 0, SILO.z); scene.add(g);
-    for (const [x, z] of [[-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1], [2.1, 2.1]]) { g.add(at(box(0.22, 4.4, 0.22, C.steel, 0.03, { m: 0.5 }), x, 2.2, z)); W.statics.push({ x: SILO.x + x, z: SILO.z + z, r: 0.25 }); }
+    for (const [x, z] of [[-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1], [2.1, 2.1]]) { g.add(at(box(0.22, 4.4, 0.22, C.steel, 0.03, { m: 0.5 }), x, 2.2, z)); if (x < 0) W.statics.push({ x: SILO.x + x, z: SILO.z + z, r: 0.25 }); }
     for (const y of [1.6, 3.2]) for (const s2 of [-1, 1]) { g.add(at(box(4.2, 0.1, 0.1, C.steel, 0.02), 0, y, s2 * 2.1)); }
     const hop = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 0.35, 1.8, 24, 1, true), M(0xc9ced9, { m: 0.6, r: 0.35, ds: true })); at(hop, 0, 4.3); hop.castShadow = true; g.add(hop);
     g.add(at(cyl(1.9, 1.6, 0xd9dde6, 24, { m: 0.6, r: 0.35 }), 0, 6.0)); g.add(at(new THREE.Mesh(new THREE.ConeGeometry(2.0, 0.9, 24), M(0xc9ced9, { m: 0.5 })), 0, 7.25));
@@ -260,9 +281,15 @@ function buildWorld(scene) {
   }
   // ===== gundukan pasir (mesh) =====
   W.mounds = MOUNDS.map((m) => { const prof = []; for (let i = 0; i <= 16; i++) { const u = i / 16, rr = m.r * u, d = 1 - u * u; prof.push(new THREE.Vector2(rr, m.h * d * d)); } prof.reverse(); const g2 = new THREE.LatheGeometry(prof, 40); const pos = g2.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) + m.x, z = pos.getZ(i) + m.z; pos.setY(i, pos.getY(i) * (1 + 0.06 * Math.sin(x * 3.1 + z * 2.3))); } g2.computeVertexNormals(); const me = new THREE.Mesh(g2, texMat("sandm", "#d9ab64", 40, 3, 400)); me.receiveShadow = me.castShadow = true; at(me, m.x, 0, m.z); scene.add(me); return me; });
+  // ===== tanah galian: permukaan yang bisa berlubang =====
+  { const n = DG.n, pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), idx = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; pos[k * 3] = DG.x0 + i * DG.cs; pos[k * 3 + 1] = 0.012; pos[k * 3 + 2] = DG.z0 + j * DG.cs; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = 1; uv[k * 2] = i / (n - 1) * 7; uv[k * 2 + 1] = j / (n - 1) * 7; if (i < n - 1 && j < n - 1) idx.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const bm = texMat("digsand", "#d9b27a", 34, 12, 500).clone(); bm.vertexColors = true; bm.map.wrapS = bm.map.wrapT = THREE.RepeatWrapping;
+    const dm = new THREE.Mesh(g, bm); dm.receiveShadow = true; dm.castShadow = false; dm.frustumCulled = false; scene.add(dm); DG.mesh = dm; }
   // ===== laut, pantai, gunung =====
-  { const beach = new THREE.Mesh(new THREE.CylinderGeometry(R_ISLAND + 4, R_ISLAND + 9, 1.4, 72), texMat("beach", "#ecd3a0", 25, 30, 300)); beach.position.y = -0.95; beach.receiveShadow = true; scene.add(beach);
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(420, 420, 70, 70), new THREE.MeshStandardMaterial({ color: 0x2f9bd1, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.92 })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.55; scene.add(sea); W.sea = sea;
+  { const beach = new THREE.Mesh(new THREE.CylinderGeometry(R_ISLAND + 4, R_ISLAND + 9, 1.4, 72), dgClip(texMat("beach", "#ecd3a0", 25, 30, 300).clone())); beach.position.y = -0.95; beach.receiveShadow = true; scene.add(beach);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(420, 420, 70, 70), dgClip(new THREE.MeshStandardMaterial({ color: 0x2f9bd1, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.92 }))); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.55; scene.add(sea); W.sea = sea;
     const shallow = new THREE.Mesh(new THREE.RingGeometry(R_ISLAND + 3, R_ISLAND + 12, 72), new THREE.MeshBasicMaterial({ color: 0x8fe0e8, transparent: true, opacity: 0.45, depthWrite: false })); shallow.rotation.x = -Math.PI / 2; shallow.position.y = -0.5; scene.add(shallow); W.foam = shallow;
     const rr = mulberry(21); for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2 + rr() * 0.2, d = 150 + rr() * 50, h = 25 + rr() * 35; const mt = new THREE.Mesh(new THREE.ConeGeometry(20 + rr() * 18, h, 7), M(i % 3 ? 0x6f9a7a : 0x7f8fa6, { r: 1 })); at(mt, Math.cos(a) * d, h / 2 - 3, Math.sin(a) * d); mt.rotation.y = rr() * 3; scene.add(mt); if (h > 45) { const cap = new THREE.Mesh(new THREE.ConeGeometry((20) * 0.35, h * 0.25, 7), M(0xf4f7fb, { r: 1 })); at(cap, mt.position.x, h - 3 - h * 0.12, mt.position.z); scene.add(cap); } }
     // dermaga + perahu
@@ -318,6 +345,7 @@ function Grains(scene, max) {
   const inv = new THREE.Matrix4(), lp = new THREE.Vector3(), tmp = new THREE.Vector3();
   return {
     ps,
+    recycle() { for (let i = 0; i < ps.length; i++) { const p = ps[i]; if (!p.held && !p.vx && !p.vz && Math.hypot(p.x - DUMP.x, p.z - DUMP.z) < DUMP.r + 1) { ps.splice(i, 1); for (let j = i; j < ps.length; j++) ps[j].k = j; return true; } } return false; },
     add(x, y, z, r, c, vx = 0, vy = 0, vz = 0) { if (ps.length < max) ps.push({ x, y, z, vx, vy, vz, r, c, k: ps.length }); },
     step(dt, cols) {
       const sub = 2, h = dt / sub;
@@ -376,7 +404,7 @@ function Puffs(scene) {
 /* ================= ekspor ================= */
 export function createWorld(cv, id, hooks) {
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(matchMedia("(pointer:coarse)").matches ? 1.5 : 1.75, devicePixelRatio)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setPixelRatio(Math.min(matchMedia("(pointer:coarse)").matches ? 1.5 : 1.75, devicePixelRatio)); renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(); const W = buildWorld(scene);
   try { const pm = new THREE.PMREMGenerator(renderer); const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 16, 8), new THREE.MeshBasicMaterial({ map: scene.background, side: THREE.BackSide }))); const gnd = new THREE.Mesh(new THREE.CircleGeometry(49, 16), new THREE.MeshBasicMaterial({ color: 0x8a7350 })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -2; es.add(gnd); scene.environment = pm.fromScene(es, 0.04).texture; scene.environmentIntensity = 0.55; } catch (e) {} const puffs = Puffs(scene);
   const MARKS = 500, marks = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x5a4128, transparent: true, opacity: 0.22, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), MARKS); marks.count = 0; scene.add(marks); let mi = 0; const mm = new THREE.Matrix4(), mq = new THREE.Quaternion(), ms = new THREE.Vector3(), mp = new THREE.Vector3(), me = new THREE.Euler();
@@ -471,13 +499,22 @@ export function createWorld(cv, id, hooks) {
       // bantu menyendok: saat sendok rendah & menggenggam, tarik butiran dekat ke dalam sendok
       // pasir terbawa: saat sendok menggulung di dalam gundukan, butiran masuk & ikut sendok sampai sendok dibuka
       P.carry ||= []; P.bkt.updateMatrixWorld(true); const bm = P.bkt.matrixWorld, inv = bm.clone().invert(), lp = new THREE.Vector3();
+      // ===== menggali: gigi sendok memotong tanah; tanah yang terpotong jadi butiran di dalam sendok, tanahnya berlubang sesuai volume =====
+      { const curl0 = k["a3+"] || (arm.b || 0) > 0.2, open0 = s.b3 < 0.55 && !curl0; let best = null, bc = 9;
+        for (const [lx, ly] of [[0.62, -0.6], [0.4, -0.58], [0.82, -0.2], [0.75, -0.42]]) { v3.set(lx, ly, 0).applyMatrix4(bm); const cl = v3.y - groundH(v3.x, v3.z); if (cl < bc) { bc = cl; best = v3.clone(); } }
+        const prev = s.tip, sp = prev ? best.distanceTo(prev) / dt : 0; s.tip = best; P.digging = false;
+        if (bc < 0.1 && sp > 0.25 && Math.abs(P.speed || 0) < 0.3 && !open0 && P.carry.length < 34 && dt > 0 && !inMound(best.x, best.z) && Math.abs(best.x - (DG.x0 + DG.n * DG.cs / 2)) < DG.n * DG.cs / 2 - 1.5 && Math.abs(best.z - (DG.z0 + DG.n * DG.cs / 2)) < DG.n * DG.cs / 2 - 1.5 && (grains.ps.length < GMAX || grains.recycle())) {
+          const vol = digCarve(best.x, best.z, 0.55, best.y - 0.02, Math.min(1, dt * 10)); if (vol > 0) { P.digging = true; s.dv = (s.dv || 0) + vol;
+            while (s.dv >= GV && P.carry.length < 34 && (grains.ps.length < GMAX || grains.recycle())) { s.dv -= GV; const n = P.carry.length, dp = -digH(best.x, best.z); grains.add(best.x, best.y + 0.3, best.z, 0.12 + Math.random() * 0.04, dp > 0.9 ? ["#b98a52", "#a87a47", "#c99a60"][n % 3] : ["#e9b86a", "#d9a352", "#f2c77e"][n % 3]); const p = grains.ps[grains.ps.length - 1]; p.held = true; P.carry.push({ p, l: new THREE.Vector3(0.28 + (n % 4) * 0.1, -0.32 + Math.floor(n / 12) * 0.12 + ((n * 7) % 5) * 0.012, -0.3 + (Math.floor(n / 4) % 3) * 0.3) }); }
+            if (Math.random() < 0.5) puffs.emit(best, 0xb99668, 0.7, 0.18); } }
+        if (s.dv > GV * 4) s.dv = 0; }
       const curling = k["a3+"] || (arm.b || 0) > 0.2, opening = s.b3 < 0.55 && !curling; // mulut menghadap ke bawah & tidak sedang menggulung → tumpah
       if ((curling || (Math.abs(s.v2 || 0) > 0.2 && s.b3 > 0.4)) && !opening && P.carry.length < 34) { for (const p of grains.ps) { if (p.held) continue; lp.set(p.x, p.y, p.z).applyMatrix4(inv); if (Math.hypot(lp.x - 0.45, lp.y + 0.2) < 0.72 && Math.abs(lp.z) < 0.62) { const n = P.carry.length; if (n >= 34) break; p.held = true; P.carry.push({ p, l: new THREE.Vector3(0.28 + (n % 4) * 0.1, -0.32 + Math.floor(n / 12) * 0.12 + ((n * 7) % 5) * 0.012, -0.3 + (Math.floor(n / 4) % 3) * 0.3) }); } } }
       if (opening && P.carry.length) { const out = P.carry.splice(0, Math.min(P.carry.length, Math.ceil(dt * 60))); for (const c of out) { c.p.held = false; c.p.vx = (P.vel?.x || 0) + (Math.random() - 0.5) * 0.4; c.p.vy = -0.5; c.p.vz = (P.vel?.z || 0) + (Math.random() - 0.5) * 0.4; } }
       for (const c of P.carry) { lp.copy(c.l).applyMatrix4(bm); c.p.x = lp.x; c.p.y = lp.y; c.p.z = lp.z; c.p.vx = c.p.vy = c.p.vz = 0; }
       return k["a1-"] || k["a1+"] || k["a2-"] || k["a2+"] || k["a3-"] || k["a3+"] || Math.abs(arm.x) + Math.abs(arm.y) + Math.abs(arm.s || 0) + Math.abs(arm.b || 0) + Math.abs(s.vs) > 0.1;
     }
-    if (P.id === "truk") { s.tv = (s.tv || 0) + ((a("U") * 0.55 - a("D") * 0.9) - (s.tv || 0)) * Math.min(1, dt * 4); s.tilt = clamp(s.tilt + s.tv * dt, 0, 0.95); if (s.tilt === 0) s.tv = 0; P.bed.rotation.z = s.tilt; P.gate.rotation.z = -clamp((s.tilt - 0.12) * 2.2, 0, 1.2); P.gateM.userData.col = s.tilt > 0.18 ? null : [0.06, 0.45, 0.85]; P.piston.visible = s.tilt > 0.03; P.piston.position.y = 0.75 + s.tilt * 0.45; P.piston.scale.y = 0.25 + s.tilt * 1.2; P.piston.rotation.z = -0.35 + s.tilt * 0.3; return k.U || k.D; }
+    if (P.id === "truk") { s.tv = (s.tv || 0) + ((a("U") * 0.55 - a("D") * 0.9) - (s.tv || 0)) * Math.min(1, dt * 4); s.tilt = clamp(s.tilt + s.tv * dt, 0, 0.95); if (s.tilt === 0) s.tv = 0; P.bed.rotation.z = s.tilt; P.gate.rotation.z = -clamp((s.tilt - 0.12) * 2.2, 0, 1.2); P.gateC.userData.col = s.tilt > 0.18 ? null : [0.2, 0.6, 0.9]; P.piston.visible = s.tilt > 0.03; P.piston.position.y = 0.75 + s.tilt * 0.45; P.piston.scale.y = 0.25 + s.tilt * 1.2; P.piston.rotation.z = -0.35 + s.tilt * 0.3; return k.U || k.D; }
     if (P.id === "bul") { s.bl = clamp(s.bl + (a("U") - a("D")) * dt * 0.8, 0, 0.7); P.blade.position.y = s.bl; P.blade.rotation.z = -s.bl * 0.25; P.rip.rotation.z = s.bl * 0.4; return k.U || k.D; }
     if (P.id === "molen") {
       s.spin = k.S ? Math.min(4, s.spin + dt * 3) : s.spin * (1 - dt * 0.8); s.dr += s.spin * dt; P.drum.rotation.y = s.dr;
@@ -507,7 +544,7 @@ export function createWorld(cv, id, hooks) {
   function setAuto(on) {
     AUTO.on = on; autoReset();
     // alat lain diparkir rapi di pinggir supaya jalur kerja bebas (seperti di proyek sungguhan)
-    if (on && P.id !== "eks") { let i = 0; for (const o of Object.values(veh)) if (o !== P && !(P === crane)) { o.x = -33; o.z = -8 + i * 5; o.yaw = 0; o.speed = 0; place(o); i++; } }
+    if (on) { let i = 0; for (const o of Object.values(veh)) if (o !== P && !(P === crane) && !(P.id === "eks" && o === veh.truk)) { o.x = -33; o.z = -8 + i * 5; o.yaw = 0; o.speed = 0; place(o); i++; } }
     if (on && P.id === "eks") { /* truk diparkir di samping, sejajar, kabin menghadap kabin (cara muat paling cepat: putar ±90°) */ }
     if (on && P.id === "truk") AUTO.st = 20;
     if (false) { const T = veh.truk; let n = 0; T.g.updateMatrixWorld(true); for (let i = 0; i < 120; i++) { v3.set(0.3 + (i % 8) * 0.28, 0.3 + Math.floor(i / 40) * 0.26, -0.6 + (Math.floor(i / 8) % 5) * 0.3).applyMatrix4(P.bed.matrixWorld); grains.add(v3.x, v3.y, v3.z, 0.13, ["#e9b86a", "#d9a352", "#f2c77e"][i % 3]); n++; } }
@@ -517,18 +554,18 @@ export function createWorld(cv, id, hooks) {
     if (P.id === "eks") {
       const s = P.st, arm = (k.arm = { x: 0, y: 0, s: 0, b: 0 });
       const to = (cur, tgt, g = 3) => clamp((tgt - cur) * g, -1, 1);
-      const pile = { x: QUARRY.x + 5, z: QUARRY.z - 4 }, T = veh.truk;
+      const SP = [[-12, -9], [-9, -12.5], [-15.5, -6.2]], sp0 = SP[(A.spot || 0) % SP.length], pile = { x: sp0[0], z: sp0[1] }, T = veh.truk;
       const placeTruck = () => { T.bed.updateMatrixWorld(true); const ib = T.bed.matrixWorld.clone().invert(), keep = []; for (const p of grains.ps) { const l = new THREE.Vector3(p.x, p.y, p.z).applyMatrix4(ib); if (l.x > -0.2 && l.x < 2.9 && l.y > -0.2 && l.y < 1.4 && Math.abs(l.z) < 0.95) keep.push([p, l]); } const side = P.yaw + Math.PI / 2; T.x = P.x + Math.cos(side) * 3.6 - Math.cos(P.yaw) * 0.6; T.z = P.z - Math.sin(side) * 3.6 - Math.sin(-P.yaw) * 0.6; T.yaw = P.yaw; T.speed = 0; place(T); T.g.updateMatrixWorld(true); for (const [p, l] of keep) { l.applyMatrix4(T.bed.matrixWorld); p.x = l.x; p.y = l.y; p.z = l.z; p.vx = p.vy = p.vz = 0; } };
       switch (A.st) {
-        case 0: A.msg = "1. Dekati gundukan, badan menghadap lurus ke pasir"; { const r = steerTo(P, pile.x, pile.z + 4.6, false, 0.7, 0.5); Object.assign(inp, r); if (r.d < 0.6) next(); } break;
+        case 0: A.msg = "1. Dekati gundukan, badan menghadap lurus ke pasir"; { arm.y = to(s.b1, 0.55); arm.s = to(s.b2, -1.5); arm.b = Math.max(0, to(s.b3, 1.4)); arm.x = -to(s.sw, 0, 2); const r = steerTo(P, pile.x, pile.z + 4.6, false, 0.7, 0.5); Object.assign(inp, r); if (r.d < 0.6) next(); } break;
         case 1: A.msg = "2. Putar badan ke gundukan pasir"; { const r = steerTo(P, pile.x, pile.z, false, 0, 0); inp.x = r.x; arm.x = -to(s.sw, 0, 2); if (Math.abs(r.err) < 0.06) { next(); placeTruck(); } } break;
-        case 2: A.msg = "3. Julurkan lengan, buka sendok, turunkan ke pasir"; arm.y = to(s.b1, -0.3); arm.s = to(s.b2, -0.8); arm.b = to(s.b3, -0.3); if (A.t > 2.2) next(); break;
-        case 3: A.msg = "4. Tarik lengan sambil menggenggam sendok (isi penuh)"; arm.s = to(s.b2, -2.1, 1.2); arm.b = 0.9; arm.y = to(s.b1, 0.05); if (A.t > 2.4) next(); break;
+        case 2: A.msg = "3. Julurkan lengan, sendok terbuka, turunkan sampai gigi menyentuh tanah"; arm.y = to(s.b1, -0.75, 2); arm.s = to(s.b2, -0.9); arm.b = to(s.b3, 0.7); if (A.t > 2.6) next(); break;
+        case 3: A.msg = "4. Tarik lengan ke badan sambil menggali, sendok digenggam, tanah jadi lubang"; arm.s = to(s.b2, -2.2, 1.2); arm.b = 0.7; arm.y = -0.45; if (A.t > 3.2 || (P.carry?.length || 0) >= 34) next(); break;
         case 4: A.msg = "5. Angkat lengan secukupnya, jangan terlalu tinggi"; arm.y = to(s.b1, 0.75); arm.b = Math.max(0, to(s.b3, 2.2)); if (A.t > 1.3) { if ((P.carry?.length || 0) < 8) { A.fail = (A.fail || 0) + 1; A.st = A.fail >= 2 ? 10 : 2; A.t = 0; } else { A.fail = 0; next(); } } break;
-        case 10: A.msg = "Pasir di depan habis: maju sedikit mendekati tumpukan"; arm.y = to(s.b1, 0.6); inp.y = A.t < 1.1 ? 0.6 : 0; if (A.t > 1.6) { placeTruck(); A.fail = 0; A.st = 2; A.t = 0; } break;
+        case 10: A.msg = "Galian di sini sudah dalam: pindah ke titik gali baru"; arm.y = to(s.b1, 0.8); arm.s = to(s.b2, -1.2); arm.b = Math.max(0, to(s.b3, 1.5)); arm.x = -to(s.sw, 0, 2); if (A.t > 1.5) { A.spot = (A.spot || 0) + 1; A.fail = 0; A.st = 0; A.t = 0; } break;
         case 5: A.msg = "6. Putar badan ±90° ke bak truk"; { arm.y = to(s.b1, 0.8); arm.s = to(s.b2, -1.5); arm.b = Math.max(0, to(s.b3, 2.2)); const want = Math.atan2(-(T.z - P.z), T.x - P.x) - P.yaw; arm.x = -to(s.sw, wrap(want), 2.5); if (Math.abs(wrap(want - s.sw)) < 0.05 && A.t > 1) next(); } break;
         case 6: A.msg = "7. Buka sendok pelan, tuang merata di bak"; arm.b = to(s.b3, -0.5, 1.5); arm.s = to(s.b2, -1.25 - Math.sin(A.t * 2) * 0.2); if (A.t > 2.2) next(); break;
-        case 7: A.msg = "8. Putar kembali ke gundukan, sambil turunkan lengan"; arm.x = -to(s.sw, 0, 2.5); arm.y = to(s.b1, 0.1); if (Math.abs(s.sw) < 0.05 && A.t > 1) { A.cnt++; A.st = 2; A.t = 0; } break;
+        case 7: A.msg = "8. Putar kembali ke gundukan, sambil turunkan lengan"; arm.x = -to(s.sw, 0, 2.5); arm.y = to(s.b1, 0.1); if (Math.abs(s.sw) < 0.05 && A.t > 1) { A.cnt++; A.st = 2; A.t = 0; if (A.cnt % 4 === 0) { A.spot = (A.spot || 0) + 1; A.st = 0; } } break;
       }
     }
     if (P.id === "truk") {
@@ -678,6 +715,7 @@ export function createWorld(cv, id, hooks) {
       const pp = P === crane ? info.hook : new THREE.Vector3(P.x, 0, P.z);
       for (const s of W.stars) { if (s.got) { s.m.scale.multiplyScalar(0.9); s.m.position.y += dt * 3; continue; } s.m.rotation.y += dt * 2; s.m.position.y = 1.1 + groundH(s.x, s.z) + Math.sin(t * 2 + s.x) * 0.15; if (Math.hypot(pp.x - s.x, pp.z - s.z) < (P.r || 1) + 0.4) { s.got = true; stars++; hooks.star?.(stars, W.stars.length); } }
       // gundukan mengecil sesuai sisa pasir
+      if (DG.dirty && ((W.dgc = (W.dgc || 0) + 1) % (low ? 3 : 1)) === 0) digMeshUpdate();
       if ((W.mc = (W.mc || 0) + 1) % 20 === 0) MOUNDS.forEach((m, i) => { let n = 0; for (const p of grains.ps) if (!p.held && (p.x - m.x) ** 2 + (p.z - m.z) ** 2 < m.r * m.r) n++; m.n0 ||= Math.max(1, n); m.k = Math.max(0.08, Math.min(1, n / m.n0)); W.mounds[i].scale.y = m.k; });
       // laut berombak, perahu, pekerja, burung
       { const pa = W.sea.geometry.attributes.position; if (!low && (W.mc & 1) === 0) { for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, Math.sin(x * 0.12 + t * 1.2) * 0.18 + Math.cos(y * 0.15 + t) * 0.14); } pa.needsUpdate = true; } W.foam.material.opacity = 0.35 + Math.sin(t * 1.5) * 0.1; W.boat.position.y = -0.3 + Math.sin(t * 1.3) * 0.12; W.boat.rotation.z = Math.sin(t * 1.1) * 0.06; W.boat.rotation.x = Math.sin(t * 0.9) * 0.04; }
@@ -697,7 +735,7 @@ export function createWorld(cv, id, hooks) {
       if (!fdt) renderer.render(scene, cam);
       // HUD
       let hud = "";
-      if (P.id === "eks" || P.id === "truk" || P.id === "bul") { const n = grains.ps.filter((p) => Math.hypot(p.x - DUMP.x, p.z - DUMP.z) < DUMP.r).length; hud = P.id === "truk" ? (info.underSilo ? "⏳ Mengisi pasir… muatan " + (P.load || 0) : (P.load > 3 ? "Muatan: " + P.load + " · " : "Bak kosong → ke corong 'Isi Pasir' · ") + "Dibuang: " + n) : "Pasir dibuang: " + n; }
+      if (P.id === "eks" || P.id === "truk" || P.id === "bul") { const n = grains.ps.filter((p) => Math.hypot(p.x - DUMP.x, p.z - DUMP.z) < DUMP.r).length; hud = P.id === "truk" ? (info.underSilo ? "⏳ Mengisi pasir… muatan " + (P.load || 0) : (P.load > 3 ? "Muatan: " + P.load + " · " : "Bak kosong → ke corong 'Isi Pasir' · ") + "Dibuang: " + n) : "Pasir dibuang: " + n + (DG.vol > 0.05 ? " · Digali: " + DG.vol.toFixed(1) + " m³" : ""); }
       if (P.id === "stoom") hud = "Jalan halus: " + (W.flat ?? 0) + "%";
       if (P.id === "molen") { const n = grains.ps.filter((p) => /^#(a9|93|b8)/.test(p.c) && Math.abs(p.x - MOLD.x) < MOLD.w / 2 && Math.abs(p.z - MOLD.z) < MOLD.d / 2).length; hud = "Semen: " + n + " · sisa " + P.st.left; }
       if (P === crane) hud = crane.st.hold >= 0 ? "Balok terangkat! Tekan 🪝 untuk lepas" : "Menara tertinggi: " + info.tall.toFixed(1) + " m";
@@ -705,12 +743,14 @@ export function createWorld(cv, id, hooks) {
       return { moving, hud, auto: AUTO.on, stars, total: W.stars.length, map: { me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
     },
     setZoom(z) { zoom = z; },
+    resetDig() { digReset(); digMeshUpdate(); },
+    get dug() { return DG.vol; },
     setAuto(on) { setAuto(on); },
     setQuality(q) { Q = q; try { localStorage.setItem("ab.q", q); } catch (e) {} applyQ(q === "low"); fpsT = fpsN = 0; },
     get quality() { return Q === "auto" ? (low ? "auto-low" : "auto") : Q; },
     zones: { QUARRY, SITE, ROAD, MOLD, DUMP, RAMP, SILO },
     dispose() { ro.disconnect(); renderer.dispose(); },
   };
-  globalThis.__ab.api = api; return api;
+  globalThis.__ab.api = api; globalThis.__ab.DG = DG; globalThis.__ab.statics = statics; globalThis.__ab.groundH = groundH; return api;
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

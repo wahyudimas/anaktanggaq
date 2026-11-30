@@ -323,6 +323,7 @@
     const rot = h("div", { class: "trot" }, "📱↻ Putar HP mendatar biar lebih seru");
     const legend = touch ? "" : h("div", { class: "wlegend" }, v.id === "eks" ? "W A S D jalan · ← → putar badan · ↑ ↓ lengan · 1-4 tombol" : v.id === "crane" ? "A D putar · W S troli · 1-3 tombol" : "W A S D / panah: jalan · 1-" + ACT[v.id].length + " tombol");
     top.lastChild.prepend(autoBtn);
+    if (v.id === "eks") top.lastChild.prepend(h("button", { class: "round", title: "Ratakan tanah galian", onclick: () => { world?.resetDig?.(); sfx.tap(); toast?.("Tanah diratakan lagi"); } }, "🕳️"));
     const QL = { auto: "⚙️ Otomatis", high: "✨ Bagus", low: "🪶 Ringan" }, QN = { auto: "high", high: "low", low: "auto" };
     const qBtn = h("button", { class: "round wq", title: "Grafis", onclick: () => { const cur = (world?.quality || "auto").replace("auto-low", "auto"); const nx = QN[cur]; world?.setQuality(nx); toast("Grafis: " + QL[nx]); sfx.tap(); } }, "⚙️");
     top.lastChild.append(qBtn);
