@@ -241,7 +241,7 @@ function buildWorld(scene) {
   // tanjakan
   const rampG = new THREE.Shape(); rampG.moveTo(-RAMP.len / 2, 0); rampG.lineTo(-RAMP.len / 2 + RAMP.len * 0.7, RAMP.h); rampG.lineTo(RAMP.len / 2, 0); rampG.closePath();
   const ramp = new THREE.Mesh(new THREE.ExtrudeGeometry(rampG, { depth: RAMP.w, bevelEnabled: false }), M(0xb08a5a, { r: 0.9 })); ramp.castShadow = ramp.receiveShadow = true; at(ramp, RAMP.x, 0, RAMP.z - RAMP.w / 2); scene.add(ramp);
-  for (const s of [-1, 1]) { const c = cone(); at(c, RAMP.x - RAMP.len / 2 - 0.6, 0, RAMP.z + s * (RAMP.w / 2 + 0.4)); scene.add(c); }
+  for (const s of [-1, 1]) prop(scene, cone(), RAMP.x - RAMP.len / 2 - 0.6, RAMP.z + s * (RAMP.w / 2 + 0.4), "cone", 0.3, 0.17, 0.3);
   // cetakan semen
   const mold = new THREE.Group(); at(mold, MOLD.x, 0, MOLD.z); scene.add(mold); W.mold = mold;
   mold.add(col(at(box(MOLD.w, 0.1, MOLD.d, 0xd8c8a8, 0.03), 0, 0.05), MOLD.w / 2, 0.06, MOLD.d / 2));
@@ -257,10 +257,10 @@ function buildWorld(scene) {
   const houses = [[-30, -24, C.pink], [-34, 8, C.sky], [30, 16, C.vio], [-10, 34, C.ora], [34, -6, C.yel]];
   for (const [x, z, c] of houses) { const h = new THREE.Group(); at(h, x, 0, z); h.rotation.y = Math.atan2(-x, -z); h.add(at(box(4, 2.6, 3.4, 0xfff6e6, 0.12), 0, 1.3)); const roof = new THREE.Mesh(new THREE.ConeGeometry(3.3, 1.8, 4), M(c)); roof.rotation.y = Math.PI / 4; roof.castShadow = true; at(roof, 0, 3.5); h.add(roof); h.add(at(box(0.8, 1.3, 0.1, 0x9b6a3c, 0.05), 0, 0.65, 1.72)); h.add(at(box(0.8, 0.7, 0.08, C.glass, 0.05), 1.2, 1.6, 1.72)); scene.add(h); W.statics.push({ x, z, r: 2.7 }); }
   const rnd = mulberry(7);
-  for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, rr = 36 + rnd() * 8; const x = Math.cos(a) * rr, z = Math.sin(a) * rr; if (houses.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 5)) continue; tree(scene, x, z, 0.8 + rnd() * 0.6); W.statics.push({ x, z, r: 0.6 }); }
-  for (const [x, z] of [[-6, 10], [14, 8], [-14, 4], [2, -18], [24, 4], [-24, 14]]) { tree(scene, x, z, 1); W.statics.push({ x, z, r: 0.6 }); }
-  for (let i = 0; i < 10; i++) { const c = cone(); at(c, ROAD.x0 + 2 + i * 5.3, 0, ROAD.z - ROAD.w / 2 - 0.6); scene.add(c); }
-  for (const [x, z] of [[SITE.x + 7, SITE.z + 2], [SITE.x + 7.6, SITE.z + 2.6], [QUARRY.x - 8, QUARRY.z + 6]]) { const b = cyl(0.35, 0.9, C.ora); at(b, x, 0.45, z); scene.add(b); const s = cyl(0.36, 0.12, C.white); at(s, x, 0.6, z); scene.add(s); W.statics.push({ x, z, r: 0.45 }); }
+  for (let i = 0; i < 46; i++) { const a = rnd() * Math.PI * 2, rr = 36 + rnd() * 8; const x = Math.cos(a) * rr, z = Math.sin(a) * rr; if (houses.some(([hx, hz]) => Math.hypot(hx - x, hz - z) < 5)) continue; W.statics.push({ x, z, r: 0.6, tr: tree(scene, x, z, 0.8 + rnd() * 0.6) }); }
+  for (const [x, z] of [[-6, 10], [14, 8], [-14, 4], [2, -18], [24, 4], [-24, 14]]) { W.statics.push({ x, z, r: 0.6, tr: tree(scene, x, z, 1) }); }
+  for (let i = 0; i < 10; i++) prop(scene, cone(), ROAD.x0 + 2 + i * 5.3, ROAD.z - ROAD.w / 2 - 0.6, "cone", 0.3, 0.17, 0.3);
+  for (const [x, z] of [[SITE.x + 7, SITE.z + 2], [SITE.x + 7.6, SITE.z + 2.6], [QUARRY.x - 8, QUARRY.z + 6]]) { const g = new THREE.Group(); g.add(at(cyl(0.35, 0.9, C.ora), 0, 0.45)); g.add(at(cyl(0.36, 0.12, C.white), 0, 0.6)); prop(scene, g, x, z, "tong", 0.45, 0.35, 0.45); }
   // papan nama
   sign(scene, QUARRY.x + 7, QUARRY.z + 6, "Tambang Pasir"); sign(scene, SITE.x - 7, SITE.z + 5, "Gedung Baru"); sign(scene, ROAD.x0 - 1, ROAD.z - 3.5, "Jalan Baru"); sign(scene, MOLD.x + 3.5, MOLD.z + 2.5, "Cetakan Semen"); sign(scene, DUMP.x + 3.5, DUMP.z + 2.5, "Buang Pasir"); sign(scene, RAMP.x - 5, RAMP.z + 3, "Tanjakan");
   // bintang
@@ -325,7 +325,9 @@ function buildWorld(scene) {
   return W;
 }
 function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function tree(scene, x, z, s) { const t = cyl(0.18 * s, 1.2 * s, 0x9b6a3c, 8); at(t, x, 0.6 * s, z); scene.add(t); const c = sph(1.1 * s, 0x5fc27a, { r: 0.8 }); at(c, x, 1.7 * s, z); scene.add(c); const c2 = sph(0.75 * s, 0x76d18a, { r: 0.8 }); at(c2, x + 0.4 * s, 2.3 * s, z + 0.2); scene.add(c2); }
+function tree(scene, x, z, s) { const g = new THREE.Group(); at(g, x, 0, z); g.add(at(cyl(0.18 * s, 1.2 * s, 0x9b6a3c, 8), 0, 0.6 * s, 0)); g.add(at(sph(1.1 * s, 0x5fc27a, { r: 0.8 }), 0, 1.7 * s, 0)); g.add(at(sph(0.75 * s, 0x76d18a, { r: 0.8 }), 0.4 * s, 2.3 * s, 0.2)); scene.add(g); g.userData.sw = 0; g.userData.ph = Math.random() * 6; return g; }
+// benda ringan yang bisa roboh/menggelinding: o = grup di tanah, cy = tinggi titik tengah, rr = jari-jari saat rebah, r = jari-jari tabrak
+function prop(scene, o, x, z, kind, cy, rr, r) { at(o, x, 0, z); const pv = new THREE.Group(); pv.position.y = cy; for (const c of o.children.slice()) { o.remove(c); c.position.y -= cy; pv.add(c); } o.add(pv); scene.add(o); const p = { o, pv, kind, hx: x, hz: z, cy, rr, r, vx: 0, vz: 0, vy: 0, ang: 0, angv: 0, ax: 1, az: 0, st: 0, tm: 0, cool: 0, sc: 1 }; (scene.userData.props ||= []).push(p); return p; }
 function cone() { const g = new THREE.Group(); const k = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 16), M(C.ora)); k.castShadow = true; at(k, 0, 0.3); g.add(k); g.add(at(cyl(0.16, 0.08, C.white, 16), 0, 0.33)); g.add(at(box(0.5, 0.05, 0.5, C.ora, 0.02), 0, 0.03)); return g; }
 function sign(scene, x, z, text) {
   const cv = document.createElement("canvas"); cv.width = 512; cv.height = 160; const g = cv.getContext("2d");
@@ -334,7 +336,7 @@ function sign(scene, x, z, text) {
   const grp = new THREE.Group(); at(grp, x, 0, z); scene.add(grp);
   grp.add(at(cyl(0.07, 2, 0x9b6a3c, 8), 0, 1));
   const b = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.82), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: 0.7 })); at(b, 0, 2.2); b.castShadow = true; grp.add(b);
-  grp.userData.bill = b; scene.userData.signs = (scene.userData.signs || []).concat(grp);
+  grp.userData.bill = b; scene.userData.signs = (scene.userData.signs || []).concat(grp); (scene.userData.props ||= []).push({ o: grp, pv: grp, kind: "sign", hx: x, hz: z, cy: 1, rr: 0.05, r: 0.5, vx: 0, vz: 0, vy: 0, ang: 0, angv: 0, ax: 1, az: 0, st: 0, tm: 0, cool: 0, sc: 1 });
 }
 function starMesh() { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.22 : 0.5, a = (i / 10) * Math.PI * 2 + Math.PI / 2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }), M(0xffd23f, { e: 0xffb000, ei: 0.5, m: 0.3, r: 0.3 })); m.castShadow = true; return m; }
 
@@ -445,6 +447,95 @@ export function createWorld(cv, id, hooks) {
 
   // fisika kendaraan: massa, gaya mesin, rem, hambatan gulir, gravitasi di tanjakan, setir Ackermann (roda) / diferensial (rantai), suspensi pegas-peredam
   const SPEC = { eks: { max: 3.2, acc: 2.2, brake: 6, turn: 0.9, tr: 1 }, bul: { max: 3.6, acc: 2.6, brake: 6, turn: 0.95, tr: 1 }, truk: { max: 7.5, acc: 3.2, brake: 7, wb: 2.6 }, molen: { max: 6.5, acc: 2.8, brake: 7, wb: 3.2 }, stoom: { max: 3.0, acc: 1.8, brake: 5, wb: 2.6 } };
+  // ===== tabrakan realistis: kendaraan saling dorong, benda ringan roboh, pohon bergoyang, pekerja menghindar/terpental =====
+  const MASS = { eks: 1.7, bul: 2.2, truk: 2.0, molen: 1.8, stoom: 3.0 };
+  const cmsg = { t: 0, s: "" }, AXV = new THREE.Vector3(), QT = new THREE.Quaternion(), QY = new THREE.Quaternion();
+  function dustAt(x, y, z, n, c, sz) { for (let i = 0; i < n; i++) { v3.set(x + (Math.random() - 0.5) * 0.7, y, z + (Math.random() - 0.5) * 0.7); puffs.emit(v3, c, 0.5 + Math.random() * 0.9, sz); } }
+  function shove(P, o, nx, nz) { // P menabrak o; nx,nz = arah dari P ke o
+    const pvx = Math.cos(P.yaw) * P.speed, pvz = -Math.sin(P.yaw) * P.speed, vn = pvx * nx + pvz * nz; if (vn < 0.1) return;
+    const mp = MASS[P.id] || 2, mo = MASS[o.id] || 2, j = vn * 1.15 * mp / (mp + mo);
+    o.sx = nx * j; o.sz = nz * j; const rx = P.x - o.x, rz = P.z - o.z; o.syaw = (o.syaw || 0) + (rz * nx - rx * nz) * j * 0.05 / mo;
+  }
+  function clampStat(x, z, rad) { for (const o of statics) { if (o.r) { const d = Math.hypot(x - o.x, z - o.z) || 1e-3, mm = o.r + rad * 0.8; if (d < mm) { x = o.x + (x - o.x) / d * mm; z = o.z + (z - o.z) / d * mm; } } else { const dx = x - o.x, dz = z - o.z, px = o.hx + rad * 0.7 - Math.abs(dx), pz = o.hz + rad * 0.7 - Math.abs(dz); if (px > 0 && pz > 0) { if (px < pz) x += Math.sign(dx) * px; else z += Math.sign(dz) * pz; } } } return [x, z]; }
+  const trees = statics.filter((o) => o.tr).map((o) => o.tr), props = scene.userData.props || [];
+  function propStep(p, dt) {
+    const o = p.o; p.cool -= dt; if (p.st === 0) return;
+    if (p.st === 3) { p.tm += dt; o.scale.setScalar(Math.max(0.001, 1 - p.tm / 0.3)); if (p.tm >= 0.3) { o.position.set(p.hx, 0, p.hz); p.pv.quaternion.identity(); if (p.kind !== "sign") p.pv.position.y = p.cy; p.ang = 0; p.angv = 0; p.vx = p.vz = p.vy = 0; p.st = 4; p.tm = 0; } return; }
+    if (p.st === 4) { p.tm += dt; const k = Math.min(1, p.tm / 0.35); o.scale.setScalar(k < 1 ? Math.max(0.001, k * (1 + 0.3 * Math.sin(k * Math.PI))) : 1); if (k >= 1) { p.st = 0; o.scale.setScalar(1); } return; }
+    if (p.st === 2) { p.tm += dt; if (p.tm > 25) { p.st = 3; p.tm = 0; } if (p.kind === "sign") return; }
+    if (p.kind === "sign") {
+      p.angv += 6.5 * Math.sin(p.ang + 0.15) * dt; p.ang += p.angv * dt;
+      if (p.ang >= 1.45) { p.ang = 1.45; if (p.angv > 1.4) { hooks.crash?.("sign", Math.min(0.8, p.angv * 0.12)); dustAt(o.position.x + p.ax * 1.5, 0.1, o.position.z + p.az * 1.5, 3, 0xcdb890, 0.2); p.angv = -p.angv * 0.28; } else { p.angv = 0; p.st = 2; p.tm = 0; } }
+      o.quaternion.setFromAxisAngle(AXV.set(p.ax, 0, p.az), p.ang); return;
+    }
+    const fy = Math.max(0, groundH(o.position.x, o.position.z)); p.vy -= 9.8 * dt; o.position.y += p.vy * dt;
+    if (o.position.y <= fy) { o.position.y = fy; if (p.vy < -1.5) { hooks.crash?.(p.kind, Math.min(0.55, -p.vy * 0.12)); p.vy *= -0.32; } else p.vy = 0; }
+    const air = o.position.y > fy + 0.03, f = Math.exp(-(air ? 0.15 : p.kind === "tong" && p.ang >= 1.5 ? 1.4 : 2.4) * dt); p.vx *= f; p.vz *= f; o.position.x += p.vx * dt; o.position.z += p.vz * dt;
+    if (p.ang < Math.PI / 2) { p.ang = Math.min(Math.PI / 2, p.ang + p.angv * dt); p.pv.quaternion.setFromAxisAngle(AXV.set(p.ax, 0, p.az), p.ang); }
+    else if (p.kind === "tong") { const v = Math.hypot(p.vx, p.vz); if (v > 0.02) p.pv.quaternion.premultiply(QT.setFromAxisAngle(AXV.set(p.vz / v, 0, -p.vx / v), v * dt / p.rr)); }
+    const a = Math.min(p.ang, Math.PI / 2); p.pv.position.y = p.cy * Math.cos(a) + p.rr * Math.sin(a);
+    const rr = Math.hypot(o.position.x, o.position.z); if (rr > R_ISLAND - 1.5) { p.st = 3; p.tm = 0; return; }
+    if (!air && p.ang >= Math.PI / 2 - 0.01 && Math.hypot(p.vx, p.vz) < 0.06 && p.st === 1) { p.st = 2; p.tm = 0; }
+  }
+  function workerInit(w) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 64; const g = cv.getContext("2d"); g.fillStyle = "#ffd166"; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = "#2b3a67"; g.stroke(); g.fillStyle = "#2b3a67"; g.font = "800 40px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("!", 32, 35);
+    const bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true })); bub.scale.setScalar(0.42); bub.position.y = 0.95; bub.visible = false; w.add(bub);
+    const ring = new THREE.Group(); ring.position.y = 0.72; ring.visible = false; for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.05), new THREE.MeshBasicMaterial({ color: 0xffd166 })); st.position.set(Math.cos(i * 2.094) * 0.22, 0, Math.sin(i * 2.094) * 0.22); ring.add(st); } w.add(ring);
+    w.userData.k = { ox: 0, oz: 0, vx: 0, vz: 0, st: 0, tm: 0, ax: 0, az: 0, y: 0, vy: 0, tilt: 0, nx: 1, nz: 0, bub, ring, yaw: 0, al: 0 };
+  }
+  function workerStep(w, dt) {
+    const u = w.userData; if (!u.k) workerInit(w); const k = u.k, [x0, z0, x1, z1] = u.path, uu = (Math.sin(t * 0.25 + u.ph) + 1) / 2, du = Math.cos(t * 0.25 + u.ph), px = x0 + (x1 - x0) * uu, pz = z0 + (z1 - z0) * uu;
+    const hasP = P !== crane && P.vel && P.r, vsp = hasP ? P.speed : 0;
+    if (k.st === 0) {
+      let wx = px + k.ox, wz = pz + k.oz, dvx = 0, dvz = 0, alert = false;
+      if (hasP && Math.abs(vsp) > 0.4) {
+        const sg = Math.sign(vsp), fx = Math.cos(P.yaw) * sg, fz = -Math.sin(P.yaw) * sg, rx = wx - P.x, rz = wz - P.z, along = rx * fx + rz * fz, lat = rx * -fz + rz * fx;
+        if (along > -P.r * 0.6 && along < P.r + 2.2 + Math.abs(vsp) * 1.1 && Math.abs(lat) < P.r + 1.3) { alert = true; const sd = lat === 0 ? 1 : Math.sign(lat); dvx = -fz * sd * 4; dvz = fx * sd * 4; }
+      }
+      if (!alert) { const m = Math.hypot(k.ox, k.oz); if (m > 0.05) { dvx = -k.ox / m * 1.6; dvz = -k.oz / m * 1.6; } }
+      k.al = alert ? 0.5 : Math.max(0, k.al - dt); k.vx += (dvx - k.vx) * Math.min(1, dt * 10); k.vz += (dvz - k.vz) * Math.min(1, dt * 10); k.ox += k.vx * dt; k.oz += k.vz * dt; wx = px + k.ox; wz = pz + k.oz;
+      if (hasP && Math.abs(vsp) > 0.8 && !AUTO.on) { const dx = wx - P.x, dz = wz - P.z, d = Math.hypot(dx, dz) || 1, mm = P.r * 0.85 + 0.35; if (d < mm && (P.vel.x * dx + P.vel.z * dz) / d > 0.4) { // kena!
+        const sp = Math.min(9, Math.abs(vsp)); k.st = 1; k.tm = 0; k.ax = wx; k.az = wz; k.nx = dx / d; k.nz = dz / d; k.vx = k.nx * sp * 1.1 + P.vel.x * 0.4; k.vz = k.nz * sp * 1.1 + P.vel.z * 0.4; k.vy = 2.2 + sp * 0.35; k.y = 0; k.tilt = 0; k.yaw = w.rotation.y;
+        P.speed *= 0.55; hooks.crash?.("worker", Math.min(1, 0.3 + sp / 8)); shake = Math.max(shake, 0.25); cmsg.t = 3.5; cmsg.s = "😮 Aduh! Pekerjanya terjatuh. Pelan-pelan dekat orang ya!"; dustAt(wx, 0.1, wz, 4, 0xcdb890, 0.2); } }
+      else if (hasP && Math.abs(vsp) > 0.05) { const dx = wx - P.x, dz = wz - P.z, d = Math.hypot(dx, dz) || 1; if (d < P.r * 0.85 + 0.3) { k.ox += dx / d * 2 * dt; k.oz += dz / d * 2 * dt; } }
+      if (k.st === 0) { const mvx = k.vx + (x1 - x0) * 0.0, moving = alert || Math.hypot(k.ox, k.oz) > 0.1; w.position.set(wx, 0.5, wz); w.rotation.set(0, alert ? Math.atan2(-k.vz, k.vx) - Math.PI / 2 : Math.atan2(-(z1 - z0) * Math.sign(du), (x1 - x0) * Math.sign(du)) - Math.PI / 2, 0); w.quaternion.setFromEuler(w.rotation); w.userData.legs.children.forEach((l, j) => (l.rotation.x = Math.sin(t * (alert ? 12 : 6) + j * Math.PI) * (alert ? 0.7 : 0.4))); k.bub.visible = alert; k.ring.visible = false; k.bub.position.y = 0.95 + Math.sin(t * 14) * 0.03; return; }
+    }
+    // jatuh, berbaring, bangun
+    k.tm += dt; k.bub.visible = false;
+    if (k.st === 1) {
+      k.vy -= 9.8 * dt; k.y += k.vy * dt; if (k.y <= 0) { k.y = 0; if (k.vy < -1.5) { k.vy *= -0.3; hooks.crash?.("worker", 0.25); } else k.vy = 0; }
+      const f = Math.exp(-(k.y > 0.02 ? 0.3 : 4.5) * dt); k.vx *= f; k.vz *= f; k.ax += k.vx * dt; k.az += k.vz * dt; k.tilt = Math.min(1.5, k.tilt + dt * 7);
+      if (k.tm > 1.9) { k.st = 2; k.tm = 0; }
+    } else { k.tilt = Math.max(0, 1.5 * (1 - k.tm / 0.55)) + Math.sin(Math.min(1, k.tm / 0.55) * Math.PI) * 0.12; if (k.tm >= 0.55) { k.st = 0; k.tilt = 0; k.ox = k.ax - px; k.oz = k.az - pz; k.vx = k.vz = 0; } }
+    w.position.set(k.ax, 0.5 * Math.cos(k.tilt) + 0.3 * Math.sin(k.tilt) + k.y, k.az);
+    QY.setFromAxisAngle(AXV.set(0, 1, 0), k.yaw); QT.setFromAxisAngle(AXV.set(k.nz, 0, -k.nx), k.tilt); w.quaternion.copy(QT).multiply(QY);
+    w.userData.legs.children.forEach((l) => (l.rotation.x = k.st === 1 ? 0.5 : 0));
+    k.ring.visible = k.st === 1 && k.tm > 0.5; if (k.ring.visible) k.ring.rotation.y = t * 6;
+  }
+  function propHits() {
+    if (P === crane || !P.vel || !P.r || AUTO.on) return; // mode otomatis tidak merobohkan apa-apa
+    for (const p of props) {
+      if (p.st >= 3 || p.cool > 0 || (p.kind === "sign" && p.st !== 0)) continue;
+      const px = p.o.position.x, pz = p.o.position.z, dx = px - P.x, dz = pz - P.z, d = Math.hypot(dx, dz) || 1e-3, mm = P.r * 0.85 + p.r; if (d > mm) continue;
+      const nx = dx / d, nz = dz / d, vn = P.vel.x * nx + P.vel.z * nz - (p.vx * nx + p.vz * nz); if (vn < 0.25) continue;
+      const sp = Math.min(9, vn); p.cool = 0.12; p.tm = 0;
+      if (p.kind === "sign") { p.st = 1; p.ang = 0.02; p.angv = 1.1 + sp * 0.35; p.ax = nz; p.az = -nx; }
+      else { const vv = sp * (p.kind === "cone" ? 0.9 : 0.7); p.vx = nx * vv + P.vel.x * 0.2; p.vz = nz * vv + P.vel.z * 0.2; p.vy = p.kind === "cone" ? 1.2 + sp * 0.2 : 0.6 + sp * 0.1; if (p.ang < Math.PI / 2) { p.ax = nz; p.az = -nx; p.angv = 3 + sp * 0.8; } p.st = 1; }
+      P.speed *= p.kind === "tong" ? 0.82 : p.kind === "sign" ? 0.87 : 0.95;
+      hooks.crash?.(p.kind, Math.min(1, 0.2 + sp / 7)); dustAt(px, 0.15, pz, p.kind === "cone" ? 2 : 4, 0xcdb890, 0.2); shake = Math.max(shake, Math.min(0.35, 0.05 + sp * 0.03));
+    }
+  }
+  function collideStep(dt) {
+    propHits(); for (const p of props) propStep(p, dt);
+    for (const tg of trees) { const u = tg.userData; u.sw *= Math.exp(-1.7 * dt); const a = u.sw * Math.sin(t * 10 + u.ph) + 0.012 * Math.sin(t * 0.8 + u.ph), dx = u.dx ?? 1, dz = u.dz ?? 0; tg.rotation.x = dz * a; tg.rotation.z = -dx * a; }
+    for (const V of Object.values(veh)) if (V !== P && (V.sx || V.sz || V.syaw)) { // kendaraan yang terdorong meluncur dan berputar pelan
+      const f = Math.exp(-3 * dt); V.sx = (V.sx || 0) * f; V.sz = (V.sz || 0) * f; V.syaw = (V.syaw || 0) * Math.exp(-4 * dt);
+      if (Math.hypot(V.sx, V.sz) < 0.03) V.sx = V.sz = 0; if (Math.abs(V.syaw) < 0.01) V.syaw = 0;
+      const [cx, cz] = clampStat(V.x + V.sx * dt, V.z + V.sz * dt, V.r); V.x = cx; V.z = cz; V.yaw += V.syaw * dt; place(V);
+    }
+    W.workers.forEach((w) => workerStep(w, dt));
+  }
+
   function drive(P, inp, dt) {
     const S = SPEC[P.id], thr = inp.y || 0, steer = inp.x || 0, m = (P.mass || 1) * (1 + (P.load || 0) * 0.0025);
     // gaya dorong → percepatan (lebih berat = lebih lambat)
@@ -459,15 +550,29 @@ export function createWorld(cv, id, hooks) {
     else yawRate = (P.speed / S.wb) * Math.tan(P.steerA);
     P.yaw -= yawRate * dt; P.front?.forEach((w) => (w.rotation.y = -P.steerA));
     let nx = P.x + Math.cos(P.yaw) * P.speed * dt, nz = P.z - Math.sin(P.yaw) * P.speed * dt;
-    const obs = statics.concat(Object.values(veh).filter((o) => o !== P).map((o) => ({ x: o.x, z: o.z, r: o.r })));
-    let hit = false;
+    const obs = statics.concat(Object.values(veh).filter((o) => o !== P).map((o) => ({ x: o.x, z: o.z, r: o.r, v: o })));
+    let hit = false, ho = null;
     for (const o of obs) {
-      if (o.r) { const d = Math.hypot(nx - o.x, nz - o.z), mm = o.r + P.r * 0.8; if (d < mm) { nx = o.x + (nx - o.x) / d * mm; nz = o.z + (nz - o.z) / d * mm; hit = true; } }
-      else { const dx = nx - o.x, dz = nz - o.z, px = o.hx + P.r * 0.7 - Math.abs(dx), pz = o.hz + P.r * 0.7 - Math.abs(dz); if (px > 0 && pz > 0) { if (px < pz) nx += Math.sign(dx) * px; else nz += Math.sign(dz) * pz; hit = true; } }
+      if (o.r) { const d = Math.hypot(nx - o.x, nz - o.z) || 1e-3, mm = o.r + P.r * 0.8; if (d < mm) {
+        if (o.v) { const mp = MASS[P.id] || 2, mo = MASS[o.v.id] || 2, dep = mm - d, ux = (nx - o.x) / d, uz = (nz - o.z) / d, fp = mo / (mp + mo); nx += ux * dep * fp; nz += uz * dep * fp; o.v.x -= ux * dep * (1 - fp); o.v.z -= uz * dep * (1 - fp); shove(P, o.v, -ux, -uz); }
+        else { nx = o.x + (nx - o.x) / d * mm; nz = o.z + (nz - o.z) / d * mm; }
+        hit = true; ho = o; } }
+      else { const dx = nx - o.x, dz = nz - o.z, px = o.hx + P.r * 0.7 - Math.abs(dx), pz = o.hz + P.r * 0.7 - Math.abs(dz); if (px > 0 && pz > 0) { if (px < pz) nx += Math.sign(dx) * px; else nz += Math.sign(dz) * pz; hit = true; ho = o; } }
     }
-    const rr = Math.hypot(nx, nz); if (rr > R_ISLAND - 3) { nx *= (R_ISLAND - 3) / rr; nz *= (R_ISLAND - 3) / rr; hit = true; }
-    if (hit && Math.abs(P.speed) > 1.5) { hooks.bump?.(Math.abs(P.speed)); shake = 0.3; P.spv = (P.spv || 0) - Math.sign(P.speed) * 0.6; }
-    if (hit) P.speed *= 0.5;
+    const rr = Math.hypot(nx, nz); if (rr > R_ISLAND - 3) { nx *= (R_ISLAND - 3) / rr; nz *= (R_ISLAND - 3) / rr; hit = true; ho = null; }
+    if (hit) {
+      const imp = Math.abs(P.speed), sg = Math.sign(P.speed), kind = ho?.v ? "veh" : ho?.tr ? "tree" : "wall", mp = MASS[P.id] || 2, mo = ho?.v ? (MASS[ho.v.id] || 2) : 99, fo = mo / (mp + mo);
+      if (!P.hitPrev) { // benturan pertama: pantul, getar, suara, debu
+        if (imp > 1.2 && !AUTO.on) {
+          P.speed = -sg * Math.min(1.8, imp * 0.28 * fo); P.spv = (P.spv || 0) - sg * Math.min(1.3, 0.3 + imp * 0.12);
+          hooks.crash?.(kind, Math.min(1, imp / 6)); shake = Math.max(shake, Math.min(0.8, 0.14 + imp * 0.08));
+          const cx = ho ? nx + (ho.x - nx) * 0.5 : nx, cz = ho ? nz + (ho.z - nz) * 0.5 : nz;
+          if (kind === "tree") { const tg = ho.tr, dd = Math.hypot(ho.x - P.x, ho.z - P.z) || 1; tg.userData.sw = Math.min(0.22, 0.05 + imp * 0.03); tg.userData.dx = (ho.x - P.x) / dd; tg.userData.dz = (ho.z - P.z) / dd; dustAt(ho.x, 2.2, ho.z, 6, 0x5fc27a, 0.14); }
+          else dustAt(cx, 0.3, cz, 4 + Math.min(6, imp | 0), kind === "veh" ? 0xb7bcc8 : 0xcdb890, 0.25);
+        }
+      } else if (ho?.v) P.speed *= Math.exp(-dt * 5 * fo); else P.speed *= Math.exp(-dt * 14);
+    }
+    P.hitPrev = hit;
     P.vel = new THREE.Vector3((nx - P.x) / dt, 0, (nz - P.z) / dt); P.x = nx; P.z = nz; P.rot += P.speed * dt;
     P.odo = (P.odo || 0) + Math.abs(P.speed) * dt; if (P.odo > 0.4) { P.odo = 0; const half = S.tr ? 0.55 : 0.8, w = S.tr ? 0.32 : 0.3; for (const sd of [-1, 1]) mark(P.x + Math.sin(P.yaw) * half * sd - Math.cos(P.yaw) * P.r * 0.4, P.z + Math.cos(P.yaw) * half * sd + Math.sin(P.yaw) * P.r * 0.4, P.yaw, w); }
     // suspensi: pegas-peredam untuk naik-turun, angguk (rem/gas) dan miring (belok)
@@ -725,7 +830,7 @@ export function createWorld(cv, id, hooks) {
       if ((W.mc = (W.mc || 0) + 1) % 20 === 0) MOUNDS.forEach((m, i) => { let n = 0; for (const p of grains.ps) if (!p.held && (p.x - m.x) ** 2 + (p.z - m.z) ** 2 < m.r * m.r) n++; m.n0 ||= Math.max(1, n); m.k = Math.max(0.08, Math.min(1, n / m.n0)); W.mounds[i].scale.y = m.k; });
       // laut berombak, perahu, pekerja, burung
       { const pa = W.sea.geometry.attributes.position; if (!low && (W.mc & 1) === 0) { for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, Math.sin(x * 0.12 + t * 1.2) * 0.18 + Math.cos(y * 0.15 + t) * 0.14); } pa.needsUpdate = true; } W.foam.material.opacity = 0.35 + Math.sin(t * 1.5) * 0.1; W.boat.position.y = -0.3 + Math.sin(t * 1.3) * 0.12; W.boat.rotation.z = Math.sin(t * 1.1) * 0.06; W.boat.rotation.x = Math.sin(t * 0.9) * 0.04; }
-      W.workers.forEach((w) => { const [x0, z0, x1, z1] = w.userData.path, u = (Math.sin(t * 0.25 + w.userData.ph) + 1) / 2, du = Math.cos(t * 0.25 + w.userData.ph); w.position.set(x0 + (x1 - x0) * u, 0.5, z0 + (z1 - z0) * u); w.rotation.y = Math.atan2(-(z1 - z0) * Math.sign(du), (x1 - x0) * Math.sign(du)) - Math.PI / 2; w.userData.legs.children.forEach((l, j) => (l.rotation.x = Math.sin(t * 6 + j * Math.PI) * 0.4)); });
+      collideStep(dt);
       W.birds.forEach((b) => { const a = t * 0.15 + b.userData.ph; b.position.set(Math.cos(a) * b.userData.r, b.userData.h + Math.sin(t + b.userData.ph) * 0.6, Math.sin(a) * b.userData.r); b.rotation.y = -a; const f = Math.sin(t * 8 + b.userData.ph) * 0.5; b.userData[-1].rotation.z = f; b.userData[1].rotation.z = -f; });
       W.clouds.children.forEach((c, i) => { c.position.x += dt * (0.4 + (i % 3) * 0.15); if (c.position.x > 70) c.position.x = -70; });
       scene.userData.signs?.forEach((s) => (s.userData.bill.rotation.y = Math.sin(t * 0.8 + s.position.x) * 0.08));
@@ -746,6 +851,7 @@ export function createWorld(cv, id, hooks) {
       if (P.id === "molen") { const n = grains.ps.filter((p) => /^#(a9|93|b8)/.test(p.c) && Math.abs(p.x - MOLD.x) < MOLD.w / 2 && Math.abs(p.z - MOLD.z) < MOLD.d / 2).length; hud = "Semen: " + n + " · sisa " + P.st.left; }
       if (P === crane) hud = crane.st.hold >= 0 ? "Balok terangkat! Tekan 🪝 untuk lepas" : "Menara tertinggi: " + info.tall.toFixed(1) + " m";
       if (AUTO.on) hud = "🤖 " + AUTO.msg;
+      if (cmsg.t > 0) { cmsg.t -= dt; hud = cmsg.s; }
       const sk = P.st || {}, cur = P === crane ? [sk.yaw, sk.rad, sk.len, sk.hold] : P.id === "eks" ? [sk.b1, sk.b2, sk.b3, sk.sw] : P.id === "truk" ? [sk.tilt] : P.id === "bul" ? [sk.bl] : []; let hy = 0; if (P._pa && dt > 0) for (let i = 0; i < cur.length; i++) hy += Math.abs((cur[i] || 0) - (P._pa[i] || 0)); P._pa = cur.map((v) => v || 0); hy = clamp(hy / Math.max(dt, 1e-3) / 1.1, 0, 1);
       const snd = { id: P.id, sp: P === crane ? 0 : P.speed || 0, max: SPEC[P.id]?.max || 3, thr: Math.abs(inp.y || 0), st: Math.abs(inp.x || 0), act: P === crane ? clamp(hy * 1.5, 0, 1) : hy, dig: !!P.digging, pour: P.id === "truk" ? (info.underSilo && (P.load || 0) < 110 ? 1 : sk.tilt > 0.3 && (P.load || 0) > 4 ? clamp((sk.tilt - 0.25) * 2, 0, 1) : 0) : P.pouring ? 1 : 0, spin: P.id === "molen" ? sk.spin || 0 : 0, load: P.load || 0 };
       return { snd, moving, hud, auto: AUTO.on, stars, total: W.stars.length, map: { goal: P.id === "truk" && info.goal ? [info.goal.x, info.goal.z] : null, me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
@@ -759,6 +865,6 @@ export function createWorld(cv, id, hooks) {
     zones: { QUARRY, SITE, ROAD, MOLD, DUMP, RAMP, SILO },
     dispose() { ro.disconnect(); renderer.dispose(); },
   };
-  globalThis.__ab.api = api; globalThis.__ab.DG = DG; globalThis.__ab.statics = statics; globalThis.__ab.groundH = groundH; return api;
+  globalThis.__ab.api = api; globalThis.__ab.DG = DG; globalThis.__ab.statics = statics; globalThis.__ab.groundH = groundH; globalThis.__ab.props = props; globalThis.__ab.workers = W.workers; globalThis.__ab.trees = trees; globalThis.__ab.cmsg = cmsg; globalThis.__ab.place = place; globalThis.__ab.hooks = hooks; return api;
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

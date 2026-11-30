@@ -321,7 +321,7 @@
     if (touch) try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape").catch(() => {})).catch(() => {}); } catch (e) {}
     say("ab_" + v.id);
     let world = null, raf, played = 0, praised = false, stars = 0;
-    const hooks = { lowq: () => toast("🪶 Grafis diringankan supaya lancar"), horn, bump: (sp) => { tone([[120, 0.12, 60]], "square", 0.12); navigator.vibrate?.(Math.min(80, 20 + sp * 8)); }, grab: () => tone([[700, 0.08], [900, 0.08]], "square", 0.1), clack: () => tone([[300, 0.1]], "square", 0.1), miss: () => tone([[200, 0.08]], "sine", 0.08),
+    const hooks = { lowq: () => toast("🪶 Grafis diringankan supaya lancar"), horn, crash: (k, pw) => { try { sndCtx()?.crash(k, pw); } catch (e) {} navigator.vibrate?.(Math.round(15 + 70 * Math.min(1, pw || 0.3))); }, bump: (sp) => { tone([[120, 0.12, 60]], "square", 0.12); navigator.vibrate?.(Math.min(80, 20 + sp * 8)); }, grab: () => tone([[700, 0.08], [900, 0.08]], "square", 0.1), clack: () => tone([[300, 0.1]], "square", 0.1), miss: () => tone([[200, 0.08]], "sine", 0.08),
       star: (n, tot) => { stars = n; sfx.ding(); ST.coins = (ST.coins || 0) + 1; save?.(); if (n === tot) { sfx.fanfare(); say("ab_yey"); } } };
     import("./abworld.js").then((m) => { try { world = m.createWorld(cv, v.id, hooks); } catch (e) { console.error(e); stop(); playAB(v); } }).catch((e) => { console.error(e); stop(); playAB(v); });
     const mctx = map.getContext("2d");

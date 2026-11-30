@@ -154,6 +154,40 @@
       try { a.master.gain.cancelScheduledValues(ctx.currentTime); a.master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05); } catch (e) {}
       setTimeout(() => { for (const s of a.srcs) { try { s.stop(); } catch (e) {} } try { a.master.disconnect(); } catch (e) {} }, 400);
     }
-    return { start, update, horn, stop, get on() { return on; }, _S: S };
+
+    // ---- benturan: dibuat per kejadian (kind: wall tree veh cone tong sign worker; p: 0..1 kekuatan) ----
+    let _nz = null, _lastCr = 0;
+    function crash(kind, p) {
+      const now = ctx.currentTime; if (now - _lastCr < 0.06) return; _lastCr = now;
+      p = clamp(p == null ? 0.5 : p, 0.08, 1);
+      if (!_nz) { const d = new Float32Array(Math.floor(sr * 0.8)); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; _nz = mk(d.length, d); }
+      const t = now + 0.005, mast = ctx.createGain(); mast.gain.value = 0.55 + 0.45 * p; mast.connect(out);
+      const env = (g, a, pk, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, pk), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); };
+      const noise = (f, q, type, pk, dec, a = 0.004) => { const s = ctx.createBufferSource(); s.buffer = _nz; s.playbackRate.value = 0.8 + rnd() * 0.4; const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ctx.createGain(); env(g, a, pk, dec); s.connect(b); b.connect(g); g.connect(mast); s.start(t, rnd() * 0.3, dec + a + 0.05); };
+      const tonal = (f0, f1, type, pk, dec, a = 0.003) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dec); const g = ctx.createGain(); env(g, a, pk, dec); o.connect(g); g.connect(mast); o.start(t); o.stop(t + dec + a + 0.05); };
+      if (kind === "veh") { // dentang logam berat
+        noise(1800, 0.8, "bandpass", 0.5 * p, 0.12); noise(300, 0.7, "lowpass", 0.7 * p, 0.25);
+        for (const f of [196, 311, 487, 733]) tonal(f * (0.97 + rnd() * 0.06), f * 0.99, "square", 0.07 * p, 0.35 + p * 0.3);
+        tonal(70, 40, "sine", 0.9 * p, 0.3);
+      } else if (kind === "tong") { // tong logam kosong: bong
+        tonal(150, 120, "sine", 0.8 * p, 0.55); tonal(228, 200, "triangle", 0.4 * p, 0.4); tonal(410, 380, "sine", 0.18 * p, 0.25);
+        noise(2400, 1.2, "bandpass", 0.3 * p, 0.08);
+      } else if (kind === "cone") { // plastik berongga: tok
+        tonal(520, 300, "triangle", 0.6 * p, 0.09); noise(1500, 1, "bandpass", 0.4 * p, 0.07); tonal(180, 140, "sine", 0.3 * p, 0.12);
+      } else if (kind === "sign") { // papan seng bergetar
+        noise(3200, 2, "bandpass", 0.4 * p, 0.5, 0.002);
+        for (const f of [440, 660, 1010, 1520]) tonal(f * (0.98 + rnd() * 0.04), f * 0.97, "sawtooth", 0.05 * p, 0.45);
+        tonal(90, 55, "sine", 0.5 * p, 0.2);
+      } else if (kind === "tree") { // daun gemerisik + batang berdebum
+        noise(2800, 0.6, "highpass", 0.45 * p, 0.55, 0.03); noise(900, 0.5, "bandpass", 0.3 * p, 0.35, 0.02); tonal(95, 55, "sine", 0.8 * p, 0.22);
+      } else if (kind === "worker") { // lucu dan ramah anak: boing + bonk, tanpa suara kesakitan
+        tonal(240, 760, "sine", 0.45, 0.28, 0.01); tonal(120, 70, "sine", 0.5 * p, 0.15); noise(700, 1, "bandpass", 0.25 * p, 0.06);
+        const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(900, t + 0.3); o.frequency.exponentialRampToValueAtTime(380, t + 0.62); const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t + 0.3); g.gain.exponentialRampToValueAtTime(0.18, t + 0.34); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.62); o.connect(g); g.connect(mast); o.start(t + 0.3); o.stop(t + 0.7);
+      } else { // wall: bentur tumpul + debu
+        tonal(110, 45, "sine", 1.0 * p, 0.32); noise(500, 0.7, "lowpass", 0.8 * p, 0.22); noise(2200, 0.7, "bandpass", 0.15 * p, 0.1);
+      }
+      setTimeout(() => { try { mast.disconnect(); } catch (e) {} }, 2000);
+    }
+    return { start, update, horn, crash, stop, get on() { return on; }, _S: S };
   };
 })();
