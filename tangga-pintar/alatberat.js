@@ -272,7 +272,7 @@
   };
 
   const ACT = {
-    eks: [["⬆️", "Lengan naik", "a1-"], ["⬇️", "Lengan turun", "a1+"], ["↗️", "Julurkan", "a2+"], ["↙️", "Tarik", "a2-"], ["🥄", "Ambil", "a3+"], ["🫗", "Buang", "a3-"]],
+    eks: [["↗️", "Julurkan", "a2+"], ["↙️", "Tarik", "a2-"], ["🥄", "Ambil", "a3+"], ["🫗", "Buang", "a3-"]],
     truk: [["⬆️", "Bak naik", "U"], ["⬇️", "Bak turun", "D"]],
     bul: [["⬆️", "Pisau naik", "U"], ["⬇️", "Pisau turun", "D"]],
     stoom: [["📯", "Klakson", "H"]],
@@ -307,25 +307,25 @@
     addEventListener("keydown", kd); addEventListener("keyup", ku);
     let zi = 0; const zooms = [1, 0.7, 1.45]; const zoomBtn = h("button", { class: "round wzoom", title: "Kamera", onclick: () => { zi = (zi + 1) % 3; world?.setZoom(zooms[zi]); sfx.tap(); } }, "🎥");
     const top = h("div", { class: "top" }, h("button", { class: "round", onclick: () => { stop(); sfx.tap(); screenProyek(); } }, "⬅️"), h("b", { style: "font-family:Baloo;font-size:22px" }, v.nm), h("div", { style: "display:flex;gap:8px" }, zoomBtn, h("button", { class: "round", title: "Klakson", onclick: horn }, "📯")));
-    let tok;
-    if (!touch) {
-      // PC: tombol di bawah + keyboard
-      const pad = h("div", { class: "wpadL" }); makeStick(pad, "", joy, false);
-      tok = mount(top, h("div", { class: "stage wstage" }, h("div", { class: "wwrap" }, cv, hud, starEl, map, h("div", { class: "wtip" }, v.id === "eks" ? "WASD: jalan · I/K: lengan · J/L: julur · U/O: sendok" : "WASD / panah: jalan · Q/E: angkat-turun · Spasi")), h("div", { class: "wpad" }, pad, h("div", { class: "wbtns" }, ACT[v.id].map((x) => mkBtn(x))))));
-    } else {
-      // HP / TABLET: layar penuh, kontrol melayang di atas gambar
-      // kiri: area setir (jari di mana saja → joystick muncul). kanan: tombol besar, atau joystick lengan untuk ekskavator.
-      const left = h("div", { class: "tzone tleft" }, h("div", { class: "tlabel" }, v.id === "crane" ? "Geser: putar crane" : "Geser untuk jalan"));
-      makeStick(left, "float", joy, true);
-      let right;
-      if (v.id === "eks") {
-        const rz = h("div", { class: "tzone tarm" }, h("div", { class: "tlabel" }, "Geser: gerak lengan")); makeStick(rz, "float arm", arm, true);
-        right = h("div", { class: "tright" }, rz, h("div", { class: "tcol" }, mkBtn(["🥄", "Ambil", "a3+"], "tbtn"), mkBtn(["🫗", "Buang", "a3-"], "tbtn")));
-      } else right = h("div", { class: "tright" }, h("div", { class: "tcol" }, ACT[v.id].map((x) => mkBtn(x, "tbtn"))));
-      const rot = h("div", { class: "trot" }, "📱↻ Putar HP mendatar biar lebih seru");
-      tok = mount(h("div", { class: "wfull " + dev }, cv, top, hud, starEl, map, left, right, dev === "hp" ? rot : ""));
-      try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape").catch(() => {})).catch(() => {}); } catch (e) {}
-    }
+    // tombol autopilot: memperagakan cara kerja terbaik langkah demi langkah
+    let auto = false; const autoBtn = h("button", { class: "wauto", onclick: () => { auto = !auto; world?.setAuto(auto); autoBtn.classList.toggle("on", auto); autoBtn.innerHTML = auto ? "✋ Main sendiri" : "🤖 Lihat caranya"; root.classList.toggle("autoing", auto); sfx.tap(); } }, "🤖 Lihat caranya");
+    const keyCap = (t) => h("i", { class: "kc" }, t);
+    // satu tata letak layar penuh untuk semua perangkat; ukuran & petunjuk menyesuaikan
+    const left = h("div", { class: "tzone tleft" }, h("div", { class: "tlabel" }, touch ? (v.id === "crane" ? "Geser: putar crane" : "Geser untuk jalan") : (v.id === "crane" ? "Seret / panah: putar crane" : "Seret mouse / W A S D: jalan")));
+    makeStick(left, "float", joy, true);
+    const btnKeys = "1234";
+    const mk = (x, n) => { const b = mkBtn(x, "tbtn"); if (!touch) b.append(keyCap(btnKeys[n])); return b; };
+    let right;
+    if (v.id === "eks") {
+      const rz = h("div", { class: "tzone tarm" }, h("div", { class: "tlabel" }, touch ? "Geser: putar badan & lengan" : "Seret / ← → ↑ ↓: badan & lengan")); makeStick(rz, "float arm", arm, true);
+      right = h("div", { class: "tright" }, rz, h("div", { class: "tcol" }, ACT.eks.map(mk)));
+    } else right = h("div", { class: "tright" }, h("div", { class: "tcol" }, ACT[v.id].map(mk)));
+    const rot = h("div", { class: "trot" }, "📱↻ Putar HP mendatar biar lebih seru");
+    const legend = touch ? "" : h("div", { class: "wlegend" }, v.id === "eks" ? "W A S D jalan · ← → putar badan · ↑ ↓ lengan · 1-4 tombol" : v.id === "crane" ? "A D putar · W S troli · 1-3 tombol" : "W A S D / panah: jalan · 1-" + ACT[v.id].length + " tombol");
+    top.lastChild.prepend(autoBtn);
+    const root = h("div", { class: "wfull " + dev }, cv, top, hud, starEl, map, left, right, dev === "hp" ? rot : "", legend);
+    const tok = mount(root);
+    if (touch) try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape").catch(() => {})).catch(() => {}); } catch (e) {}
     say("ab_" + v.id);
     let world = null, raf, played = 0, praised = false, stars = 0;
     const hooks = { horn, bump: (sp) => { tone([[120, 0.12, 60]], "square", 0.12); navigator.vibrate?.(Math.min(80, 20 + sp * 8)); }, grab: () => tone([[700, 0.08], [900, 0.08]], "square", 0.1), clack: () => tone([[300, 0.1]], "square", 0.1), miss: () => tone([[200, 0.08]], "sine", 0.08),
@@ -345,10 +345,13 @@
     function frame() {
       if (screenToken !== tok) return stop();
       if (world) {
-        const ix = joy.x + (kb.arrowright || kb.d ? 1 : 0) - (kb.arrowleft || kb.a ? 1 : 0), iy = joy.y + (kb.arrowup || kb.w ? 1 : 0) - (kb.arrowdown || kb.s ? 1 : 0);
-        const k2 = { ...keys, arm: { x: arm.x + (kb.l ? 1 : 0) - (kb.j ? 1 : 0), y: arm.y + (kb.i ? 1 : 0) - (kb.k ? 1 : 0) }, "a3+": keys["a3+"] || kb.u, "a3-": keys["a3-"] || kb.o, G: keys.G || kb[" "], U: keys.U || kb.q, D: keys.D || kb.e, S: keys.S || kb.q, P: keys.P || kb[" "], H: keys.H || kb.h };
+        const eks = v.id === "eks";
+        const ix = joy.x + (kb.d || (!eks && kb.arrowright) ? 1 : 0) - (kb.a || (!eks && kb.arrowleft) ? 1 : 0), iy = joy.y + (kb.w || (!eks && kb.arrowup) ? 1 : 0) - (kb.s || (!eks && kb.arrowdown) ? 1 : 0);
+        const k2 = { ...keys, arm: { x: arm.x + (eks && kb.arrowright ? 1 : 0) - (eks && kb.arrowleft ? 1 : 0), y: arm.y + (eks && kb.arrowup ? 1 : 0) - (eks && kb.arrowdown ? 1 : 0) } };
+        ACT[v.id].forEach(([, , key], n) => { if (kb[btnKeys[n]]) k2[key] = true; });
+        if (kb.h) k2.H = true; if (kb[" "] && v.id === "crane") k2.G = true;
         const r = world.frame({ x: Math.max(-1, Math.min(1, ix)), y: Math.max(-1, Math.min(1, iy)) }, k2);
-        engine(r.moving, v.id === "stoom" ? 0.8 : 1.1); hud.textContent = r.hud; starEl.textContent = `⭐ ${r.stars}/${r.total}`; drawMap(r.map);
+        engine(r.moving, v.id === "stoom" ? 0.8 : 1.1); hud.textContent = r.hud; hud.classList.toggle("autoh", !!r.auto); starEl.textContent = `⭐ ${r.stars}/${r.total}`; drawMap(r.map);
         if (r.moving) played++; if (played > 900 && !praised) { praised = true; sfx.fanfare(); say("ab_yey"); ST.coins = (ST.coins || 0) + 5; save?.(); }
       }
       raf = requestAnimationFrame(frame);
@@ -434,6 +437,17 @@
 @media (max-width:600px){.joy{width:118px;height:118px}.knob{width:52px;height:52px}.wwrap{height:52vh}.wbtns .abbtn{width:70px;height:66px}.wbtns .abbtn span{font-size:24px}}
 @media (max-width:600px){.abgrid{grid-template-columns:repeat(2,1fr)}.abbtn{width:78px;height:74px}.abbtn span{font-size:26px}}`;
   css.textContent += `
+.wauto{height:46px;padding:0 14px;border-radius:23px;background:#9B8AF2;color:#fff;border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);font:800 15px Nunito;white-space:nowrap}
+.wauto.on{background:#3DBE8B}
+.wfull.autoing .tleft,.wfull.autoing .tright{opacity:.25;pointer-events:none}
+.abhud.autoh{background:#2B3A67ee;color:#fff;font-size:16px!important;left:50%!important;transform:translateX(-50%)!important;top:auto!important;bottom:calc(20px + env(safe-area-inset-bottom))!important;max-width:92vw!important;white-space:normal;text-align:center;z-index:5}
+.kc{position:absolute;top:-6px;right:-6px;font:800 12px Nunito;font-style:normal;background:#fff;border:2px solid var(--navy);border-radius:7px;padding:0 6px;color:var(--navy)}
+.tbtn{position:relative}
+.wlegend{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#fffe;border:3px solid var(--navy);border-radius:14px;padding:4px 14px;font:800 14px Nunito;color:var(--navy);z-index:2;pointer-events:none;white-space:nowrap}
+.wfull.autoing .wlegend{display:none}
+.wfull.pc .tbtn{width:92px;height:92px}.wfull.pc .joy{width:160px;height:160px}.wfull.pc .tleft{width:40%;height:55%}.wfull.pc .tright{padding-bottom:56px}.wfull.pc .tlabel{bottom:60px}.wfull.pc .joy.float{bottom:90px}
+@media (max-width:600px){.wauto{height:40px;font-size:13px;padding:0 10px}}
+
 .wpadL{position:relative;flex:none}
 .wfull{position:fixed;inset:0;z-index:50;background:#9FD8F7;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .wfull .wcv{position:absolute;inset:0;width:100%;height:100%}

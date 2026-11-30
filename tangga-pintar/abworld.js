@@ -2,9 +2,13 @@
 import * as THREE from "./vendor/three.module.min.js";
 import { RoundedBoxGeometry } from "./vendor/RoundedBoxGeometry.js";
 
-const C = { yel: 0xffc94a, ora: 0xff8a3d, grn: 0x3dbe8b, sky: 0x7ec8f2, pink: 0xf28ab2, vio: 0x9b8af2, navy: 0x2b3a67, dark: 0x3a3f55, steel: 0x8c93a8, glass: 0xbfe6fb, white: 0xffffff };
+const C = { yel: 0xf2b10c, ora: 0xff8a3d, grn: 0x3dbe8b, sky: 0x7ec8f2, pink: 0xf28ab2, vio: 0x9b8af2, navy: 0x2b3a67, dark: 0x3a3f55, steel: 0x8c93a8, glass: 0xbfe6fb, white: 0xffffff };
 const mats = {};
-const M = (c, o = {}) => mats[c + JSON.stringify(o)] || (mats[c + JSON.stringify(o)] = new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.55, metalness: o.m ?? 0.05, transparent: o.t != null, opacity: o.t ?? 1, emissive: o.e ?? 0, emissiveIntensity: o.ei ?? 0, side: o.ds ? THREE.DoubleSide : THREE.FrontSide }));
+// tekstur prosedural (noise) supaya tanah, rumput, cat terlihat nyata, bukan plastik
+function noiseTex(base, var1, n = 256, rep = 8, spots = 0) { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"); x.fillStyle = base; x.fillRect(0, 0, n, n); const d = x.getImageData(0, 0, n, n); for (let i = 0; i < d.data.length; i += 4) { const v = (Math.random() - 0.5) * var1; d.data[i] += v; d.data[i + 1] += v; d.data[i + 2] += v * 0.8; } x.putImageData(d, 0, 0); for (let i = 0; i < spots; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? "60,40,20" : "255,255,255"},${Math.random() * 0.08})`; x.beginPath(); x.arc(Math.random() * n, Math.random() * n, 2 + Math.random() * 14, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const TEX = {};
+function texMat(key, base, v, rep, spots, o = {}) { return TEX[key] || (TEX[key] = new THREE.MeshStandardMaterial({ map: noiseTex(base, v, 256, rep, spots), roughness: o.r ?? 0.95, metalness: 0 })); }
+const M = (c, o = {}) => mats[c + JSON.stringify(o)] || (mats[c + JSON.stringify(o)] = new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.5, metalness: o.m ?? 0.12, transparent: o.t != null, opacity: o.t ?? 1, emissive: o.e ?? 0, emissiveIntensity: o.ei ?? 0, side: o.ds ? THREE.DoubleSide : THREE.FrontSide }));
 function box(w, h, d, c, r = 0.06, o) { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.2, h / 2.2, d / 2.2)), M(c, o)); m.castShadow = m.receiveShadow = true; return m; }
 function cyl(r, l, c, s = 20, o) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, s), M(c, o)); m.castShadow = m.receiveShadow = true; return m; }
 function sph(r, c, o) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), M(c, o)); m.castShadow = true; m.receiveShadow = true; return m; }
@@ -186,16 +190,16 @@ function buildWorld(scene) {
   const W = { statics: [], stars: [] };
   const sky = document.createElement("canvas"); sky.width = 2; sky.height = 256; const g = sky.getContext("2d"); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#6fc3f4"); gr.addColorStop(0.55, "#c9ecfc"); gr.addColorStop(1, "#f6fcff"); g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
   const st = new THREE.CanvasTexture(sky); st.colorSpace = THREE.SRGBColorSpace; scene.background = st; scene.fog = new THREE.Fog(0xd8f0fc, 35, 95);
-  scene.add(new THREE.HemisphereLight(0xeef8ff, 0xa58459, 1.3));
-  const sun = new THREE.DirectionalLight(0xfff0d4, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 70 }); sun.shadow.bias = -0.0006; scene.add(sun); scene.add(sun.target); W.sun = sun;
+  scene.add(new THREE.HemisphereLight(0xdcefff, 0x8a7350, 1.15));
+  const sun = new THREE.DirectionalLight(0xfff0d4, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 70 }); sun.shadow.bias = -0.0006; scene.add(sun); scene.add(sun.target); W.sun = sun;
   // pulau
-  const grass = new THREE.Mesh(new THREE.CylinderGeometry(R_ISLAND, R_ISLAND - 1, 1.2, 72), M(0x95d47e, { r: 0.95 })); grass.position.y = -0.6; grass.receiveShadow = true; scene.add(grass);
+  const grass = new THREE.Mesh(new THREE.CylinderGeometry(R_ISLAND, R_ISLAND - 1, 1.2, 72), texMat("grass", "#7fb862", 38, 40, 900)); grass.position.y = -0.6; grass.receiveShadow = true; scene.add(grass);
   const cliff = new THREE.Mesh(new THREE.ConeGeometry(R_ISLAND - 1, 16, 48), M(0x9b7a52, { r: 1 })); cliff.rotation.x = Math.PI; cliff.position.y = -9.2; scene.add(cliff);
-  const patch = (x, z, r, c, sx = 1) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), M(c, { r: 1 })); m.rotation.x = -Math.PI / 2; m.scale.x = sx; at(m, x, 0.012, z); m.receiveShadow = true; scene.add(m); return m; };
+  const patch = (x, z, r, c, sx = 1) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), texMat("p" + c, "#" + c.toString(16).padStart(6, "0"), 34, Math.round(r / 1.5), 500)); m.rotation.x = -Math.PI / 2; m.scale.x = sx; at(m, x, 0.012, z); m.receiveShadow = true; scene.add(m); return m; };
   patch(QUARRY.x, QUARRY.z, 10, 0xd9b27a, 1.3); patch(SITE.x, SITE.z, 9, 0xc9a374, 1.2); patch(MOLD.x, MOLD.z, 5, 0xc9b79a);
   const ring = new THREE.Mesh(new THREE.RingGeometry(DUMP.r - 0.25, DUMP.r, 48), M(C.ora, { e: C.ora, ei: 0.4 })); ring.rotation.x = -Math.PI / 2; at(ring, DUMP.x, 0.03, DUMP.z); scene.add(ring); patch(DUMP.x, DUMP.z, DUMP.r - 0.25, 0xe8c99a);
   // jalan tanah utama (lingkar)
-  const lane = new THREE.Mesh(new THREE.RingGeometry(27, 31, 80), M(0xd8b98a, { r: 1 })); lane.rotation.x = -Math.PI / 2; lane.position.y = 0.01; lane.receiveShadow = true; scene.add(lane);
+  const lane = new THREE.Mesh(new THREE.RingGeometry(27, 31, 80), texMat("lane", "#c9a878", 30, 30, 1200)); lane.rotation.x = -Math.PI / 2; lane.position.y = 0.01; lane.receiveShadow = true; scene.add(lane);
   // jalan gilas
   roadH = new Float32Array((ROAD.x1 - ROAD.x0) * ROAD.w); for (let i = 0; i < roadH.length; i++) roadH[i] = 0.06 + Math.abs(Math.sin(i * 1.37)) * 0.22 + Math.random() * 0.05;
   W.road = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M(0xffffff, { r: 0.95 }), roadH.length); W.road.receiveShadow = true; W.road.castShadow = true; scene.add(W.road);
@@ -327,7 +331,7 @@ export function createWorld(cv, id, hooks) {
   const crane = buildCrane(scene);
   const blocks = []; const bcols = [C.pink, C.sky, C.ora, C.grn, C.vio, C.yel];
   for (let i = 0; i < 6; i++) { const w = 1.0 + (i % 3) * 0.4, hh = 0.6 + (i % 2) * 0.5; const m = box(w, hh, 1.0, bcols[i], 0.08); scene.add(m); blocks.push({ m, x: SITE.x + 6 + (i % 3) * 1.8, z: SITE.z + 2 + Math.floor(i / 3) * 1.6, y: 0, w, h: hh, d: 1.0, vy: 0 }); }
-  const P = id === "crane" ? crane : veh[id];
+  const P = id === "crane" ? crane : veh[id]; globalThis.__ab = { P, AUTO: null };
   function place(P) { const y = Math.max(groundH(P.x + Math.cos(P.yaw) * 1.2, P.z - Math.sin(P.yaw) * 1.2), groundH(P.x - Math.cos(P.yaw) * 1.2, P.z + Math.sin(P.yaw) * 1.2)); const yf = groundH(P.x + Math.cos(P.yaw) * 1.3, P.z - Math.sin(P.yaw) * 1.3), yb = groundH(P.x - Math.cos(P.yaw) * 1.3, P.z + Math.sin(P.yaw) * 1.3); P.y = (yf + yb) / 2; P.pitch = Math.atan2(yf - yb, 2.6); const sx = Math.sin(P.yaw) * 0.8, sz = Math.cos(P.yaw) * 0.8; const yl = groundH(P.x - sx, P.z - sz), yr = groundH(P.x + sx, P.z + sz); P.groll = Math.atan2(yr - yl, 1.6); P.g.position.set(P.x, P.y + (P.sy || 0), P.z); P.g.rotation.set(0, P.yaw, 0); P.g.rotateZ(P.pitch + (P.sp || 0)); P.g.rotateX(P.groll + (P.sr || 0)); }
   // statis: kendaraan parkir jadi penghalang
   const statics = W.statics;
@@ -385,16 +389,18 @@ export function createWorld(cv, id, hooks) {
       const arm = k.arm || { x: 0, y: 0 };
       // hidrolik: kecepatan lengan naik halus (bukan langsung), lengan bergetar sedikit saat berhenti
       s.v1 = (s.v1 || 0) + (((a("a1-") - a("a1+")) + arm.y) * 0.8 - (s.v1 || 0)) * Math.min(1, dt * 5);
-      s.v2 = (s.v2 || 0) + (((a("a2+") - a("a2-")) + arm.x) * 0.9 - (s.v2 || 0)) * Math.min(1, dt * 5);
+      s.v2 = (s.v2 || 0) + (((a("a2+") - a("a2-")) + (arm.s || 0)) * 0.9 - (s.v2 || 0)) * Math.min(1, dt * 5);
+      // putar badan (swing) — seperti ekskavator asli, badan atas berputar di atas rantai
+      s.vs = (s.vs || 0) + ((-(arm.x || 0) + a("sL") - a("sR")) * 0.9 - (s.vs || 0)) * Math.min(1, dt * 3); s.sw = (s.sw || 0) + s.vs * dt; P.up.rotation.y = s.sw;
       s.b1 = clamp(s.b1 + s.v1 * dt, -0.35, 1.05);
       s.b2 = clamp(s.b2 + s.v2 * dt, -2.5, -0.5);
-      s.b3 = clamp(s.b3 + (a("a3+") - a("a3-")) * dt * 1.4, -0.6, 2.4);
+      s.b3 = clamp(s.b3 + ((a("a3+") - a("a3-")) + (arm.b || 0)) * dt * 1.4, -0.6, 2.4);
       P.boom.rotation.z = s.b1; P.stick.rotation.z = s.b2; P.bkt.rotation.z = s.b3 - 0.0;
       // jangan menembus tanah
       P.g.updateMatrixWorld(true); P.bkt.getWorldPosition(v3); if (v3.y < groundH(v3.x, v3.z) + 0.15) { s.b1 += 0.02; P.boom.rotation.z = s.b1; }
       // bantu menyendok: saat sendok rendah & menggenggam, tarik butiran dekat ke dalam sendok
-      if (k["a3+"]) { P.bkt.updateMatrixWorld(true); const inv = P.bkt.matrixWorld.clone().invert(); const lp = new THREE.Vector3(); let n = 0; for (const p of grains.ps) { lp.set(p.x, p.y, p.z).applyMatrix4(inv); if (lp.x > -0.1 && lp.x < 1.2 && lp.y > -0.4 && lp.y < 0.9 && Math.abs(lp.z) < 0.6 && n < 3) { lp.set(0.35 + (Math.random() - 0.5) * 0.3, 0.25 + Math.random() * 0.15, (Math.random() - 0.5) * 0.5).applyMatrix4(P.bkt.matrixWorld); p.x += (lp.x - p.x) * 0.3; p.y += (lp.y - p.y) * 0.3; p.z += (lp.z - p.z) * 0.3; n++; } } }
-      return k["a1-"] || k["a1+"] || k["a2-"] || k["a2+"] || k["a3-"] || k["a3+"] || Math.abs(arm.x) + Math.abs(arm.y) > 0.1;
+      if (k["a3+"] || (arm.b || 0) > 0.2) { P.bkt.updateMatrixWorld(true); const inv = P.bkt.matrixWorld.clone().invert(); const lp = new THREE.Vector3(); let n = 0; for (const p of grains.ps) { lp.set(p.x, p.y, p.z).applyMatrix4(inv); if (lp.x > -0.1 && lp.x < 1.2 && lp.y > -0.4 && lp.y < 0.9 && Math.abs(lp.z) < 0.6 && n < 3) { lp.set(0.35 + (Math.random() - 0.5) * 0.3, 0.25 + Math.random() * 0.15, (Math.random() - 0.5) * 0.5).applyMatrix4(P.bkt.matrixWorld); p.x += (lp.x - p.x) * 0.3; p.y += (lp.y - p.y) * 0.3; p.z += (lp.z - p.z) * 0.3; n++; } } }
+      return k["a1-"] || k["a1+"] || k["a2-"] || k["a2+"] || k["a3-"] || k["a3+"] || Math.abs(arm.x) + Math.abs(arm.y) + Math.abs(arm.s || 0) + Math.abs(arm.b || 0) + Math.abs(s.vs) > 0.1;
     }
     if (P.id === "truk") { s.tv = (s.tv || 0) + ((a("U") * 0.55 - a("D") * 0.9) - (s.tv || 0)) * Math.min(1, dt * 4); s.tilt = clamp(s.tilt + s.tv * dt, 0, 0.95); if (s.tilt === 0) s.tv = 0; P.bed.rotation.z = s.tilt; P.gate.rotation.z = -clamp((s.tilt - 0.12) * 2.2, 0, 1.2); P.gateM.userData.col = s.tilt > 0.18 ? null : [0.06, 0.45, 0.85]; P.piston.scale.y = 0.4 + s.tilt * 1.8; P.piston.rotation.z = -0.5 + s.tilt * 0.4; return k.U || k.D; }
     if (P.id === "bul") { s.bl = clamp(s.bl + (a("U") - a("D")) * dt * 0.8, 0, 0.7); P.blade.position.y = s.bl; P.blade.rotation.z = -s.bl * 0.25; P.rip.rotation.z = s.bl * 0.4; return k.U || k.D; }
@@ -409,6 +415,110 @@ export function createWorld(cv, id, hooks) {
       return false;
     }
     return false;
+  }
+
+
+  /* ===== AUTOPILOT: memperagakan cara kerja terbaik (berdasarkan panduan operator Cat, Volvo CE, John Deere, MSHA, NAPA) ===== */
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function steerTo(Q, tx, tz, rev = false, spd = 1, stopAt = 0.8) {
+    const dx = tx - Q.x, dz = tz - Q.z, d = Math.hypot(dx, dz); let want = Math.atan2(-dz, dx); if (rev) want = wrap(want + Math.PI);
+    const err = wrap(want - Q.yaw), tracked = Q.id === "eks" || Q.id === "bul";
+    let x = clamp(-err * 2.2, -1, 1); if (rev && !tracked) x = -x;
+    let y = d < stopAt ? 0 : (Math.abs(err) > (tracked ? 0.5 : 1.3) ? (tracked ? 0 : 0.35) : 1) * clamp(d / 5, 0.3, 1) * spd; if (rev) y = -y;
+    return { x, y, d, err };
+  }
+  const AUTO = { on: false, st: 0, t: 0, msg: "" }; globalThis.__ab.AUTO = AUTO;
+  function autoReset() { AUTO.st = 0; AUTO.t = 0; AUTO.cnt = 0; AUTO.lane = 0; }
+  function setAuto(on) {
+    AUTO.on = on; autoReset();
+    // alat lain diparkir rapi di pinggir supaya jalur kerja bebas (seperti di proyek sungguhan)
+    if (on && P.id !== "eks") { let i = 0; for (const o of Object.values(veh)) if (o !== P && !(P === crane)) { o.x = -33; o.z = -8 + i * 5; o.yaw = 0; o.speed = 0; place(o); i++; } }
+    if (on && P.id === "eks") { /* truk diparkir di samping, sejajar, kabin menghadap kabin (cara muat paling cepat: putar ±90°) */ }
+    if (on && P.id === "truk") { const T = veh.truk; let n = 0; T.g.updateMatrixWorld(true); for (let i = 0; i < 70; i++) { v3.set(0.3 + (i % 7) * 0.33, 0.35 + Math.floor(i / 35) * 0.3, -0.6 + (Math.floor(i / 7) % 5) * 0.3).applyMatrix4(P.bed.matrixWorld); grains.add(v3.x, v3.y, v3.z, 0.16, ["#e9b86a", "#d9a352", "#f2c77e"][i % 3]); n++; } }
+  }
+  function autoFrame(dt) {
+    const inp = { x: 0, y: 0 }, k = {}; const A = AUTO; A.t += dt; const next = () => { A.st++; A.t = 0; };
+    if (P.id === "eks") {
+      const s = P.st, arm = (k.arm = { x: 0, y: 0, s: 0, b: 0 });
+      const to = (cur, tgt, g = 3) => clamp((tgt - cur) * g, -1, 1);
+      const pile = { x: QUARRY.x + 5, z: QUARRY.z - 4 }, T = veh.truk;
+      switch (A.st) {
+        case 0: A.msg = "1. Dekati gundukan, badan menghadap lurus ke pasir"; { const r = steerTo(P, pile.x, pile.z + 4.6, false, 0.7, 0.5); Object.assign(inp, r); if (r.d < 0.6) next(); } break;
+        case 1: A.msg = "2. Putar badan ke gundukan pasir"; { const r = steerTo(P, pile.x, pile.z, false, 0, 0); inp.x = r.x; arm.x = -to(s.sw, 0, 2); if (Math.abs(r.err) < 0.06) { next(); A.truckSet = A.truckSet || (() => { const side = P.yaw + Math.PI / 2; T.x = P.x + Math.cos(side) * 3.6 * 1 - Math.cos(P.yaw) * 0.6; T.z = P.z - Math.sin(side) * 3.6; T.yaw = P.yaw; T.speed = 0; place(T); return 1; })(); } } break;
+        case 2: A.msg = "3. Julurkan lengan, buka sendok, turunkan ke pasir"; arm.y = to(s.b1, -0.15); arm.s = to(s.b2, -0.85); arm.b = to(s.b3, -0.3); if (A.t > 2.2) next(); break;
+        case 3: A.msg = "4. Tarik lengan sambil menggenggam sendok (isi penuh)"; arm.s = to(s.b2, -2.1, 1.2); arm.b = 0.9; arm.y = to(s.b1, 0.05); if (A.t > 2.4) next(); break;
+        case 4: A.msg = "5. Angkat lengan secukupnya, jangan terlalu tinggi"; arm.y = to(s.b1, 0.75); arm.b = to(s.b3, 2.2); if (A.t > 1.3) next(); break;
+        case 5: A.msg = "6. Putar badan ±90° ke bak truk"; { arm.y = to(s.b1, 0.8); arm.s = to(s.b2, -1.5); arm.b = to(s.b3, 2.2); const want = Math.atan2(-(T.z - P.z), T.x - P.x) - P.yaw; arm.x = -to(s.sw, wrap(want), 2.5); if (Math.abs(wrap(want - s.sw)) < 0.05 && A.t > 1) next(); } break;
+        case 6: A.msg = "7. Buka sendok pelan, tuang merata di bak"; arm.b = to(s.b3, -0.5, 1.5); arm.s = to(s.b2, -1.25 - Math.sin(A.t * 2) * 0.2); if (A.t > 2.2) next(); break;
+        case 7: A.msg = "8. Putar kembali ke gundukan, sambil turunkan lengan"; arm.x = -to(s.sw, 0, 2.5); arm.y = to(s.b1, 0.1); if (Math.abs(s.sw) < 0.05 && A.t > 1) { A.cnt++; A.st = 2; A.t = 0; } break;
+      }
+    }
+    if (P.id === "truk") {
+      const s = P.st, ap = { x: DUMP.x + 9, z: DUMP.z };
+      switch (A.st) {
+        case 0: A.msg = "1. Bawa muatan ke dekat tempat buang"; { const r = steerTo(P, ap.x, ap.z, false, 0.8, 1); Object.assign(inp, r); if (r.d < 1.2) next(); } break;
+        case 1: A.msg = "2. Luruskan truk dulu, membelakangi tempat buang"; { const r = steerTo(P, ap.x + 6, ap.z, false, 0.5, 0.8); Object.assign(inp, r); if (r.d < 1) next(); } break;
+        case 2: A.msg = "3. Mundur pelan dan lurus (secepat orang jalan)"; { const r = steerTo(P, DUMP.x + 2.2, DUMP.z, true, 0.4, 0.4); Object.assign(inp, r); if (r.d < 0.5) next(); } break;
+        case 3: A.msg = "4. Berhenti perlahan, pastikan tanah datar"; if (A.t > 1) next(); break;
+        case 4: A.msg = "5. Angkat bak pelan-pelan, pasir meluncur keluar"; k.U = s.tilt < 0.9; if (A.t > 4) next(); break;
+        case 5: A.msg = "6. Tunggu bak kosong, lalu turunkan bak dulu"; k.D = s.tilt > 0; if (s.tilt <= 0.001 && A.t > 1) next(); break;
+        case 6: A.msg = "7. Baru jalan lagi: jangan jalan saat bak masih naik!"; { const r = steerTo(P, QUARRY.x + 10, QUARRY.z - 5, false, 0.8, 1.5); Object.assign(inp, r); if (r.d < 1.6) { setAuto(true); } } break;
+      }
+    }
+    if (P.id === "bul") {
+      const s = P.st, pile = { x: QUARRY.x, z: QUARRY.z }, dx = DUMP.x - pile.x, dz = DUMP.z - pile.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, off = [0, 1.6, -1.6][(A.cnt || 0) % 3], ox = -uz * off, oz = ux * off;
+      const start = { x: pile.x - ux * 4 + ox, z: pile.z - uz * 4 + oz };
+      switch (A.st) {
+        case 0: A.msg = "1. Angkat pisau, ke belakang gundukan"; k.U = s.bl < 0.5; { const r = steerTo(P, start.x, start.z, false, 0.8, 0.6); Object.assign(inp, r); if (r.d < 0.7) next(); } break;
+        case 1: A.msg = "2. Hadapkan lurus ke arah tempat buang"; { const r = steerTo(P, DUMP.x + ox, DUMP.z + oz, false, 0, 0); inp.x = r.x; if (Math.abs(r.err) < 0.05) next(); } break;
+        case 2: A.msg = "3. Turunkan pisau sampai menyentuh tanah"; k.D = s.bl > 0; if (s.bl <= 0.001) next(); break;
+        case 3: A.msg = "4. Dorong lurus pelan, muatan penuh lebih baik"; { const r = steerTo(P, DUMP.x + ox, DUMP.z + oz, false, 0.55, 2.2); Object.assign(inp, r); if (r.d < 2.4) next(); } break;
+        case 4: A.msg = "5. Sampai! Angkat pisau, lalu mundur"; k.U = s.bl < 0.4; inp.y = A.t > 0.6 ? -0.8 : 0; if (A.t > 2.4) { A.cnt = (A.cnt || 0) + 1; A.st = 0; A.t = 0; } break;
+      }
+    }
+    if (P.id === "stoom") {
+      const lanes = [-1.3, -0.45, 0.45, 1.3], lz = ROAD.z + lanes[(A.lane || 0) % 4];
+      switch (A.st) {
+        case 0: A.msg = "1. Mulai dari ujung jalan, jalur pinggir dulu"; { const r = steerTo(P, ROAD.x0 + 1, lz, false, 0.6, 1.2); Object.assign(inp, r); if (r.d < 1.3) next(); } break;
+        case 1: A.msg = "2. Luruskan di jalur"; { const r = steerTo(P, ROAD.x1, lz, false, 0, 0); inp.x = r.x; inp.y = 0.15; if (Math.abs(r.err) < 0.05) next(); } break;
+        case 2: A.msg = "3. Maju pelan & rata — makin pelan makin padat"; { const r = steerTo(P, ROAD.x1 + 1, lz, false, 0.6, 0.8); Object.assign(inp, r); if (r.d < 1) next(); } break;
+        case 3: A.msg = "4. Mundur di jalur yang sama (1 lintasan bolak-balik)"; { const r = steerTo(P, ROAD.x0 - 7, lz, true, 0.6, 0.8); Object.assign(inp, r); if (r.d < 1) { A.lane = (A.lane || 0) + 1; A.st = 1; A.t = 0; } } break;
+      }
+      A.msg += " · jalur " + (((A.lane || 0) % 4) + 1) + "/4, sedikit tumpang-tindih";
+    }
+    if (P.id === "molen") {
+      const s = P.st, ap = { x: MOLD.x + 8, z: MOLD.z };
+      switch (A.st) {
+        case 0: A.msg = "1. Drum terus berputar supaya semen tidak mengeras"; k.S = true; { const r = steerTo(P, ap.x, ap.z, false, 0.7, 1); Object.assign(inp, r); if (r.d < 1.1) next(); } break;
+        case 1: A.msg = "2. Luruskan, belakang truk menghadap cetakan"; k.S = true; { const r = steerTo(P, ap.x + 5, ap.z, false, 0.5, 0.8); Object.assign(inp, r); if (r.d < 0.9) next(); } break;
+        case 2: A.msg = "3. Mundur pelan sampai talang di atas cetakan"; k.S = true; { const r = steerTo(P, MOLD.x + 3.4, MOLD.z, true, 0.35, 0.3); Object.assign(inp, r); if (r.d < 0.35) next(); } break;
+        case 3: A.msg = "4. Tuang pelan-pelan dan merata"; k.S = true; k.P = s.left > 0; inp.y = Math.sin(A.t * 1.2) * 0.25; if (A.t > 6 || s.left <= 0) next(); break;
+        case 4: A.msg = "5. Selesai! Cetakan penuh, drum tetap berputar"; k.S = true; if (A.t > 3) { s.left = Math.max(s.left, 120); A.st = 3; A.t = 0; } break;
+      }
+    }
+    if (P === crane) {
+      const s = crane.st, base = crane.g.position, target = blocks.findIndex((b, i) => !b.done && i !== s.hold), stack = { x: SITE.x - 1.5, z: SITE.z + 3.5 };
+      const polar = (x, z) => ({ yaw: Math.atan2(-(z - base.z), x - base.x), rad: Math.hypot(x - base.x, z - base.z) });
+      const aim = (p, hookY) => { inp.x = clamp(-wrap(p.yaw - s.yaw) * 2, -1, 1); inp.y = clamp((p.rad - s.rad) * 1.2, -1, 1); const hy = 9.1 - s.len; if (hookY != null) { k.D = hy > hookY + 0.15; k.U = hy < hookY - 0.15; } return Math.abs(wrap(p.yaw - s.yaw)) < 0.03 && Math.abs(p.rad - s.rad) < 0.15; };
+      const B = blocks[A.blk ?? -1];
+      switch (A.st) {
+        case 0: A.msg = "1. Naikkan kait dulu sebelum berputar"; k.U = s.len > 2; if (s.len <= 2.05) { A.blk = target; if (target < 0) { blocks.forEach((b) => (b.done = false)); } else next(); } break;
+        case 1: A.msg = "2. Putar & geser troli tepat di atas balok"; if (aim(polar(B.x, B.z)) && A.t > 0.5 && Math.abs(s.sw) < 0.04) next(); break;
+        case 2: A.msg = "3. Turunkan kait pelan sampai menyentuh balok"; aim(polar(B.x, B.z), B.y + B.h + 0.45); if (A.t > 1 && Math.abs(9.1 - s.len - (B.y + B.h + 0.45)) < 0.2) next(); break;
+        case 3: A.msg = "4. Kaitkan balok"; k.G = A.t < 0.1; if (A.t > 0.6) next(); break;
+        case 4: A.msg = "5. Angkat lurus ke atas, jangan diayun"; k.U = s.len > 2; if (s.len <= 2.05) next(); break;
+        case 5: A.msg = "6. Putar pelan ke tempat susun, tunggu ayunan berhenti"; if (aim(polar(stack.x, stack.z)) && A.t > 1 && Math.abs(s.sw) < 0.03) next(); break;
+        case 6: { const top = Math.max(0, ...blocks.filter((b, i) => i !== s.hold && b.done).map((b) => b.y + b.h)); A.msg = "7. Turunkan pelan tepat di atas tumpukan"; aim(polar(stack.x, stack.z), top + B.h + 0.5 + 0.05); if (A.t > 1.2 && Math.abs(9.1 - s.len - (top + B.h + 0.55)) < 0.2) next(); } break;
+        case 7: A.msg = "8. Lepas balok, menara bertambah tinggi!"; k.G = A.t < 0.1; if (A.t > 0.8) { if (B) B.done = true; A.st = 0; A.t = 0; } break;
+      }
+    }
+    // kalau tersangkut: mundur sebentar sambil membanting setir, lalu coba lagi
+    if (P !== crane) {
+      if (A.back > 0) { A.back -= dt; inp.y = -A.dir * 0.8; inp.x = -A.dx; }
+      else if (Math.abs(inp.y) > 0.25 && Math.abs(P.speed) < 0.25) { A.stuck = (A.stuck || 0) + dt; if (A.stuck > 1.2) { A.back = 1.4; A.dir = Math.sign(inp.y); A.dx = inp.x >= 0 ? 1 : -1; A.stuck = 0; } }
+      else A.stuck = 0;
+    }
+    return { inp, k };
   }
 
   function craneStep(inp, k, dt) {
@@ -446,10 +556,11 @@ export function createWorld(cv, id, hooks) {
     W.flat = Math.round(flat / roadH.length * 100);
   }
 
-  return {
-    frame(inp, keys) {
-      const now = performance.now(), dt = Math.min(0.04, (now - last) / 1000); last = now; t += dt;
+  const api = {
+    frame(inp, keys, fdt) {
+      const now = performance.now(), dt = fdt || Math.min(0.04, (now - last) / 1000); last = now; t += dt;
       let moving = false, info = {};
+      if (AUTO.on) { const r = autoFrame(dt); inp = r.inp; keys = r.k; }
       if (P === crane) { info = craneStep(inp, keys, dt); moving = !!(inp.x || inp.y || keys.U || keys.D); focus.lerp(new THREE.Vector3(crane.g.position.x, 3.5, crane.g.position.z), Math.min(1, dt * 3)); }
       else {
         const m1 = drive(P, inp, dt), m2 = act(P, keys, dt); moving = m1 || m2;
@@ -487,18 +598,21 @@ export function createWorld(cv, id, hooks) {
       const yaw = baseYaw + camYaw; const want = new THREE.Vector3(focus.x + Math.cos(yaw) * dist * Math.cos(camPitch * 0.5), focus.y + height, focus.z - Math.sin(yaw) * dist * Math.cos(camPitch * 0.5));
       if (!camPos) camPos = want.clone(); camPos.lerp(want, Math.min(1, dt * 2.2)); cam.position.copy(camPos).add(new THREE.Vector3((Math.random() - 0.5) * shake * 0.2, (Math.random() - 0.5) * shake * 0.2, 0)); cam.lookAt(focus);
       W.sun.position.set(focus.x - 12, 26, focus.z + 10); W.sun.target.position.copy(focus);
-      renderer.render(scene, cam);
+      if (!fdt) renderer.render(scene, cam);
       // HUD
       let hud = "";
       if (P.id === "eks" || P.id === "truk" || P.id === "bul") { const n = grains.ps.filter((p) => Math.hypot(p.x - DUMP.x, p.z - DUMP.z) < DUMP.r).length; hud = (P.id === "truk" && P.load > 3 ? "Muatan: " + P.load + " · " : "") + "Pasir dibuang: " + n; }
       if (P.id === "stoom") hud = "Jalan halus: " + (W.flat ?? 0) + "%";
       if (P.id === "molen") { const n = grains.ps.filter((p) => /^#(a9|93|b8)/.test(p.c) && Math.abs(p.x - MOLD.x) < MOLD.w / 2 && Math.abs(p.z - MOLD.z) < MOLD.d / 2).length; hud = "Semen: " + n + " · sisa " + P.st.left; }
       if (P === crane) hud = crane.st.hold >= 0 ? "Balok terangkat! Tekan 🪝 untuk lepas" : "Menara tertinggi: " + info.tall.toFixed(1) + " m";
-      return { moving, hud, stars, total: W.stars.length, map: { me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
+      if (AUTO.on) hud = "🤖 " + AUTO.msg;
+      return { moving, hud, auto: AUTO.on, stars, total: W.stars.length, map: { me: P === crane ? { x: crane.g.position.x, z: crane.g.position.z, yaw: crane.st.yaw } : { x: P.x, z: P.z, yaw: P.yaw }, stars: W.stars.filter((s) => !s.got).map((s) => [s.x, s.z]), R: R_ISLAND } };
     },
     setZoom(z) { zoom = z; },
+    setAuto(on) { setAuto(on); },
     zones: { QUARRY, SITE, ROAD, MOLD, DUMP, RAMP },
     dispose() { ro.disconnect(); renderer.dispose(); },
   };
+  globalThis.__ab.api = api; return api;
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
