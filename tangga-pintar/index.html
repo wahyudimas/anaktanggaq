@@ -1473,12 +1473,15 @@ function screenResult(id, score, pass) {
   if (pass) { sfx.fanfare(); confettiRain(); }
   say(pass ? ["chest", s === 2 ? "star" : "pass"] : "almost"); if (pass) { const nf = checkFriends(); if (nf.length) setTimeout(() => friendPopup(nf[0]), 3800); }
 }
+const PROMO = () => h("div", { style: "background:linear-gradient(135deg,#FFD166,#FF8A3D);color:#2B3A67;border-radius:16px;padding:10px 14px;margin:8px 0;font-weight:800;text-align:center" }, "🎁 Promo perkenalan: kode ", h("b", { style: "background:#fff;padding:2px 8px;border-radius:8px;user-select:text;-webkit-user-select:text" }, "KIKOHEMAT"), " hemat 20% di Lynk, sampai 31 Des 2026. Bonus cetak: Peta Petualangan Kiko + sertifikat tiap pulau.");
 function screenRest(blocked, id) {
   const mission = id ? UNITS[id].mission : "Main di luar, baca buku bersama, atau bantu Ayah dan Bunda di rumah.";
   mount(h("div", { class: "stage" },
     h("div", { class: "sticker" }, "🌳"),
     h("h1", { class: "title" }, blocked ? "Waktunya istirahat layar" : "Selesai untuk hari ini!"),
     h("div", { class: "card", style: "font-size:20px;max-width:540px;text-align:left;display:block" }, h("b", {}, "🎯 Misi tanpa layar: "), mission),
+    (() => { if (!id) return null; const t = unitTangga(id), nx = t.units[t.units.indexOf(id) + 1]; if (!nx || canAccess(nx)) return null; const left = t.units.filter((u) => !canAccess(u)).length;
+      return h("div", { class: "card", style: "max-width:540px;display:block;text-align:center;border:3px solid #FF8A3D" }, h("b", {}, `🎉 Si kecil sudah menyelesaikan bagian gratis ${ISLE[t.id]}!`), h("p", { class: "note" }, `Masih ada ${left} anak tangga lagi di pulau ini.`), h("button", { class: "btn s", onclick: () => parentGate(() => screenBuy(t.id)) }, "👪 Lanjutkan petualangan")); })(),
     h("p", { class: "note", style: "text-align:center;max-width:460px;background:#fffc;padding:6px 12px;border-radius:12px" }, "Orang tua: sesi tambahan bisa dibuka di menu 👪."),
     h("button", { class: "btn g", onclick: screenMap }, "Kembali ke tangga")));
   say(blocked ? "rest" : "done");
@@ -1549,7 +1552,7 @@ function screenLocked(u) {
   const t = unitTangga(u); showKiko(true);
   mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => screenWorld(t.id) }, "⬅️")),
     h("div", { class: "stage" }, h("div", { class: "chest" }, "🔐"), h("h1", { class: "title" }, "Pulau ini masih dikunci"),
-      h("div", { class: "goalbox", style: "text-align:center" }, `Dua anak tangga pertama di ${ISLE[t.id]} bisa dicoba gratis. Minta Ayah atau Bunda membuka sisanya, ya!`),
+      h("div", { class: "goalbox", style: "text-align:center" }, `Dua anak tangga pertama di ${ISLE[t.id]} bisa dicoba gratis. Minta Ayah atau Bunda membuka sisanya, ya!`), PROMO(),
       h("button", { class: "btn", onclick: () => parentGate(() => screenBuy(t.id)) }, "👪 Untuk orang tua")));
 }
 function screenBuy(focus) {
@@ -1569,7 +1572,7 @@ function screenBuy(focus) {
   mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:24px" }, "Buka semua pulau")),
     h("div", { class: "panel" },
       h("p", { class: "note" }, "Gratis selamanya: seluruh Pulau Pelangi (Mulai dari Nol) dan 2 anak tangga pertama di setiap pulau lain. Sekali bayar, tanpa langganan, tanpa iklan."),
-      h("h2", {}, "Sudah punya kode?"), inp, h("button", { class: "btn g s", style: "margin-top:8px", onclick: go }, "Buka dengan kode"), msg,
+      PROMO(), h("h2", {}, "Sudah punya kode?"), inp, h("button", { class: "btn g s", style: "margin-top:8px", onclick: go }, "Buka dengan kode"), msg,
       h("h2", {}, "Pilih paket"), cards,
       h("p", { class: "note" }, "Cara beli: bayar di Lynk, unduh Kartu Akses (PDF) berisi kode, lalu ketik kodenya di sini. Kemajuan anak tersimpan di HP ini.")));
 }
