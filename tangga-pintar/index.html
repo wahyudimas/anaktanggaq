@@ -206,6 +206,11 @@ svg.trace{width:min(720px,100%);height:280px;touch-action:none;background:#fff;b
 .tile .bigic{bottom:66px!important}.tile .ribbon{z-index:2}.tile .ribbon{top:40px}
 .tile .ribbon+.who{}.lvchip{display:inline-block;color:#fff;font:800 12px Baloo;padding:1px 9px;border-radius:10px}
 .guidebtn{flex:none;width:min(620px,calc(100% - 20px));margin:0 auto 10px;padding:12px;border:3px dashed var(--navy);border-radius:18px;background:#fffbe8;font:800 17px Nunito;color:var(--navy);cursor:pointer}
+.startc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:3px solid var(--navy);border-radius:20px;padding:12px;margin:10px 0;background:#fff;box-shadow:0 5px 0 var(--navy);cursor:pointer;font:inherit;color:inherit}
+.startc:active{transform:translateY(4px);box-shadow:0 1px 0 var(--navy)}
+.playbig{flex:none;display:flex;align-items:center;gap:14px;width:min(620px,calc(100% - 20px));margin:4px auto 10px;padding:12px 18px;border:4px solid var(--navy);border-radius:26px;background:linear-gradient(#5be0a6,#3DBE8B);box-shadow:0 7px 0 var(--navy);color:#fff;font:800 24px Baloo;cursor:pointer;text-shadow:0 2px 0 #2B3A6766;animation:popin .5s backwards}
+.playbig small{font:800 15px Nunito}.playbig:active{transform:translateY(5px);box-shadow:0 2px 0 var(--navy)}
+.pbic{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:38px;border:3px solid var(--navy);animation:bob 2s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -813,7 +818,7 @@ function screenWelcome() {
     h("h1", { class: "title", style: "font-size:46px;color:#FF8A3D;-webkit-text-stroke:2px #2B3A67" }, "Tangga Pintar"),
     h("p", { class: "note", style: "text-align:center;max-width:420px;background:#fffc;padding:10px 14px;border-radius:16px" }, "Untuk orang tua: tulis nama panggilan si kecil. Hanya tersimpan di HP ini."),
     input,
-    h("button", { class: "btn", onclick: () => { ST.kid = (input.value || "Si Kecil").trim(); save(); screenPlacementIntro(); } }, "Mulai ▶")));
+    h("button", { class: "btn", onclick: () => { ST.kid = (input.value || "Si Kecil").trim(); save(); screenStart(true); } }, "Mulai ▶")));
   say("welcome");
 }
 function screenPlacementIntro() {
@@ -1561,7 +1566,8 @@ function screenHome() {
       h("button", { class: "round", onclick: screenStudio, title: "Studio Kiko" }, "🎨"),
       h("button", { class: "round", onclick: screenAlbum }, "🏅"),
       h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")),
-    h("button", { class: "guidebtn", onclick: screenGuide }, "👪 Bingung mulai dari mana? Ketuk di sini"),
+    (() => { const p = todayPick(); if (!p) return null; const [t, u] = p; return h("button", { class: "playbig", onclick: () => { sfx.whoosh(); CUR = t.id; startUnit(u); } }, h("span", { class: "pbic" }, UNITS[u].icon), h("span", { style: "flex:1;text-align:left" }, h("b", {}, "▶ Main hari ini"), h("br"), h("small", {}, `${ISLE[t.id]} · ${UNITS[u].name}`))); })(),
+    h("button", { class: "guidebtn", onclick: screenStart }, "👪 Ubah titik mulai si kecil"),
     h("div", { class: "tiles" }, tiles));
   const tk = screenToken; say("home").then(() => setTimeout(() => { if (alive(tk)) bubble(null); }, 1200));
 }
@@ -1643,7 +1649,7 @@ function screenStickers() {
 }
 /* ================= level & panduan orang tua ================= */
 const LVL = { t9: ["Semua", "Edisi liburan"], t0: ["Level 1", "Mulai dari 0"], t1: ["Level 1", "Sudah bisa mencoret"], t2: ["Level 1", "Belum bisa berhitung"], t4: ["Level 1", "Belum kenal huruf"],
-  t3: ["Level 2", "Sudah bisa hitung 1–10"], t5: ["Level 2–3", "Sudah kenal huruf"], t6: ["Semua", "Kenalan bahasa Inggris"], t7: ["Level 1–2", "Mau masuk TK"], t8: ["Level 3", "Mau masuk SD"] };
+  t3: ["Level 2", "Sudah bisa hitung 1–10"], t5: ["Level 2", "Sudah kenal huruf"], t6: ["Semua", "Kenalan bahasa Inggris"], t7: ["Level 1", "Mau masuk TK"], t8: ["Level 3", "Mau masuk SD"] };
 const LVCOL = { "Level 1": "#3DBE8B", "Level 1–2": "#2FA4E7", "Level 2": "#FF8A3D", "Level 2–3": "#9B8AF2", "Level 3": "#E5484D", Semua: "#2B3A67" };
 const GQ = [
   { k: "draw", q: "Si kecil sudah bisa memegang krayon dan mencoret atau menarik garis?", ic: "🖍️" },
@@ -1673,7 +1679,7 @@ function screenGuide() {
       h("div", { class: "row2", style: "margin-top:10px" }, (q.opts || [["Ya, sudah", true], ["Belum", false]]).map(([lab, v]) => h("button", { class: "btn" + (v === false || v === "no" ? " w" : " g"), onclick: () => { sfx.tap(); a[q.k] = v; i++; step(); } }, lab))));
   };
   const result = () => {
-    const r = recommend(a); ST.rec = r.map((x) => x[0]); save();
+    const r = recommend(a); ST.rec = r.map((x) => x[0]); ST.placed = true; save();
     box.append(h("h2", {}, "⭐ Pulau yang cocok untuk si kecil"), h("p", { class: "note" }, "Mulai dari pulau paling atas. Pulau lain tetap boleh dicoba kapan saja; tiap anak belajar dengan kecepatannya sendiri."),
       ...r.map(([id, why], j) => { const t = TANGGA.find((q) => q.id === id), [lv, who] = LVL[id];
         return h("button", { class: "row", style: "width:100%;text-align:left;gap:12px;border:3px solid #2B3A67;border-radius:18px;padding:10px;margin:8px 0;background:#fff;cursor:pointer", onclick: () => openIsle(id) },
@@ -1684,11 +1690,35 @@ function screenGuide() {
   mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:24px" }, "Mulai dari mana?")),
     h("div", { style: "flex:1;overflow-y:auto;padding-bottom:40px" }, h("div", { class: "panel", style: "margin-bottom:10px;flex:none;overflow:visible" }, h("h2", { style: "margin:0 0 6px" }, "Tangga kesiapan"),
       ...["t0", "t1", "t2", "t4", "t3", "t5", "t7", "t8", "t6"].map((id) => { const [lv, who] = LVL[id]; return h("div", { class: "row" }, h("span", {}, `${TANGGA.find((t) => t.id === id).icon} ${ISLE[id]}`), h("span", { style: "text-align:right" }, h("span", { class: "lvchip", style: `background:${LVCOL[lv]}` }, lv), h("br"), h("small", {}, who))); }),
-      h("p", { class: "note" }, "Level 1: baru mulai. Level 2: sudah bisa berhitung atau kenal huruf. Level 3: mulai membaca dan menulis kata. Pilih sesuai kesiapan anak, bukan umurnya.")), box));
+      h("p", { class: "note" }, "Level 1: baru mulai. Level 2: sudah bisa berhitung atau kenal huruf. Level 3: mulai membaca dan menulis kata. Pilih sesuai kesiapan anak, bukan umurnya. Kalau ragu, mulai dari Level 1.")), box));
   step();
 }
+/* ================= titik mulai (pilih level) ================= */
+const STARTS = [
+  { lv: "Level 1", ic: "🌱", t: "Mulai dari 0", d: "Belum bisa mencoret, berhitung, atau mengenal huruf.", rec: ["t0", "t1", "t2", "t4"] },
+  { lv: "Level 1", ic: "🖍️", t: "Sudah bisa mencoret", d: "Sudah bisa memegang krayon, tapi belum berhitung dan belum kenal huruf.", rec: ["t1", "t2", "t4"] },
+  { lv: "Level 2", ic: "🔢", t: "Sudah bisa berhitung atau kenal huruf", d: "Bisa membilang 1–10 dengan benda, atau sudah kenal sebagian besar huruf.", rec: ["t3", "t5", "t1"] },
+  { lv: "Level 3", ic: "📖", t: "Sudah mulai membaca", d: "Bisa membaca kata pendek seperti \"bola\" dan menulis beberapa huruf.", rec: ["t5", "t3", "t8"] },
+];
+function screenStart(first) {
+  showKiko(false); setBg(null);
+  const pickS = (s) => { ST.rec = s.rec; ST.placed = true; if (s.rec[0] !== "t0") ST.skipT0 = true; save(); sfx.fanfare(); screenHome(); };
+  mount(h("div", { class: "top" }, first ? null : h("button", { class: "round", onclick: screenMap }, "🏠"), h("div", { style: "font-family:Baloo;font-size:24px" }, "Si kecil mulai dari mana?")),
+    h("div", { style: "flex:1;overflow-y:auto;padding-bottom:40px" }, h("div", { class: "panel", style: "flex:none;overflow:visible" },
+      h("p", { class: "note" }, "Untuk orang tua: pilih yang paling mirip dengan si kecil sekarang. Pilih sesuai kemampuan, bukan umur. Kalau ragu, pilih yang lebih awal; anak yang sudah bisa akan naik tangga dengan cepat."),
+      ...STARTS.map((s) => h("button", { class: "startc", onclick: () => pickS(s) }, h("span", { style: "font-size:46px" }, s.ic),
+        h("span", { style: "flex:1" }, h("span", { class: "lvchip", style: `background:${LVCOL[s.lv]}` }, s.lv), h("br"), h("b", { style: "font-family:Baloo;font-size:21px" }, s.t), h("br"), h("small", {}, s.d),
+          h("br"), h("small", { style: "opacity:.75" }, "Mulai di: " + s.rec.map((id) => ISLE[id]).join(" → "))), h("span", { style: "font-size:26px" }, "▶"))),
+      h("button", { class: "btn s w", style: "margin-top:10px;width:100%", onclick: screenGuide }, "🤔 Belum yakin? Jawab 5 pertanyaan singkat"),
+      first ? h("button", { class: "btn s w", style: "margin-top:8px;width:100%", onclick: screenPlacementIntro }, "🧭 Biar si kecil main tebak-tebakan dulu") : null)));
+}
+function todayPick() {
+  const order = [...(ST.rec || []), ...TANGGA.map((t) => t.id)];
+  for (const id of order) { const t = TANGGA.find((q) => q.id === id); if (!t) continue; const u = nextUnit(t); if (u && canAccess(u)) return [t, u]; }
+  return null;
+}
 /* ================= mulai ================= */
-if (!ST.kid) screenWelcome(); else if (!ST.placed) screenPlacementIntro(); else screenMap();
+if (!ST.kid) screenWelcome(); else if (!ST.placed) screenStart(true); else screenMap();
 </script>
 </body>
 </html>
