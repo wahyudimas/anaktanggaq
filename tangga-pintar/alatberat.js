@@ -323,12 +323,16 @@
     const rot = h("div", { class: "trot" }, "📱↻ Putar HP mendatar biar lebih seru");
     const legend = touch ? "" : h("div", { class: "wlegend" }, v.id === "eks" ? "W A S D jalan · ← → putar badan · ↑ ↓ lengan · 1-4 tombol" : v.id === "crane" ? "A D putar · W S troli · 1-3 tombol" : "W A S D / panah: jalan · 1-" + ACT[v.id].length + " tombol");
     top.lastChild.prepend(autoBtn);
-    const root = h("div", { class: "wfull " + dev }, cv, top, hud, starEl, map, left, right, dev === "hp" ? rot : "", legend);
+    const QL = { auto: "⚙️ Otomatis", high: "✨ Bagus", low: "🪶 Ringan" }, QN = { auto: "high", high: "low", low: "auto" };
+    const qBtn = h("button", { class: "round wq", title: "Grafis", onclick: () => { const cur = (world?.quality || "auto").replace("auto-low", "auto"); const nx = QN[cur]; world?.setQuality(nx); toast("Grafis: " + QL[nx]); sfx.tap(); } }, "⚙️");
+    top.lastChild.append(qBtn);
+    const toastEl = h("div", { class: "wtoast" }); const toast = (m) => { toastEl.textContent = m; toastEl.classList.remove("show"); void toastEl.offsetWidth; toastEl.classList.add("show"); };
+    const root = h("div", { class: "wfull " + dev }, toastEl, cv, top, hud, starEl, map, left, right, dev === "hp" ? rot : "", legend);
     const tok = mount(root);
     if (touch) try { document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.("landscape").catch(() => {})).catch(() => {}); } catch (e) {}
     say("ab_" + v.id);
     let world = null, raf, played = 0, praised = false, stars = 0;
-    const hooks = { horn, bump: (sp) => { tone([[120, 0.12, 60]], "square", 0.12); navigator.vibrate?.(Math.min(80, 20 + sp * 8)); }, grab: () => tone([[700, 0.08], [900, 0.08]], "square", 0.1), clack: () => tone([[300, 0.1]], "square", 0.1), miss: () => tone([[200, 0.08]], "sine", 0.08),
+    const hooks = { lowq: () => toast("🪶 Grafis diringankan supaya lancar"), horn, bump: (sp) => { tone([[120, 0.12, 60]], "square", 0.12); navigator.vibrate?.(Math.min(80, 20 + sp * 8)); }, grab: () => tone([[700, 0.08], [900, 0.08]], "square", 0.1), clack: () => tone([[300, 0.1]], "square", 0.1), miss: () => tone([[200, 0.08]], "sine", 0.08),
       star: (n, tot) => { stars = n; sfx.ding(); ST.coins = (ST.coins || 0) + 1; save?.(); if (n === tot) { sfx.fanfare(); say("ab_yey"); } } };
     import("./abworld.js").then((m) => { try { world = m.createWorld(cv, v.id, hooks); } catch (e) { console.error(e); stop(); playAB(v); } }).catch((e) => { console.error(e); stop(); playAB(v); });
     const mctx = map.getContext("2d");
@@ -437,6 +441,8 @@
 @media (max-width:600px){.joy{width:118px;height:118px}.knob{width:52px;height:52px}.wwrap{height:52vh}.wbtns .abbtn{width:70px;height:66px}.wbtns .abbtn span{font-size:24px}}
 @media (max-width:600px){.abgrid{grid-template-columns:repeat(2,1fr)}.abbtn{width:78px;height:74px}.abbtn span{font-size:26px}}`;
   css.textContent += `
+.wtoast{position:absolute;top:80px;left:50%;transform:translateX(-50%);background:#2B3A67ee;color:#fff;font:800 14px Nunito;padding:6px 14px;border-radius:14px;z-index:6;opacity:0;pointer-events:none}.wtoast.show{animation:wt 2.6s}@keyframes wt{0%,85%{opacity:1}100%{opacity:0}}
+
 .wauto{height:46px;padding:0 14px;border-radius:23px;background:#9B8AF2;color:#fff;border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);font:800 15px Nunito;white-space:nowrap}
 .wauto.on{background:#3DBE8B}
 .wfull.autoing .tleft,.wfull.autoing .tright{opacity:.25;pointer-events:none}

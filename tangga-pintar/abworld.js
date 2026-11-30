@@ -405,6 +405,10 @@ export function createWorld(cv, id, hooks) {
   const up = () => (drag = null); cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   function resize() { const w = cv.clientWidth || 800, h = cv.clientHeight || 500; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   resize(); const ro = new ResizeObserver(resize); ro.observe(cv);
+  // kualitas grafis: auto (turun sendiri kalau lambat) / low / high
+  let Q = (() => { try { return localStorage.getItem("ab.q") || "auto"; } catch (e) { return "auto"; } })(), low = false, fpsT = 0, fpsN = 0;
+  function applyQ(l) { low = l; renderer.setPixelRatio(l ? 1 : Math.min(matchMedia("(pointer:coarse)").matches ? 1.5 : 1.75, devicePixelRatio)); renderer.shadowMap.enabled = !l; W.sun.castShadow = !l; scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => (m.needsUpdate = true)); }); resize(); }
+  if (Q === "low") applyQ(true);
   let last = performance.now(), t = 0, smoke = 0, wasMv = false, squash = 0, stars = 0, flatPrev = -1;
   const v3 = new THREE.Vector3();
 
@@ -633,7 +637,9 @@ export function createWorld(cv, id, hooks) {
 
   const api = {
     frame(inp, keys, fdt) {
-      const now = performance.now(), dt = fdt || Math.min(0.04, (now - last) / 1000); last = now; t += dt;
+      const now = performance.now(), dt = fdt || Math.min(0.04, (now - last) / 1000);
+      if (!fdt && Q === "auto" && !low) { fpsT += now - last; fpsN++; if (fpsT > 4000) { if (fpsN / (fpsT / 1000) < 28) { applyQ(true); hooks.lowq?.(); } fpsT = 0; fpsN = 0; } }
+      last = now; t += dt;
       let moving = false, info = {};
       if (AUTO.on) { const r = autoFrame(dt); inp = r.inp; keys = r.k; }
       if (P === crane) { info = craneStep(inp, keys, dt); moving = !!(inp.x || inp.y || keys.U || keys.D); focus.lerp(new THREE.Vector3(crane.g.position.x, 3.5, crane.g.position.z), Math.min(1, dt * 3)); }
@@ -672,7 +678,7 @@ export function createWorld(cv, id, hooks) {
       // gundukan mengecil sesuai sisa pasir
       if ((W.mc = (W.mc || 0) + 1) % 20 === 0) MOUNDS.forEach((m, i) => { let n = 0; for (const p of grains.ps) if (!p.held && (p.x - m.x) ** 2 + (p.z - m.z) ** 2 < m.r * m.r) n++; m.n0 ||= Math.max(1, n); m.k = Math.max(0.08, Math.min(1, n / m.n0)); W.mounds[i].scale.y = m.k; });
       // laut berombak, perahu, pekerja, burung
-      { const pa = W.sea.geometry.attributes.position; if ((W.mc & 1) === 0) { for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, Math.sin(x * 0.12 + t * 1.2) * 0.18 + Math.cos(y * 0.15 + t) * 0.14); } pa.needsUpdate = true; } W.foam.material.opacity = 0.35 + Math.sin(t * 1.5) * 0.1; W.boat.position.y = -0.3 + Math.sin(t * 1.3) * 0.12; W.boat.rotation.z = Math.sin(t * 1.1) * 0.06; W.boat.rotation.x = Math.sin(t * 0.9) * 0.04; }
+      { const pa = W.sea.geometry.attributes.position; if (!low && (W.mc & 1) === 0) { for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); pa.setZ(i, Math.sin(x * 0.12 + t * 1.2) * 0.18 + Math.cos(y * 0.15 + t) * 0.14); } pa.needsUpdate = true; } W.foam.material.opacity = 0.35 + Math.sin(t * 1.5) * 0.1; W.boat.position.y = -0.3 + Math.sin(t * 1.3) * 0.12; W.boat.rotation.z = Math.sin(t * 1.1) * 0.06; W.boat.rotation.x = Math.sin(t * 0.9) * 0.04; }
       W.workers.forEach((w) => { const [x0, z0, x1, z1] = w.userData.path, u = (Math.sin(t * 0.25 + w.userData.ph) + 1) / 2, du = Math.cos(t * 0.25 + w.userData.ph); w.position.set(x0 + (x1 - x0) * u, 0.5, z0 + (z1 - z0) * u); w.rotation.y = Math.atan2(-(z1 - z0) * Math.sign(du), (x1 - x0) * Math.sign(du)) - Math.PI / 2; w.userData.legs.children.forEach((l, j) => (l.rotation.x = Math.sin(t * 6 + j * Math.PI) * 0.4)); });
       W.birds.forEach((b) => { const a = t * 0.15 + b.userData.ph; b.position.set(Math.cos(a) * b.userData.r, b.userData.h + Math.sin(t + b.userData.ph) * 0.6, Math.sin(a) * b.userData.r); b.rotation.y = -a; const f = Math.sin(t * 8 + b.userData.ph) * 0.5; b.userData[-1].rotation.z = f; b.userData[1].rotation.z = -f; });
       W.clouds.children.forEach((c, i) => { c.position.x += dt * (0.4 + (i % 3) * 0.15); if (c.position.x > 70) c.position.x = -70; });
@@ -698,6 +704,8 @@ export function createWorld(cv, id, hooks) {
     },
     setZoom(z) { zoom = z; },
     setAuto(on) { setAuto(on); },
+    setQuality(q) { Q = q; try { localStorage.setItem("ab.q", q); } catch (e) {} applyQ(q === "low"); fpsT = fpsN = 0; },
+    get quality() { return Q === "auto" ? (low ? "auto-low" : "auto") : Q; },
     zones: { QUARRY, SITE, ROAD, MOLD, DUMP, RAMP, SILO },
     dispose() { ro.disconnect(); renderer.dispose(); },
   };
