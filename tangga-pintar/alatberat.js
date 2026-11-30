@@ -262,6 +262,14 @@
     },
   };
 
+  const HUD = {
+    eks: (s) => "Pasir di truk: " + (s.inTruck || 0),
+    truk: (s) => "Pasir tumpah: " + s.ps.filter((p) => p.y > 380 && (p.x < s.x - 75 || p.x > s.x + 230)).length,
+    crane: (s) => (s.hold >= 0 ? "Balok terangkat! Tekan 🪝 untuk lepas" : "Dekatkan kait ke balok, lalu tekan 🪝"),
+    bul: (s) => "Didorong ke ujung: " + s.ps.filter((p) => p.x > 700).length,
+    stoom: (s) => "Jalan halus: " + Math.round(s.h.filter((h) => h < 1).length / s.h.length * 100) + "%",
+    molen: (s) => "Semen di cetakan: " + s.ps.filter((p) => p.x > 30 && p.x < 220 && p.y > 320).length + " · sisa " + s.left + (s.x > 230 ? " · ← mundur" : ""),
+  };
   /* ---------- layar ---------- */
   function screenProyek() {
     showKiko(true); engineOff();
@@ -278,7 +286,9 @@
   function playAB(v) {
     showKiko(false);
     const sim = SIM[v.id]; let st = sim.init(); const inp = {};
-    const cv = h("canvas", { width: W, height: H, class: "abcv" }); const c = cv.getContext("2d");
+    const cv = h("canvas", { width: W, height: H, class: "abcv" }); let c = null, r3 = null;
+    const hud = h("div", { class: "abhud" });
+    import("./ab3d.js").then((m) => { try { r3 = m.create(cv, v.id); } catch (e) { c = cv.getContext("2d"); } }).catch(() => { c = cv.getContext("2d"); });
     const btns = sim.ctr.map(([ic, nm, k]) => {
       const b = h("button", { class: "abbtn" }, h("span", {}, ic), h("small", {}, nm));
       const on = (e) => { e.preventDefault(); inp[k] = true; b.classList.add("on"); if (AC && AC.state === "suspended") AC.resume(); };
@@ -290,7 +300,7 @@
     const kd = (e) => { (keymap[e.key] || []).forEach((k) => (inp[k] = true)); }, ku = (e) => { (keymap[e.key] || []).forEach((k) => (inp[k] = false)); };
     addEventListener("keydown", kd); addEventListener("keyup", ku);
     const tok = mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => { stop(); sfx.tap(); screenProyek(); } }, "⬅️"), h("b", { style: "font-family:Baloo;font-size:22px" }, v.nm), h("button", { class: "round", title: "Ulang", onclick: () => { st = sim.init(); sfx.pop(); } }, "🔄"), h("button", { class: "round", title: "Klakson", onclick: horn }, "📯")),
-      h("div", { class: "stage abstage" }, h("div", { class: "abwrap" }, cv), h("p", { class: "note", style: "text-align:center;margin:4px 8px" }, v.tip), h("div", { class: "abpad" }, btns)));
+      h("div", { class: "stage abstage" }, h("div", { class: "abwrap" }, cv, hud), h("p", { class: "note", style: "text-align:center;margin:4px 8px" }, v.tip), h("div", { class: "abpad" }, btns)));
     say("ab_" + v.id);
     let t = 0, raf, moved = 0, praised = false;
     function frame() {
@@ -298,10 +308,10 @@
       t += 1 / 60; st.t = t;
       const m = sim.step(st, inp); engine(!!m, v.id === "stoom" ? .8 : 1.1);
       if (m) moved++; if (moved > 900 && !praised) { praised = true; sfx.fanfare(); say("ab_yey"); ST.coins = (ST.coins || 0) + 5; save?.(); }
-      bg(c, t); groundDraw(c); sim.draw(c, st);
+      if (r3) { r3.render(st, t, !!m); hud.textContent = HUD[v.id](st); } else if (c) { bg(c, t); groundDraw(c); sim.draw(c, st); hud.textContent = ""; }
       raf = requestAnimationFrame(frame);
     }
-    function stop() { cancelAnimationFrame(raf); engineOff(); removeEventListener("keydown", kd); removeEventListener("keyup", ku); }
+    function stop() { cancelAnimationFrame(raf); r3?.dispose(); r3 = null; engineOff(); removeEventListener("keydown", kd); removeEventListener("keyup", ku); }
     raf = requestAnimationFrame(frame);
   }
   window.screenProyek = screenProyek;
@@ -318,8 +328,8 @@
 .abtile .lkb{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);font-size:40px}
 .abtile .fr{position:absolute;top:-10px;left:8px;background:#FFD166;color:#2B3A67;font:800 12px Nunito;padding:2px 8px;border-radius:10px;border:2px solid var(--navy)}
 .abstage{justify-content:flex-start;gap:6px;padding-top:6px}
-.abwrap{width:min(900px,98vw);flex:none}
-.abcv{width:100%;height:auto;display:block;border:4px solid var(--navy);border-radius:22px;box-shadow:0 6px 0 var(--navy);touch-action:none;background:#9FD8F7}
+.abwrap{position:relative;width:min(900px,98vw);flex:none}.abhud{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fffe;border:3px solid var(--navy);border-radius:16px;padding:4px 14px;font:800 16px Baloo;color:var(--navy);pointer-events:none;white-space:nowrap}.abhud:empty{display:none}
+.abcv{width:100%;aspect-ratio:1/.62;height:auto;display:block;border:4px solid var(--navy);border-radius:22px;box-shadow:0 6px 0 var(--navy);touch-action:none;background:#9FD8F7}
 .abpad{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(900px,98vw);flex:none;padding-bottom:16px}
 .abbtn{width:96px;height:86px;background:#FFD166;border:4px solid var(--navy);border-radius:22px;box-shadow:0 6px 0 var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--navy);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .abbtn span{font-size:32px;line-height:1}.abbtn small{font:800 12px Nunito;margin-top:2px}
