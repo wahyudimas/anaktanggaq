@@ -270,11 +270,67 @@
     stoom: (s) => "Jalan halus: " + Math.round(s.h.filter((h) => h < 1).length / s.h.length * 100) + "%",
     molen: (s) => "Semen di cetakan: " + s.ps.filter((p) => p.x > 30 && p.x < 220 && p.y > 320).length + " · sisa " + s.left + (s.x > 230 ? " · ← mundur" : ""),
   };
+
+  const ACT = {
+    eks: [["⬆️", "Lengan naik", "a1-"], ["⬇️", "Lengan turun", "a1+"], ["↗️", "Julurkan", "a2+"], ["↙️", "Tarik", "a2-"], ["🥄", "Ambil", "a3+"], ["🫗", "Buang", "a3-"]],
+    truk: [["⬆️", "Bak naik", "U"], ["⬇️", "Bak turun", "D"]],
+    bul: [["⬆️", "Pisau naik", "U"], ["⬇️", "Pisau turun", "D"]],
+    stoom: [["📯", "Klakson", "H"]],
+    molen: [["🔄", "Putar drum", "S"], ["💧", "Tuang semen", "P"]],
+    crane: [["⬆️", "Tali naik", "U"], ["⬇️", "Tali turun", "D"], ["🪝", "Ambil/Lepas", "G"]],
+  };
+  function hasGL() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
+  function playWorld(v) {
+    if (!hasGL()) return playAB(v);
+    showKiko(false);
+    const cv = h("canvas", { class: "wcv" }), hud = h("div", { class: "abhud" }), starEl = h("div", { class: "wstar" }, "⭐ 0"), map = h("canvas", { class: "wmap", width: 220, height: 220 });
+    const keys = {}, joy = { x: 0, y: 0 };
+    const knob = h("div", { class: "knob" }), pad = h("div", { class: "joy" }, knob);
+    let jid = null;
+    const jmove = (e) => { const r = pad.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const L = Math.hypot(dx, dy); if (L > 1) { dx /= L; dy /= L; } joy.x = dx; joy.y = -dy; knob.style.transform = `translate(${dx * 38}px,${dy * 38}px)`; };
+    pad.addEventListener("pointerdown", (e) => { e.preventDefault(); jid = e.pointerId; pad.setPointerCapture(jid); jmove(e); if (AC && AC.state === "suspended") AC.resume(); });
+    pad.addEventListener("pointermove", (e) => { if (e.pointerId === jid) jmove(e); });
+    const jend = () => { jid = null; joy.x = joy.y = 0; knob.style.transform = ""; }; pad.addEventListener("pointerup", jend); pad.addEventListener("pointercancel", jend);
+    const btns = ACT[v.id].map(([ic, nm, k]) => { const b = h("button", { class: "abbtn" }, h("span", {}, ic), h("small", {}, nm)); const on = (e) => { e.preventDefault(); keys[k] = true; b.classList.add("on"); }; const off = () => { keys[k] = false; b.classList.remove("on"); }; b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off); b.addEventListener("contextmenu", (e) => e.preventDefault()); return b; });
+    const kb = {}; const kd = (e) => { kb[e.key.toLowerCase()] = true; if (e.key === " ") e.preventDefault(); }, ku = (e) => { kb[e.key.toLowerCase()] = false; };
+    addEventListener("keydown", kd); addEventListener("keyup", ku);
+    const tok = mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => { stop(); sfx.tap(); screenProyek(); } }, "⬅️"), h("b", { style: "font-family:Baloo;font-size:22px" }, v.nm), h("button", { class: "round", title: "Klakson", onclick: horn }, "📯")),
+      h("div", { class: "stage wstage" }, h("div", { class: "wwrap" }, cv, hud, starEl, map, h("div", { class: "wtip" }, v.id === "crane" ? "Joystick: putar & geser kait" : "Joystick: setir · geser layar: putar kamera")), h("div", { class: "wpad" }, pad, h("div", { class: "wbtns" }, btns))));
+    say("ab_" + v.id);
+    let world = null, raf, played = 0, praised = false, stars = 0;
+    const hooks = { horn, bump: () => tone([[120, 0.12, 60]], "square", 0.12), grab: () => tone([[700, 0.08], [900, 0.08]], "square", 0.1), clack: () => tone([[300, 0.1]], "square", 0.1), miss: () => tone([[200, 0.08]], "sine", 0.08),
+      star: (n, tot) => { stars = n; sfx.ding(); ST.coins = (ST.coins || 0) + 1; save?.(); if (n === tot) { sfx.fanfare(); say("ab_yey"); } } };
+    import("./abworld.js").then((m) => { try { world = m.createWorld(cv, v.id, hooks); } catch (e) { console.error(e); stop(); playAB(v); } }).catch((e) => { console.error(e); stop(); playAB(v); });
+    const mctx = map.getContext("2d");
+    function drawMap(d) {
+      const S = 220 / (d.R * 2.1), c = mctx; c.clearRect(0, 0, 220, 220); c.save(); c.translate(110, 110);
+      c.fillStyle = "#95d47e"; c.beginPath(); c.arc(0, 0, d.R * S, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = "#2B3A67"; c.stroke();
+      const z = world.zones; const dot = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x * S, y * S, r, 0, 7); c.fill(); };
+      dot(z.QUARRY.x, z.QUARRY.z, 13, "#e9c38a"); dot(z.SITE.x, z.SITE.z, 11, "#c9a374"); dot(z.MOLD.x, z.MOLD.z, 7, "#d8c8a8"); dot(z.DUMP.x, z.DUMP.z, 6, "#FF8A3D");
+      c.fillStyle = "#6b5a4a"; c.fillRect(z.ROAD.x0 * S, (z.ROAD.z - 2) * S, (z.ROAD.x1 - z.ROAD.x0) * S, 4 * S);
+      d.stars.forEach(([x, y]) => dot(x, y, 4, "#FFD23F"));
+      c.translate(d.me.x * S, d.me.z * S); c.rotate(-d.me.yaw); c.fillStyle = "#e5484d"; c.beginPath(); c.moveTo(10, 0); c.lineTo(-7, -7); c.lineTo(-4, 0); c.lineTo(-7, 7); c.closePath(); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke();
+      c.restore();
+    }
+    function frame() {
+      if (screenToken !== tok) return stop();
+      if (world) {
+        const ix = joy.x + (kb.arrowright || kb.d ? 1 : 0) - (kb.arrowleft || kb.a ? 1 : 0), iy = joy.y + (kb.arrowup || kb.w ? 1 : 0) - (kb.arrowdown || kb.s ? 1 : 0);
+        const k2 = { ...keys, G: keys.G || kb[" "], U: keys.U || kb.q, D: keys.D || kb.e, S: keys.S || kb.q, P: keys.P || kb[" "], H: keys.H || kb.h };
+        const r = world.frame({ x: Math.max(-1, Math.min(1, ix)), y: Math.max(-1, Math.min(1, iy)) }, k2);
+        engine(r.moving, v.id === "stoom" ? 0.8 : 1.1); hud.textContent = r.hud; starEl.textContent = `⭐ ${r.stars}/${r.total}`; drawMap(r.map);
+        if (r.moving) played++; if (played > 900 && !praised) { praised = true; sfx.fanfare(); say("ab_yey"); ST.coins = (ST.coins || 0) + 5; save?.(); }
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function stop() { cancelAnimationFrame(raf); engineOff(); world?.dispose(); world = null; removeEventListener("keydown", kd); removeEventListener("keyup", ku); }
+    raf = requestAnimationFrame(frame);
+  }
   /* ---------- layar ---------- */
   function screenProyek() {
     showKiko(true); engineOff();
     const tiles = AB.map((v, i) => { const lk = !isOpen(v);
-      return h("button", { class: "abtile" + (lk ? " lk" : ""), style: `--c:${v.col};animation-delay:${i * .05}s`, onclick: () => { if (lk) { sfx.boing(); say("ab_lock"); parentGate(() => screenBuy()); return; } sfx.whoosh(); playAB(v); } },
+      return h("button", { class: "abtile" + (lk ? " lk" : ""), style: `--c:${v.col};animation-delay:${i * .05}s`, onclick: () => { if (lk) { sfx.boing(); say("ab_lock"); parentGate(() => screenBuy()); return; } sfx.whoosh(); playWorld(v); } },
         h("img", { src: IMG("ab_" + v.id), alt: "" }), h("b", {}, v.nm), v.free && !owned().length ? h("span", { class: "fr" }, "GRATIS") : null, lk ? h("span", { class: "lkb" }, "🔒") : null); });
     mount(h("div", { class: "top" }, h("button", { class: "round", onclick: () => { sfx.tap(); screenHome(); } }, "⬅️"), h("b", { style: "font-family:Baloo;font-size:22px" }, "🚧 Pulau Proyek")),
       h("div", { class: "stage", style: "justify-content:flex-start;overflow:auto" },
@@ -334,6 +390,18 @@
 .abbtn{width:96px;height:86px;background:#FFD166;border:4px solid var(--navy);border-radius:22px;box-shadow:0 6px 0 var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--navy);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .abbtn span{font-size:32px;line-height:1}.abbtn small{font:800 12px Nunito;margin-top:2px}
 .abbtn.on{transform:translateY(5px);box-shadow:0 1px 0 var(--navy);background:#FFB938}
+.wstage{justify-content:flex-start;gap:8px;padding-top:4px}
+.wwrap{position:relative;width:min(1000px,98vw);height:min(62vh,560px);flex:none;border:4px solid var(--navy);border-radius:22px;box-shadow:0 6px 0 var(--navy);overflow:hidden;background:#9FD8F7}
+.wcv{width:100%;height:100%;display:block;touch-action:none}
+.wwrap .abhud{top:auto;bottom:10px;font-size:15px}.wstar{position:absolute;top:10px;left:10px;background:#fffe;border:3px solid var(--navy);border-radius:16px;padding:3px 12px;font:800 18px Baloo;color:var(--navy);pointer-events:none}
+.wmap{position:absolute;top:8px;right:8px;width:110px;height:110px;border-radius:50%;background:#bfe6fbcc;border:3px solid var(--navy);pointer-events:none}
+.wtip{position:absolute;bottom:52px;animation:tipfade 1s 6s forwards;left:50%;transform:translateX(-50%);background:#2B3A67cc;color:#fff;border-radius:12px;padding:3px 12px;font:800 12px Nunito;pointer-events:none;white-space:nowrap}
+@keyframes tipfade{to{opacity:0}}
+.wpad{display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(1000px,98vw);flex:none;padding-bottom:14px}
+.joy{width:140px;height:140px;flex:none;border-radius:50%;background:radial-gradient(circle,#fff 0 40%,#e9f5fd 41%);border:4px solid var(--navy);box-shadow:0 6px 0 var(--navy);display:flex;align-items:center;justify-content:center;touch-action:none}
+.knob{width:62px;height:62px;border-radius:50%;background:#FFD166;border:4px solid var(--navy);box-shadow:0 4px 0 var(--navy);pointer-events:none;transition:transform .05s}
+.wbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+@media (max-width:600px){.joy{width:118px;height:118px}.knob{width:52px;height:52px}.wwrap{height:52vh}.wbtns .abbtn{width:70px;height:66px}.wbtns .abbtn span{font-size:24px}}
 @media (max-width:600px){.abgrid{grid-template-columns:repeat(2,1fr)}.abbtn{width:78px;height:74px}.abbtn span{font-size:26px}}`;
   document.head.append(css);
 })();
