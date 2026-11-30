@@ -339,32 +339,41 @@ function bubble(text) {
 
 /* ================= suara ================= */
 const cache = {};
-let curAudio = null, lastKeys = [];
+let sayId = 0, lastKeys = [];
 let VOICE = null;
 function pickVoice() { const vs = speechSynthesis.getVoices(); VOICE = vs.find((v) => /^id/i.test(v.lang)) || null; }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function stopVoice() { if (curAudio) { curAudio.pause(); curAudio = null; } try { speechSynthesis.cancel(); } catch (e) {} KIKO?.classList.remove("talk"); }
+const VA = new Audio(); VA.preload = "auto";
+let curFin = null, playTok = 0;
+const SIL = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+function unlockAudio() { try { VA.src = SIL; const p = VA.play(); if (p) p.then(() => VA.pause()).catch(() => {}); if (AC && AC.state === "suspended") AC.resume(); } catch (e) {} ["pointerdown", "touchend", "keydown", "click"].forEach((ev) => document.removeEventListener(ev, unlockAudio, true)); }
+["pointerdown", "touchend", "keydown", "click"].forEach((ev) => document.addEventListener(ev, unlockAudio, true));
+function stopVoice() { sayId++; try { VA.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} if (curFin) curFin(); KIKO?.classList.remove("talk"); }
 function playOne(key) {
   return new Promise((res) => {
     const text = LINES[key] || key;
     if (!ST.settings.voice) return res();
-    let a = cache[key]; if (!a) { a = cache[key] = new Audio(`audio/${key}.mp3`); a.preload = "auto"; }
-    let done = false; const fin = () => { if (!done) { done = true; KIKO?.classList.remove("talk"); res(); } };
+    const my = ++playTok; let done = false, guard = null;
+    const fin = () => { if (done) return; done = true; clearTimeout(guard); if (playTok === my) { VA.onended = VA.onerror = VA.onloadedmetadata = null; curFin = null; KIKO?.classList.remove("talk"); } res(); };
+    curFin = fin;
     const tts = () => {
+      if (done) return;
       if (!("speechSynthesis" in window)) return fin();
       const u = new SpeechSynthesisUtterance(text); u.lang = "id-ID"; if (VOICE) u.voice = VOICE; u.rate = .95; u.pitch = 1.15;
-      u.onend = fin; u.onerror = fin; setTimeout(fin, 1200 + text.length * 85); speechSynthesis.speak(u);
+      u.onend = fin; u.onerror = fin; clearTimeout(guard); guard = setTimeout(fin, 1500 + text.length * 90); try { speechSynthesis.speak(u); } catch (e) { fin(); }
     };
-    a.currentTime = 0; curAudio = a; KIKO?.classList.add("talk");
-    a.onended = fin; a.onerror = () => { if (!done) tts(); };
-    const p = a.play(); if (p) p.catch(() => { if (!done) tts(); });
-    setTimeout(fin, 9000);
+    KIKO?.classList.add("talk");
+    VA.onended = fin; VA.onerror = tts;
+    VA.onloadedmetadata = () => { if (playTok === my && isFinite(VA.duration)) { clearTimeout(guard); guard = setTimeout(fin, VA.duration * 1000 + 2000); } };
+    guard = setTimeout(fin, 20000);
+    VA.src = `audio/${key}.mp3`; VA.currentTime = 0;
+    const p = VA.play(); if (p) p.catch(() => tts());
   });
 }
 async function say(keys, text) {
-  keys = [].concat(keys); lastKeys = keys; stopVoice();
+  keys = [].concat(keys).filter(Boolean); stopVoice(); lastKeys = keys; const my = sayId;
   bubble(text ?? keys.map((k) => LINES[k] || k).join(" "));
-  for (const k of keys) { if (lastKeys !== keys) return; await playOne(k); }
+  for (const k of keys) { if (sayId !== my) return; await playOne(k); }
 }
 const preload = (keys) => keys.forEach((k) => { if (!cache[k]) { const a = (cache[k] = new Audio(`audio/${k}.mp3`)); a.preload = "auto"; } });
 let AC = null;
@@ -372,6 +381,7 @@ function tone(seq, type = "triangle", vol = .22) {
   if (!ST.settings.sound) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
     let t = AC.currentTime;
     for (const [f, d, f2] of seq) {
       const o = AC.createOscillator(), g = AC.createGain();
