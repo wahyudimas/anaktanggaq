@@ -313,7 +313,7 @@
       else { msg.textContent = "Kode belum cocok. Periksa huruf dan angkanya ya."; msg.className = "micro err"; input.classList.add("shake"); setTimeout(() => input.classList.remove("shake"), 500); }
     };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-    const m = modal(h("h2", {}, "🔑 Masukkan kode akses"), input, msg, btn("primary", "Buka", go), shopLink("all", "Belum punya kode? Lihat toko"));
+    const m = modal(h("h2", {}, "🔑 Masukkan kode akses"), input, msg, btn("primary", "Buka", go), shopLink("store", "Belum punya kode? Lihat toko"));
     setTimeout(() => input.focus(), 50);
   }
 
@@ -339,7 +339,7 @@
       h("div", { class: "panel" }, h("h2", {}, "Pengaturan"), toggle("Suara efek", "sound"), toggle("Suara bacaan", "voice", "Memakai suara bahasa Indonesia bawaan perangkat, bila tersedia"),
         toggle("Mode bebas", "free", "Anak boleh naik lebih dari satu hari per hari")),
       h("div", { class: "panel" }, h("h2", {}, "Akses"), TR.map((t) => row(C.TRACKS[t].icon, C.TRACKS[t].name, G.isUnlocked(t) ? "✅ terbuka" : "🔒 " + CFG.freeDays[t] + " hari gratis")),
-        btn("ghost", "🔑 Masukkan kode", unlockModal), shopLink("all", "Toko Anak Tangga Q")),
+        btn("ghost", "🔑 Masukkan kode", unlockModal), shopLink("store", "Toko Anak Tangga Q")),
       h("div", { class: "panel" }, h("h2", {}, "Data"),
         btn("ghost", "Ulangi dari awal untuk " + P.name, () => { if (confirm("Hapus semua kemajuan " + P.name + "? Ini tidak bisa dibatalkan.")) { P.prog = G.freshProg(); P.dates = []; P.routine = {}; G.save(); screenParent(); } }),
         btn("ghost danger", "Hapus profil " + P.name, () => { if (confirm("Hapus profil " + P.name + "? Ini tidak bisa dibatalkan.")) { G.state.profiles = G.state.profiles.filter((x) => x.id !== P.id); G.state.current = (G.state.profiles[0] || {}).id || null; G.save(); G.state.current ? screenProfiles() : screenWelcome(); } }))));
