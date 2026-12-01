@@ -324,6 +324,10 @@ body.lesson .bubble{right:168px}
 .storyin .sb{background:#fff;border:4px solid var(--navy);border-radius:24px;padding:12px 18px;font:700 20px Nunito,sans-serif;color:var(--navy);box-shadow:0 6px 0 var(--navy);max-width:300px;position:relative;margin-bottom:120px;animation:pop .5s .9s backwards}
 .storyin .sb::after{content:"";position:absolute;left:-16px;bottom:22px;border:12px solid transparent;border-right-color:var(--navy)}
 body.intro .buddy{display:none}
+
+.opts.floatf{position:relative;width:min(92vw,760px);height:min(46vh,380px);display:block}
+.opts.floatf .opt{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 12%,#eaf8ff 40%,#b9e4fb)!important;animation:popin .45s backwards}
+body.lesson .opts.floatf .opt{rotate:0deg}
 </style>
 </head>
 <body>
@@ -1178,7 +1182,23 @@ function renderChoose(item, ctx, home, done) {
       await say("gone"); await wait(item.memo.ms); if (!alive(tok)) return; sfx.whoosh(); c.innerHTML = ""; c.append(h("span", { class: "bush" }, "🙈")); await wait(900); if (!alive(tok)) return;
       c.innerHTML = ""; c.append(...shuffle(item.memo.all.filter((e) => e !== item.memo.gone)).map((e) => h("span", { style: "animation:pop .3s" }, e)), h("span", { style: "opacity:.5" }, "❓"));
     }
-    stage.append(h("div", { class: "opts " + (item.wide ? "" : pick(["", "sk-bubble", "sk-pad", "sk-chest", "sk-cloud", ""])) }, opts));
+    const simple = !item.wide && !item.flash && !item.memo && !ctx.exam && opts.length >= 2 && opts.length <= 4 && inLesson();
+    const vr = simple ? (window.__vr ?? pick(["", "", "float", "parade"])) : "";
+    const box = h("div", { class: "opts " + (vr === "float" ? "floatf" : item.wide ? "" : pick(["", "sk-bubble", "sk-pad", "sk-chest", "sk-cloud", ""])) }, opts);
+    stage.append(box);
+    if (vr === "parade") opts.forEach((b, i) => b.animate([{ transform: "translateX(110vw) rotate(8deg)" }, { transform: "translateX(40px) translateY(-26px) rotate(-6deg)", offset: 0.7 }, { transform: "translateX(-8px)", offset: 0.85 }, { transform: "none" }], { duration: 900, delay: i * 260, easing: "ease-out", fill: "backwards" }));
+    if (vr === "float") { // gelembung jawaban melayang pelan, tangkap yang benar
+      requestAnimationFrame(() => {
+        const W = box.clientWidth, H = box.clientHeight, n = opts.length, st = opts.map((b, i) => ({ x: (W / n) * i + 10, y: 20 + (i % 2) * (H - 170), vx: (Math.random() < 0.5 ? -1 : 1) * (28 + Math.random() * 22), vy: (Math.random() < 0.5 ? -1 : 1) * (18 + Math.random() * 16), ph: Math.random() * 6 }));
+        let last = performance.now();
+        const step = (now) => { if (!alive(tok) || !box.isConnected) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+          opts.forEach((b, i) => { const q = st[i], bw = b.offsetWidth, bh = b.offsetHeight; if (b.classList.contains("lift") || b.classList.contains("ok") || b.classList.contains("hint")) return;
+            q.x += q.vx * dt; q.y += q.vy * dt; if (q.x < 0 || q.x > W - bw) { q.vx *= -1; q.x = Math.max(0, Math.min(W - bw, q.x)); } if (q.y < 0 || q.y > H - bh) { q.vy *= -1; q.y = Math.max(0, Math.min(H - bh, q.y)); }
+            b.style.left = q.x + "px"; b.style.top = q.y + Math.sin(now / 500 + q.ph) * 6 + "px"; });
+          requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
+    }
     preload(item.explain || []);
     await say(item.say); locked = false;
   })();
