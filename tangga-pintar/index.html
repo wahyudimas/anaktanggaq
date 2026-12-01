@@ -328,6 +328,14 @@ body.intro .buddy{display:none}
 .opts.floatf{position:relative;width:min(92vw,760px);height:min(46vh,380px);display:block}
 .opts.floatf .opt{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 12%,#eaf8ff 40%,#b9e4fb)!important;animation:popin .45s backwards}
 body.lesson .opts.floatf .opt{rotate:0deg}
+
+.otrack{background:linear-gradient(#fff0 70%,#c9a46b 70% 74%,#fff0 74%)!important;padding:14px 10px!important;overflow:visible}
+.otrain{display:flex;align-items:flex-end;gap:6px;transition:transform .9s cubic-bezier(.6,0,.9,.4)}.otrain.go{transform:translateX(-120vw)}
+.oloco{font-size:64px;line-height:1}
+.ocar{width:66px;height:62px;border:4px solid var(--navy);border-radius:12px;background:#fff8;display:grid;place-items:center;position:relative;border-style:dashed}
+.ocar.full{border-style:solid;background:var(--tint,#ffe7a3);background-color:#fff}
+.ocar i{position:absolute;bottom:-12px;width:16px;height:16px;border-radius:50%;background:var(--navy);left:8px}.ocar i+i{left:auto;right:8px}
+@media (max-width:520px){.ocar{width:48px;height:50px}.oloco{font-size:46px}.ocar .num{font-size:30px}}
 </style>
 </head>
 <body>
@@ -1062,6 +1070,36 @@ function dueReviews() {
   return out.slice(0, 2);
 }
 const PRACTICE = 6, EXAM = 6, PASS = 5;
+
+/* ===== jenis soal baru: susun kereta angka (urut dari kecil ke besar) ===== */
+function orderItem(lo, hi, lv) {
+  const n = lv === 1 ? 3 : lv === 2 ? 4 : 5, gap = lv === 3 && hi - lo >= 9 ? 1 + rnd(2) : 1;
+  const span = (n - 1) * gap, a = lo + rnd(Math.max(1, hi - lo - span + 1)), seq = Array.from({ length: n }, (_, i) => a + i * gap);
+  return { type: "order", seq, say: ["dosteps"], explain: ["isorder"] };
+}
+for (const [id, lo, hi] of [["t2-8", 1, 5], ["t2-10", 1, 10], ["t2-11", 1, 10], ["t3-10", 11, 20], ["t3-16", 1, 20]]) {
+  const u = UNITS[id]; if (!u) continue; const g = u.gen; u.gen = (lv) => (Math.random() < 0.35 ? orderItem(lo, Math.min(hi, lo + (lv === 1 ? 4 : 19)), lv) : g(lv));
+}
+function renderOrder(item, ctx, home, done) {
+  const n = item.seq.length, cars = item.seq.map(() => h("div", { class: "ocar" }, h("i"), h("i")));
+  const train = h("div", { class: "otrain" }, h("div", { class: "oloco" }, "🚂"), ...cars);
+  const stage = h("div", { class: "stage" }, h("div", { class: "card otrack" }, train)); const tok = mount(header(ctx, home), stage);
+  let k = 0, wrong = 0, locked = true;
+  const cards = shuffle(item.seq.map((v, i) => [v, i])).map(([v, i]) => { const b = h("button", { class: "opt" }, numEl(v, 64)); b.dataset.i = i;
+    b.onclick = async () => { if (locked || b.disabled) return;
+      if (+b.dataset.i === k) { b.disabled = true; const car = cars[k]; k++; const fly = b.cloneNode(true), r0 = b.getBoundingClientRect(), r1 = car.getBoundingClientRect(); fly.className = "opt flyc"; Object.assign(fly.style, { left: r0.left + "px", top: r0.top + "px", width: r0.width + "px", height: r0.height + "px", margin: 0 }); document.body.append(fly); b.style.visibility = "hidden"; sfx.pop();
+        await new Promise((r) => (fly.animate([{ transform: "none" }, { transform: `translate(${r1.left - r0.left + (r1.width - r0.width) / 2}px,${r1.top - r0.top + (r1.height - r0.height) / 2}px) scale(${r1.height / r0.height})` }], { duration: 380, easing: "cubic-bezier(.3,1.3,.5,1)" }).onfinish = r));
+        fly.remove(); car.classList.add("full"); car.prepend(numEl(item.seq[k - 1], 40)); car.animate([{ transform: "translateY(-8px)" }, { transform: "none" }], { duration: 250 });
+        say("n" + item.seq[k - 1]);
+        if (k === n) { locked = true; await wait(700); if (!alive(tok)) return; sfx.whoosh(); train.classList.add("go"); await wait(900); if (await onRight(train, tok, ctx)) done(wrong === 0); }
+        return; }
+      wrong++; b.classList.add("bad"); onWrongSfx(); setTimeout(() => b.classList.remove("bad"), 450);
+      if (ctx.exam) { locked = true; await wait(600); if (alive(tok)) done(false); return; }
+      const good = cards.find((c) => +c.dataset.i === k); good.classList.add("hint"); setTimeout(() => good.classList.remove("hint"), 2400); };
+    return b; });
+  stage.append(h("div", { class: "opts" }, cards));
+  (async () => { await say(item.say, "Susun keretanya: dari angka paling kecil!"); if (alive(tok)) locked = false; })();
+}
 async function startUnit(id) {
   if (!canAccess(id)) return screenLocked(id);
   if (!canPlay()) return screenRest(true);
@@ -1131,7 +1169,7 @@ function playItem(item, ctx) {
     showKiko(true); LESSON = true;
     const home = () => { resolve(null); screenMap(); };
     const done = (ok) => { ctx.results.push(ok); sfx.step(); if (ok) streakCheck(ctx); resolve(ok); };
-    ({ choose: renderChoose, drag: renderDrag, trace: renderTrace, balloons: renderBalloons, feed: renderFeed, peek: renderPeek, tapcount: renderTapCount, give: renderGive, clap: renderClap, trace2: renderTrace2, memory: renderMemory, popall: renderPopAll, dots: renderDots, build: renderBuild, tapseq: renderTapSeq, waitgo: renderWaitGo })[item.type](item, ctx, home, done);
+    ({ order: renderOrder, choose: renderChoose, drag: renderDrag, trace: renderTrace, balloons: renderBalloons, feed: renderFeed, peek: renderPeek, tapcount: renderTapCount, give: renderGive, clap: renderClap, trace2: renderTrace2, memory: renderMemory, popall: renderPopAll, dots: renderDots, build: renderBuild, tapseq: renderTapSeq, waitgo: renderWaitGo })[item.type](item, ctx, home, done);
   });
 }
 
