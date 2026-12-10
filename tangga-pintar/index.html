@@ -2113,7 +2113,10 @@ function screenBook(s) {
   (async () => { await say([`dg_${s.id}_t`, "dg_open"]); if (!alive(tok)) return; book.classList.remove("closed"); book.classList.add("open"); sfx.fanfare(); [0, 1, 2].forEach((i) => setTimeout(() => { if (alive(tok)) { const r = h("div", { class: "riffle" }); book.append(r); setTimeout(() => r.remove(), 520); } }, 500 + i * 140)); await wait(1000); cover.style.display = "none"; if (alive(tok)) go(0); })();
 }
 /* ================= mulai ================= */
-if (!ST.kid) screenWelcome(); else if (!ST.placed) screenStart(true); else screenMap();
+const QS = new URLSearchParams(location.search);
+if (QS.has("langsung") && (!ST.kid || !ST.placed)) { ST.guest = true; ST.placed = true; save(); } // masuk langsung dari website, tanpa pertanyaan
+if (!ST.kid && !ST.guest) screenWelcome(); else if (!ST.placed) screenStart(true); else screenMap();
+if (QS.get("buka") === "fisika") addEventListener("load", () => { if (window.screenFisika) screenFisika(); });
 </script>
 <script src="alatsuara.js"></script>
 <script src="alatberat.js"></script><script src="fisika.js"></script>
