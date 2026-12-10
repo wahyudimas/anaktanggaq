@@ -422,3 +422,6 @@ body{background:radial-gradient(circle at 2px 2px,rgba(126,200,242,.22) 2px,tran
 .reveal.in{opacity:1;transform:none}
 .no-js .reveal{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.pill-new,.kiko-fox{animation:none}}
+
+/* v8 kartu fitur baru */
+.fcard.c-violet{background:#ECE9FE}.fcard.c-tang{background:#FFE7D6}.fcard .pill-new{font-size:.7em;vertical-align:middle;margin:0 0 0 4px;padding:.1rem .6rem;box-shadow:none}
