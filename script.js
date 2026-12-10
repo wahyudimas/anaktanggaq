@@ -77,3 +77,11 @@ if (lb && typeof lb.showModal === "function") {
     if (e.key === "ArrowLeft") step(-1);
   });
 }
+
+// Muncul pelan saat discroll
+const rv = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+  rv.forEach((el) => io.observe(el));
+} else rv.forEach((el) => el.classList.add("in"));
+
