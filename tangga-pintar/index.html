@@ -2,7 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tangga Pintar">
+<link rel="apple-touch-icon" href="../icon.png">
 <meta name="theme-color" content="#7EC8F2">
 <title>Tangga Pintar – Anak Tangga Q</title>
 <style>
@@ -17,7 +23,7 @@ body{background:linear-gradient(#BFE6FB 0%,#E6F6FD 55%,#CFEFC9 55.1%,#B6E3A9 100
 .cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
 .cloud:before{width:56px;height:56px;left:16px;top:-26px}.cloud:after{width:40px;height:40px;left:58px;top:-16px}
 @keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 h1,h2{font-family:Baloo,Nunito,sans-serif;margin:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn{background:var(--ora);color:#fff;font-family:Baloo;font-size:26px;padding:12px 32px;border-radius:24px;border:4px solid var(--navy);box-shadow:0 6px 0 var(--navy);min-height:68px;animation:breathe 2s ease-in-out infinite}
@@ -1805,6 +1811,25 @@ function screenIsleIntro(tid, then) {
 }
 function openIsle(tid) { sfx.whoosh(); (ST.seenIsle || {})[tid] ? screenWorld(tid) : screenIsleIntro(tid, () => screenWorld(tid)); }
 
+/* ================= layar penuh ================= */
+const isAppMode = () => matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
+function goFull() {
+  const d = document, el = d.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (req && !ios) { try { const p = req.call(el, { navigationUI: "hide" }); if (p && p.catch) p.catch(() => fullHelp(ios)); } catch (e) { fullHelp(ios); } return; }
+  fullHelp(ios);
+}
+function fullHelp(ios) {
+  const steps = ios ? ["Ketuk tombol Bagikan (kotak dengan panah ke atas) di Safari.", "Pilih \"Tambahkan ke Layar Utama\".", "Buka Tangga Pintar dari ikon di layar utama. Game tampil penuh tanpa kolom alamat."]
+    : ["Buka menu browser (titik tiga).", "Pilih \"Tambahkan ke layar utama\" atau \"Instal aplikasi\".", "Buka Tangga Pintar dari ikon di layar utama."];
+  const box = h("div", { style: "position:fixed;inset:0;z-index:99;background:#2B3A67cc;display:grid;place-items:center;padding:18px", onclick: (e) => { if (e.target === box) box.remove(); } },
+    h("div", { style: "background:#fff;border:4px solid #2B3A67;border-radius:24px;padding:18px;max-width:420px;box-shadow:0 6px 0 #2B3A67" },
+      h("b", { style: "font-family:Baloo;font-size:22px" }, "⛶ Main layar penuh"), h("p", { class: "note" }, "Untuk orang tua: pasang game ke layar utama supaya tampil penuh seperti aplikasi."),
+      h("ol", { style: "padding-left:20px;margin:8px 0;line-height:1.5" }, steps.map((x) => h("li", {}, x))),
+      h("button", { class: "btn g s", onclick: () => box.remove() }, "Mengerti")));
+  document.body.append(box);
+}
 /* ================= beranda anak ================= */
 function screenHome() {
   CUR = null; showKiko(true); setBg(null);
@@ -1819,6 +1844,7 @@ function screenHome() {
   mount(h("div", { class: "top" },
       h("div", { style: "font-family:Baloo;font-size:26px;flex:1;text-shadow:0 2px 0 #fff" }, `Hai, ${ST.kid || "Si Kecil"}! 👋`),
       coinPill(),
+      isAppMode() ? null : h("button", { class: "round", title: "Layar penuh", onclick: () => { sfx.tap(); goFull(); } }, "⛶"),
       h("button", { class: "round", onclick: () => parentGate(screenParent) }, "👪")),
     (() => { const p = todayPick(); if (!p) return null; const [t, u] = p; return h("button", { class: "playbig", onclick: () => { sfx.whoosh(); CUR = t.id; startUnit(u); } }, h("span", { class: "pbic" }, UNITS[u].icon), h("span", { style: "flex:1;text-align:left" }, h("b", {}, "▶ Main hari ini"), h("br"), h("small", {}, `${ISLE[t.id]} · ${UNITS[u].name}`))); })(),
     h("div", { class: "menuchips" }, [["🧪", "Lab Fisika", () => screenFisika()], ["🚜", "Alat Berat", () => screenProyek()], ["📚", "Dongeng", screenStories], ["🦊", "Kamar", screenRoom], ["🐾", "Teman", screenFriends], ["🎨", "Studio", screenStudio], ["🏅", "Stiker", screenAlbum]].map(([ic, nm, fn]) => h("button", { class: "mchip", onclick: () => { sfx.tap(); fn(); } }, h("span", {}, ic), h("small", {}, nm)))),
