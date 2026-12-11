@@ -2061,7 +2061,7 @@ const STORIES = [{"id": "s1", "title": "Kiko dan Kerang Ajaib", "col": "#2FA4E7"
 const FREE_STORIES = ["s1", "s2", "s3"];
 STORIES.forEach((s) => { const k = (x) => `dg_${s.id}_${x}`; if (!LINES[k("t")]) LINES[k("t")] = s.title + "."; s.pages.forEach((p, n) => { if (!LINES[k(n)]) LINES[k(n)] = p[0]; }); if (!LINES[k("e")]) LINES[k("e")] = s.end; });
 if (!LINES.dg_soon) LINES.dg_soon = "Dongeng ini sedang direkam suaranya. Segera hadir, ya!";
-const VO_READY = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "s25", "s26", "s27", "s28", "s29", "s30", "s31", "s32", "s33", "s34", "s35", "s36", "s37"]; // dongeng yang suaranya sudah lengkap; lainnya "Segera hadir"
+const VO_READY = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "s25", "s26", "s27", "s28", "s29", "s30", "s31", "s32", "s33", "s34", "s35", "s36", "s37", "s38", "s39", "s40", "s41", "s42", "s43", "s44"]; // dongeng yang suaranya sudah lengkap; lainnya "Segera hadir"
 const voReady = (s) => VO_READY.includes(s.id);
 function storyOpen(s) { return voReady(s) && (FREE_STORIES.includes(s.id) || owned().length > 0); }
 function storyLocked(s) {
