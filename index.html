@@ -453,11 +453,12 @@ fbq('init','1153749414464714');fbq('track','PageView');
   </div>
 </footer>
 
-<div class="sticky-cta">
+<div class="sticky-cta hide">
   <div class="sticky-info"><b>🎮 Game Tangga Pintar</b><span>Coba gratis · tanpa iklan</span></div>
   <a href="tangga-pintar/?langsung=1">Main gratis</a>
 </div>
 
 <script src="script.js"></script>
+<script>(function(){var b=document.querySelector('.ghero .btn.play'),c=document.querySelector('.sticky-cta');if(!b||!c||!('IntersectionObserver'in window)){if(c)c.classList.remove('hide');return;}new IntersectionObserver(function(e){c.classList.toggle('hide',e[0].isIntersecting||e[0].boundingClientRect.top>0);}).observe(b);})();</script>
 </body>
 </html>
