@@ -425,3 +425,6 @@ body{background:radial-gradient(circle at 2px 2px,rgba(126,200,242,.22) 2px,tran
 
 /* v8 kartu fitur baru */
 .fcard.c-violet{background:#ECE9FE}.fcard.c-tang{background:#FFE7D6}.fcard .pill-new{font-size:.7em;vertical-align:middle;margin:0 0 0 4px;padding:.1rem .6rem;box-shadow:none}
+
+/* v9 logo baru N3 */
+.brand-logo{width:34px;height:34px;border-radius:9px;display:block;flex:none}
