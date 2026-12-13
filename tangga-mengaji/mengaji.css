@@ -54,36 +54,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .peta-ajak{text-align:center;font:800 1.15rem var(--display);color:var(--ink);margin:.6rem 0 .2rem}
 .peta{position:relative;padding:0 .2rem}
 .puncak{width:92px;height:92px;margin:.4rem auto 1rem;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle,#FFF4C2 0 45%,#FFD54A 46% 70%,#F5A524 71%);box-shadow:0 7px 0 #D98E00,0 0 0 10px rgba(255,213,74,.25),0 0 40px rgba(255,190,40,.55);animation:ayun 3s ease-in-out infinite}
-.tangga-nyata{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:.4rem}
-.anak,.bordes{position:relative;width:var(--lb)}
-/* pijakan (bagian atas anak tangga) */
-.tapak{height:16px;margin:0 -1.2%;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 35%,#fff),color-mix(in srgb,var(--c) 60%,#fff));clip-path:polygon(1.6% 0,98.4% 0,100% 100%,0 100%);position:relative;z-index:1}
-/* pegangan tangga kiri-kanan */
-.anak::before,.anak::after,.bordes::before,.bordes::after{content:"";position:absolute;bottom:20px;width:7px;height:86px;border-radius:4px;background:linear-gradient(90deg,#B9773F,#E1A466 45%,#A9672F);z-index:2}
-.anak::before,.bordes::before{left:-6%}.anak::after,.bordes::after{right:-6%}
-/* tegakan (bagian depan anak tangga) */
-.pijak{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.55rem;width:100%;height:64px;border:0;border-radius:0 0 4px 4px;color:#fff;cursor:pointer;padding:0 .8rem;text-align:left;
-  background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 82%,#000));box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -5px 0 var(--cg),0 6px 10px rgba(27,42,85,.12);z-index:1;transition:filter .1s}
-.pijak:active{filter:brightness(.92);transform:translateY(2px)}
-.pijak .no{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--cg);display:grid;place-items:center;font:800 1rem var(--display);box-shadow:0 3px 0 rgba(0,0,0,.12)}
-.pijak .ar{font-size:1.7rem;line-height:1;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.18);direction:rtl}
-.pijak .ar.emo{font-family:system-ui;font-size:1.6rem;direction:ltr}
-.pijak .sisi{display:flex;flex-direction:column;align-items:flex-end;gap:.15rem;max-width:7rem}
-.pijak .lbl{font:800 .76rem/1.15 var(--body);color:#fff;text-align:right;text-shadow:0 1px 0 rgba(0,0,0,.2)}
-.pijak .bin{font-size:.88rem;color:#FFF27A;text-shadow:0 1px 0 rgba(0,0,0,.25);letter-spacing:.05rem;line-height:1}.pijak .bin em{color:rgba(255,255,255,.45);font-style:normal}
-.anak.terang .pijak{color:#1B2A55}.anak.terang .pijak .ar{text-shadow:0 2px 0 rgba(255,255,255,.5)}.anak.terang .pijak .lbl{color:#1B2A55;text-shadow:none}
-.anak.nanti .pijak,.anak.nanti .tapak{filter:saturate(.8)}
-.anak.lulus .pijak::after{content:"✓";position:absolute;top:-12px;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--mint);font:900 .95rem/26px var(--body);text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.anak.kini{z-index:4}
-.anak.kini .pijak{outline:4px solid #fff;outline-offset:-4px;animation:kilau 1.6s ease-in-out infinite}
-@keyframes kilau{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
-.kiko-kini{position:absolute;width:52px;right:4px;bottom:50px;transform:scaleX(-1);z-index:5;animation:ayun 2.4s ease-in-out infinite;pointer-events:none}
-/* bordes: tempat datar di awal tiap bagian */
-.bordes .tapak{height:26px}
-.papan{height:50px;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:0 .9rem;color:#fff;font:800 1.05rem/1.1 var(--display);
-  background:repeating-linear-gradient(90deg,var(--c) 0 26px,color-mix(in srgb,var(--c) 88%,#000) 26px 28px);box-shadow:inset 0 -5px 0 var(--cg);border-radius:0 0 4px 4px;position:relative;z-index:1}
-.papan small{font:800 .85rem var(--body);background:rgba(255,255,255,.3);border-radius:999px;padding:.15rem .55rem;white-space:nowrap}
-.tanah{margin:-6px -1rem 0;position:relative;z-index:0;height:84px;border-radius:50% 50% 0 0/40px 40px 0 0;background:linear-gradient(#7DDA8E,#4FBF73);display:grid;place-items:center;box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
+.peta-3d{position:relative;margin:0 -1rem;padding:0 .3rem;background:linear-gradient(180deg,#BFE6FF 0%,#E3F4FF 55%,#F4FBFF 100%);border-radius:28px 28px 0 0;overflow:hidden}
+.peta-3d .puncak{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;z-index:2}
+.tangga-3d{display:block;margin:70px auto 0;height:auto;max-width:520px}
+.tangga-3d .anak-3d{cursor:pointer;outline:none}
+.tangga-3d .anak-3d:hover .lencana,.tangga-3d .anak-3d:focus .lencana{transform-box:fill-box}
+.tangga-3d .anak-3d.nanti{filter:saturate(.75)}
+.tangga-3d .anak-3d.kini .lencana circle:nth-of-type(2){stroke:#FFD54A;stroke-width:5;animation:kilau 1.4s ease-in-out infinite}
+@keyframes kilau{0%,100%{stroke-opacity:1}50%{stroke-opacity:.3}}
+.tangga-3d .t-ar{font:700 21px "Naskh ATQ",serif;fill:#fff;direction:rtl}
+.tangga-3d .t-ar.emo{font:21px system-ui;direction:ltr}
+.tangga-3d .t-no{font:800 13px var(--body);fill:#fff}
+.tangga-3d .t-bin{font:16px system-ui;fill:#FFB627}
+.tangga-3d .t-bordes{font:800 15px var(--display)}
+.tangga-3d .tiang{stroke:#A9672F;stroke-width:4;stroke-linecap:round}
+.tangga-3d .rel{stroke:#C98243;stroke-width:6;stroke-linecap:round}
+.tanah{margin:-10px -1rem 0;position:relative;z-index:0;height:84px;border-radius:50% 50% 0 0/40px 40px 0 0;background:linear-gradient(#7DDA8E,#4FBF73);display:grid;place-items:center;box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
 .tanah span{font:800 1rem var(--display);color:#fff;background:rgba(27,42,85,.25);padding:.3rem .9rem;border-radius:999px}
 .kaki{text-align:center;color:var(--soft);font-size:.85rem;margin-top:1rem}
 

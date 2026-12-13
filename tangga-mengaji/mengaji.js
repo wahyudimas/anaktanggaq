@@ -87,6 +87,107 @@
   }
 
   // ---------- beranda: peta tangga ----------
+  // ---------- peta tangga 3D ----------
+  var PELANGI = ["#FF5A5F", "#FF8A3D", "#FFC233", "#8CCF3F", "#2FB57C", "#22B8CF", "#3F8CF5", "#7A6BF2", "#D35CC8"];
+  function campur(hex, f, ke) { // f=0 warna asli, f=1 warna "ke"
+    var a = parseInt(hex.slice(1), 16), b = parseInt((ke || "#ffffff").slice(1), 16), o = [16, 8, 0].map(function (s) {
+      var x = (a >> s) & 255, y = (b >> s) & 255; return Math.round(x + (y - x) * f);
+    });
+    return "rgb(" + o.join(",") + ")";
+  }
+  function petaTangga(next) {
+    var C = 0.866, Sn = 0.5, D = 44, W = 92, H = 30, PER = 6;
+    function P(x, y, z) { return [(x - y) * C, -(x + y) * Sn - z]; }
+    function poli(pts, fill, extra) { return '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" fill="' + fill + '"' + (extra || "") + '/>'; }
+    function kotak(x0, x1, y0, y1, z0, z1, c, garis) {
+      var s = ' stroke="' + garis + '" stroke-width="1.2" stroke-linejoin="round"';
+      return poli([P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], campur(c, 0.28, "#1B2A55"), s) + // sisi kiri
+        poli([P(x0, y0, z0), P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1)], c, s) +                              // tegakan depan
+        poli([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], campur(c, 0.45), s);                 // pijakan
+    }
+    // susun urutan: bordes tiap awal bagian, dan bordes belok tiap PER anak tangga
+    var urut = [], no = 0;
+    J1.bagian.forEach(function (bg) {
+      var anggota = SEMUA.filter(function (t) { return t.bagian === bg.id; });
+      urut.push({ bordes: bg, sel: anggota.filter(function (t) { return S.tangga[t.id] && S.tangga[t.id].lulus; }).length, n: anggota.length });
+      anggota.forEach(function (t, k) {
+        if (k && k % PER === 0) urut.push({ bordes: null });
+        urut.push({ t: t, g: no++ });
+      });
+    });
+    // jalan: arah 0 = menjauh ke kanan (+x), arah 1 = menjauh ke kiri (+y)
+    var x = 0, y = 0, z = 0, arah = 0, alas = -H, el = [];
+    urut.forEach(function (u, i) {
+      if (u.bordes !== undefined) {
+        if (i > 0) { // belok
+          z += H;
+          el.push({ jenis: "b", u: u, x0: x, x1: x + W, y0: y, y1: y + W, z0: z - 2.2 * H, z1: z });
+          if (arah === 0) { y += W; } else { x += W; }
+          arah = 1 - arah; alas = z - H;
+        } else {
+          el.push({ jenis: "b", u: u, x0: -W, x1: 0, y0: 0, y1: W, z0: -2.2 * H, z1: 0 });
+        }
+        return;
+      }
+      z += H;
+      if (arah === 0) { el.push({ jenis: "t", u: u, x0: x, x1: x + D, y0: y, y1: y + W, z0: alas, z1: z, arah: 0 }); x += D; }
+      else { el.push({ jenis: "t", u: u, x0: x, x1: x + W, y0: y, y1: y + D, z0: alas, z1: z, arah: 1 }); y += D; }
+    });
+    // batas gambar
+    var mnX = 1e9, mxX = -1e9, mnY = 1e9, mxY = -1e9;
+    el.forEach(function (e) {
+      [[e.x0, e.y0, e.z0], [e.x1, e.y0, e.z0], [e.x0, e.y1, e.z0], [e.x1, e.y1, e.z1 + 90], [e.x0, e.y1, e.z1 + 90], [e.x1, e.y0, e.z1 + 90]].forEach(function (p) {
+        var q = P(p[0], p[1], p[2]); mnX = Math.min(mnX, q[0]); mxX = Math.max(mxX, q[0]); mnY = Math.min(mnY, q[1]); mxY = Math.max(mxY, q[1]);
+      });
+    });
+    var pad = 20, svg = "";
+    // gambar dari yang terjauh (paling atas) ke yang terdekat
+    for (var i = el.length - 1; i >= 0; i--) {
+      var e = el[i], u = e.u;
+      if (e.jenis === "b") {
+        var wb = u.bordes ? u.bordes.warna : "#E9DCC3";
+        svg += '<g class="bordes-3d">' + kotak(e.x0, e.x1, e.y0, e.y1, e.z0, e.z1, wb, campur(wb, 0.45, "#1B2A55"));
+        if (u.bordes) {
+          var pt = P((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, e.z1);
+          var tl = u.bordes.judul.split(":")[0];
+          svg += '<g transform="translate(' + pt[0].toFixed(1) + ',' + (pt[1] - 6).toFixed(1) + ')">' +
+            '<rect x="-70" y="-24" width="140" height="34" rx="17" fill="#fff" stroke="' + campur(wb, 0.3, "#1B2A55") + '" stroke-width="3"/>' +
+            '<text x="0" y="-2" text-anchor="middle" class="t-bordes" fill="' + campur(wb, 0.35, "#1B2A55") + '">' + esc(tl) + ' · ' + u.sel + '/' + u.n + '</text></g>';
+        }
+        svg += '</g>';
+        continue;
+      }
+      var t = u.t, g = u.g, st = S.tangga[t.id], kini = next && t.id === next.id;
+      var cls = st && st.lulus ? "lulus" : (kini ? "kini" : (st ? "mulai" : "nanti"));
+      var c = PELANGI[g % PELANGI.length];
+      svg += '<g class="anak-3d ' + cls + '" data-t="' + t.id + '" role="button" tabindex="0" aria-label="Tangga ' + (g + 1) + ': ' + esc(t.judul) + '">';
+      // pegangan tangga di sisi luar
+      var ty = e.y1 - 5, tx = e.x1 - 5;
+      var tiang = e.arah === 0 ? [[(e.x0 + e.x1) / 2, ty]] : [[tx, (e.y0 + e.y1) / 2]];
+      var a1 = P(tiang[0][0], tiang[0][1], e.z1), a2 = P(tiang[0][0], tiang[0][1], e.z1 + 46);
+      var r1 = e.arah === 0 ? P(e.x0, ty, e.z1 + 46 - H / 2) : P(tx, e.y0, e.z1 + 46 - H / 2), r2 = e.arah === 0 ? P(e.x1, ty, e.z1 + 46 + H / 2) : P(tx, e.y1, e.z1 + 46 + H / 2);
+      svg += '<line x1="' + a1[0].toFixed(1) + '" y1="' + a1[1].toFixed(1) + '" x2="' + a2[0].toFixed(1) + '" y2="' + a2[1].toFixed(1) + '" class="tiang"/>' +
+        '<line x1="' + r1[0].toFixed(1) + '" y1="' + r1[1].toFixed(1) + '" x2="' + r2[0].toFixed(1) + '" y2="' + r2[1].toFixed(1) + '" class="rel"/>'
+      svg += kotak(e.x0, e.x1, e.y0, e.y1, e.z0, e.z1, c, campur(c, 0.45, "#1B2A55"));
+      // lencana di atas pijakan
+      var m = P((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, e.z1);
+      var mx = m[0].toFixed(1), my = (m[1] - 24).toFixed(1);
+      svg += '<g class="lencana" transform="translate(' + mx + ',' + my + ')">' +
+        '<ellipse cx="0" cy="30" rx="24" ry="7" fill="rgba(27,42,85,.2)"/>' +
+        '<circle r="29" fill="' + campur(c, 0.3, "#1B2A55") + '" cy="3"/><circle r="29" fill="#fff"/><circle r="24" fill="' + c + '"/>' +
+        '<text class="t-ar' + (t.ulang || t.bagian === "ujian" ? " emo" : "") + '" text-anchor="middle" y="' + (t.ulang || t.bagian === "ujian" ? 7 : 8) + '">' + esc(cuplikan(t)) + '</text>' +
+        '<circle cx="-24" cy="-21" r="12" fill="#1B2A55" stroke="#fff" stroke-width="2"/><text class="t-no" x="-24" y="-17" text-anchor="middle">' + (g + 1) + '</text>' +
+        (st && st.lulus ? '<circle cx="24" cy="-21" r="11" fill="#2FB57C" stroke="#fff" stroke-width="2.5"/><text class="t-no" x="24" y="-17" text-anchor="middle">✓</text>' : '') +
+        (st && st.bintang ? '<text class="t-bin" y="47" text-anchor="middle">' + "★★★".slice(0, st.bintang) + '<tspan fill="#D8CFC0">' + "★★★".slice(st.bintang) + '</tspan></text>' : '') +
+        '</g>';
+      if (kini) svg += '<image class="kiko-3d" href="../lembar-kiko/img/kiko.webp" width="62" height="62" x="' + (m[0] + (e.arah === 0 ? -98 : 36)).toFixed(1) + '" y="' + (m[1] - 56).toFixed(1) + '"/>';
+      svg += '</g>';
+    }
+    var vw = mxX - mnX + pad * 2, vh = mxY - mnY + pad * 2;
+    return '<div class="peta-3d"><div class="puncak" aria-hidden="true">🏆</div>' +
+      '<svg class="tangga-3d" viewBox="' + (mnX - pad).toFixed(0) + ' ' + (mnY - pad).toFixed(0) + ' ' + vw.toFixed(0) + ' ' + vh.toFixed(0) + '" width="100%" style="aspect-ratio:' + vw.toFixed(0) + '/' + vh.toFixed(0) + '">' + svg + '</svg></div>';
+  }
+
   function beranda() {
     hentikanSesi();
     var next = tanggaBerikut();
@@ -107,41 +208,14 @@
       }).join("") + '</nav>' +
       '<p class="catatan">' + esc(J1.ket) + ' Latihan pendamping, bukan pengganti guru mengaji.</p>' +
       '<p class="peta-ajak">Naik terus sampai puncak, ya! 🏆</p><div class="peta">';
-    // Tangga sungguhan dilihat dari depan: Tangga 1 paling bawah (paling lebar), Ujian di puncak.
-    var PELANGI = ["#FF5A5F", "#FF8A3D", "#FFC233", "#8CCF3F", "#2FB57C", "#22B8CF", "#3F8CF5", "#7A6BF2", "#D35CC8"];
-    var no = 0, baris = []; // dari bawah ke atas
-    J1.bagian.forEach(function (bg) {
-      var anggota = SEMUA.filter(function (t) { return t.bagian === bg.id; });
-      var sel = anggota.filter(function (t) { return S.tangga[t.id] && S.tangga[t.id].lulus; }).length;
-      baris.push({ bordes: bg, sel: sel, n: anggota.length });
-      anggota.forEach(function (t) { baris.push({ t: t, g: no++ }); });
-    });
-    var R = baris.length;
-    var isi = baris.map(function (r, i) {
-      var lebar = (88 - 24 * i / (R - 1)).toFixed(1) + "%";
-      if (r.bordes) {
-        return '<div class="bordes" style="--lb:' + lebar + ';--c:' + r.bordes.warna + ';--cg:' + gelap(r.bordes.warna, 0.72) + '">' +
-          '<div class="tapak"></div><div class="papan"><span>' + esc(r.bordes.judul) + '</span><small>' + r.sel + '/' + r.n + '</small></div></div>';
-      }
-      var t = r.t, g = r.g, st = S.tangga[t.id], kini = next && t.id === next.id;
-      var cls = st && st.lulus ? " lulus" : (kini ? " kini" : (st ? " mulai" : " nanti"));
-      var w = PELANGI[g % PELANGI.length], terang = g % PELANGI.length === 2 || g % PELANGI.length === 3;
-      var bin = st && st.bintang ? '<span class="bin">' + "★★★".slice(0, st.bintang) + '<em>' + "★★★".slice(st.bintang) + '</em></span>' : "";
-      return '<div class="anak' + cls + (terang ? " terang" : "") + '" style="--lb:' + lebar + ';--c:' + w + ';--cg:' + gelap(w, 0.72) + '">' +
-        '<div class="tapak"></div>' +
-        (kini ? '<img class="kiko-kini" src="../lembar-kiko/img/kiko.webp" alt="">' : '') +
-        '<button class="pijak" data-t="' + t.id + '" aria-label="Tangga ' + (g + 1) + ': ' + esc(t.judul) + '">' +
-        '<span class="no">' + (g + 1) + '</span><span class="ar' + (t.ulang || t.bagian === "ujian" ? " emo" : "") + '">' + esc(cuplikan(t)) + '</span>' +
-        '<span class="sisi"><span class="lbl">' + esc(t.judul) + '</span>' + bin + '</span></button></div>';
-    });
-    h += '<div class="puncak" aria-hidden="true">🏆</div><div class="tangga-nyata">' + isi.reverse().join("") + '</div>' +
-      '<div class="tanah" aria-hidden="true"><span>Mulai di sini</span></div>';
+    // Tangga 3D berbelok (isometrik): Tangga 1 paling bawah, Ujian di puncak.
+    h += petaTangga(next) + '<div class="tanah" aria-hidden="true"><span>Mulai di sini</span></div>';
     h += '</div><p class="kaki">Suara si kecil hanya diproses di perangkat ini dan tidak disimpan.<br>Anak Tangga Q</p></div>';
     app.innerHTML = h;
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
     app.querySelectorAll('[data-a="prestasi"]').forEach(function (b) { b.onclick = prestasi; });
     app.querySelector('[data-a="panduan"]').onclick = function () { panduan(); };
-    var kini = app.querySelector(".anak.kini");
+    var kini = app.querySelector(".anak-3d.kini");
     if (kini && lulusN) setTimeout(function () { kini.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);
     else window.scrollTo(0, 0);
     if (!S.panduan) panduan();
