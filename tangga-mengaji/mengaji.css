@@ -51,23 +51,34 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bagian{margin-bottom:1.6rem}
 .spanduk{display:flex;justify-content:space-between;align-items:center;background:var(--w);color:#fff;border-radius:20px;padding:.8rem 1rem;font:800 1.2rem/1.1 var(--display);box-shadow:0 6px 0 var(--wg);position:sticky;top:.5rem;z-index:3}
 .spanduk small{font:800 .9rem var(--body);background:rgba(255,255,255,.28);border-radius:999px;padding:.2rem .6rem}
-.jalur{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:1.4rem 0 .6rem}
-.langkah{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateX(calc(var(--g) * 52px))}
-.bulat-t{width:86px;height:80px;border-radius:50%;border:0;background:var(--w);color:#fff;box-shadow:0 8px 0 var(--wg),0 12px 18px rgba(27,42,85,.18);display:grid;place-items:center;transition:transform .1s;position:relative}
-.bulat-t:active{transform:translateY(6px);box-shadow:0 2px 0 var(--wg)}
-.bulat-t .ar{font-size:1.75rem;line-height:1;margin-top:-.2rem;text-shadow:0 2px 0 rgba(0,0,0,.15)}
-.bulat-t .ar.emo{font-family:system-ui;font-size:1.9rem}
-.bulat-t.nanti{background:color-mix(in srgb,var(--w) 30%,#fff);color:var(--wg);box-shadow:0 8px 0 color-mix(in srgb,var(--w) 45%,#fff)}
-.bulat-t.nanti .ar{text-shadow:none}
-.bulat-t.mulai{opacity:.85}
-.bulat-t.lulus::after{content:"✓";position:absolute;top:-4px;right:-4px;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--mint);font:900 1rem/28px var(--body);box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.bulat-t.kini{animation:denyut-t 1.6s ease-in-out infinite;outline:5px solid rgba(255,255,255,.95);outline-offset:4px}
-@keyframes denyut-t{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-.lbl{font-weight:800;font-size:.82rem;color:var(--soft);margin-top:.55rem;text-align:center;max-width:150px;line-height:1.2}
-.lbl b{color:var(--w)}
-.bin{color:#FFB627;font-size:.95rem;letter-spacing:.05rem;line-height:1}.bin em{color:#DDD3C2;font-style:normal}
-.kiko-kini{position:absolute;width:56px;left:calc(100% + 4px);top:6px;animation:ayun 2.4s ease-in-out infinite}
-.langkah[style*="--g:1"] .kiko-kini,.langkah[style*="--g:1.6"] .kiko-kini{left:auto;right:calc(100% + 4px);transform:scaleX(-1)}
+.peta-ajak{text-align:center;font:800 1.15rem var(--display);color:var(--ink);margin:.6rem 0 .2rem}
+.peta{position:relative;padding:0 .2rem}
+.puncak{width:92px;height:92px;margin:.4rem auto 1rem;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle,#FFF4C2 0 45%,#FFD54A 46% 70%,#F5A524 71%);box-shadow:0 7px 0 #D98E00,0 0 0 10px rgba(255,213,74,.25),0 0 40px rgba(255,190,40,.55);animation:ayun 3s ease-in-out infinite}
+.jalur{position:relative;display:flex;flex-direction:column;padding:1.1rem 0 .9rem}
+.anak{--sw:64%;position:relative;width:var(--sw);margin-left:calc(var(--x) * (100% - var(--sw)));margin-top:6px}
+.pijak{position:relative;width:100%;height:78px;border:0;border-radius:18px 18px 14px 14px;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#fff) 0 15px,var(--c) 15px);
+  box-shadow:0 12px 0 var(--cg),0 18px 22px rgba(27,42,85,.16),inset 0 -3px 0 rgba(0,0,0,.08);
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.55rem;padding:15px .8rem 0;text-align:left;transition:transform .1s,box-shadow .1s}
+.pijak::before{content:"";position:absolute;left:10px;right:10px;top:5px;height:4px;border-radius:4px;background:rgba(255,255,255,.55)}
+.pijak:active{transform:translateY(9px);box-shadow:0 3px 0 var(--cg),0 6px 10px rgba(27,42,85,.16)}
+.pijak .no{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--cg);display:grid;place-items:center;font:800 1.05rem var(--display);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.pijak .ar{font-size:1.75rem;line-height:1;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.18);direction:rtl}
+.pijak .ar.emo{font-family:system-ui;font-size:1.7rem;direction:ltr}
+.pijak .sisi{display:flex;flex-direction:column;align-items:flex-end;gap:.15rem;max-width:7.5rem}
+.pijak .lbl{font:800 .78rem/1.15 var(--body);color:#fff;text-align:right;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.pijak .bin{font-size:.9rem;color:#FFF27A;text-shadow:0 1px 0 rgba(0,0,0,.25);letter-spacing:.05rem;line-height:1}.pijak .bin em{color:rgba(255,255,255,.45);font-style:normal}
+.anak.nanti .pijak{filter:saturate(.85)}
+.anak.terang .pijak{color:#1B2A55}.anak.terang .pijak .ar{text-shadow:0 2px 0 rgba(255,255,255,.5)}.anak.terang .pijak .lbl{color:#1B2A55;text-shadow:none}
+.anak.lulus .pijak::after{content:"✓";position:absolute;top:-10px;right:-8px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--mint);font:900 1.05rem/30px var(--body);text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.anak.kini{z-index:2}
+.anak.kini .pijak{animation:denyut-t 1.6s ease-in-out infinite;outline:5px solid #fff;outline-offset:3px}
+@keyframes denyut-t{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.kiko-kini{position:absolute;width:58px;bottom:calc(100% - 10px);left:8px;z-index:3;animation:ayun 2.4s ease-in-out infinite;pointer-events:none}
+.kiko-kini.balik{left:auto;right:8px;transform:scaleX(-1)}
+.anak:has(.kiko-kini){margin-top:52px}
+.tanah{margin:1.4rem -1rem 0;height:84px;border-radius:50% 50% 0 0/40px 40px 0 0;background:linear-gradient(#7DDA8E,#4FBF73);display:grid;place-items:center;box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
+.tanah span{font:800 1rem var(--display);color:#fff;background:rgba(27,42,85,.25);padding:.3rem .9rem;border-radius:999px}
 .kaki{text-align:center;color:var(--soft);font-size:.85rem;margin-top:1rem}
 
 /* modal */
@@ -161,5 +172,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip .ar{font-size:1.15rem;line-height:1.5}
 .chip.L{background:#D7F5E6}.chip.U{background:#FFEDB8}
 @media (max-width:600px){.pendamping{padding-right:3.6rem}}
-@media (max-width:420px){.sambut-isi{max-width:66%}.kiko-sambut{width:34%}.langkah{transform:translateX(calc(var(--g) * 40px))}}
+@media (max-width:420px){.sambut-isi{max-width:66%}.kiko-sambut{width:34%}.anak{--sw:74%}}
 @media print{.btn,.ik,.atq-fs{display:none!important}body{background:#fff}.tabel{box-shadow:none;border:1px solid #ccc}}

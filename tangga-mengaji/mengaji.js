@@ -106,32 +106,36 @@
         return '<span class="jt' + (j.segera ? ' kunci' : ' aktif') + '">Jilid ' + j.n + (j.segera ? ' <small>segera</small>' : '') + '</span>';
       }).join("") + '</nav>' +
       '<p class="catatan">' + esc(J1.ket) + ' Latihan pendamping, bukan pengganti guru mengaji.</p>' +
-      '<div class="peta">';
-    var no = 0;
+      '<p class="peta-ajak">Naik terus sampai puncak, ya! 🏆</p><div class="peta">';
+    // Tangga dibangun dari bawah: Tangga 1 paling bawah, Ujian di puncak.
+    var PELANGI = ["#FF5A5F", "#FF8A3D", "#FFC233", "#8CCF3F", "#2FB57C", "#22B8CF", "#3F8CF5", "#7A6BF2", "#D35CC8"];
+    var no = 0, blok = [];
     J1.bagian.forEach(function (bg) {
       var anggota = SEMUA.filter(function (t) { return t.bagian === bg.id; });
       var sel = anggota.filter(function (t) { return S.tangga[t.id] && S.tangga[t.id].lulus; }).length;
-      h += '<div class="bagian" style="--w:' + bg.warna + ';--wg:' + gelap(bg.warna, 0.78) + '">' +
-        '<div class="spanduk"><span>' + esc(bg.judul) + '</span><small>' + sel + '/' + anggota.length + '</small></div><div class="jalur">';
-      anggota.forEach(function (t, k) {
-        no++;
+      var anak = anggota.map(function (t) {
+        var g = no++; // urutan dari bawah, mulai 0
         var st = S.tangga[t.id], cls = st && st.lulus ? " lulus" : (next && t.id === next.id ? " kini" : (st ? " mulai" : " nanti"));
-        var geser = [0, 1, 1.6, 1, 0, -1, -1.6, -1][k % 8];
+        var z = g % 10, x = (z < 5 ? z : 10 - z) / 5; // zig-zag seperti tangga berbelok
+        var w = PELANGI[g % PELANGI.length];
         var bin = st && st.bintang ? '<span class="bin">' + "★★★".slice(0, st.bintang) + '<em>' + "★★★".slice(st.bintang) + '</em></span>' : "";
-        h += '<div class="langkah" style="--g:' + geser + '">' +
-          '<button class="bulat-t' + cls + '" data-t="' + t.id + '" aria-label="Tangga ' + no + ': ' + esc(t.judul) + '">' +
-          '<span class="ar' + (t.ulang ? " emo" : "") + '">' + esc(cuplikan(t)) + '</span></button>' +
-          '<span class="lbl"><b>' + no + '</b> ' + esc(t.judul) + '</span>' + bin +
-          (next && t.id === next.id ? '<img class="kiko-kini" src="../lembar-kiko/img/kiko.webp" alt="">' : '') + '</div>';
+        return '<div class="anak' + cls + (g % PELANGI.length === 2 || g % PELANGI.length === 3 ? " terang" : "") + '" style="--x:' + x + ';--c:' + w + ';--cg:' + gelap(w, 0.72) + '">' +
+          (next && t.id === next.id ? '<img class="kiko-kini' + (x > 0.5 ? ' balik' : '') + '" src="../lembar-kiko/img/kiko.webp" alt="">' : '') +
+          '<button class="pijak" data-t="' + t.id + '" aria-label="Tangga ' + (g + 1) + ': ' + esc(t.judul) + '">' +
+          '<span class="no">' + (g + 1) + '</span><span class="ar' + (t.ulang || t.bagian === "ujian" ? " emo" : "") + '">' + esc(cuplikan(t)) + '</span>' +
+          '<span class="sisi"><span class="lbl">' + esc(t.judul) + '</span>' + bin + '</span></button></div>';
       });
-      h += '</div></div>';
+      blok.push('<div class="bagian" style="--w:' + bg.warna + ';--wg:' + gelap(bg.warna, 0.78) + '">' +
+        '<div class="spanduk"><span>' + esc(bg.judul) + '</span><small>' + sel + '/' + anggota.length + '</small></div>' +
+        '<div class="jalur">' + anak.reverse().join("") + '</div></div>');
     });
+    h += '<div class="puncak" aria-hidden="true">🏆</div>' + blok.reverse().join("") + '<div class="tanah" aria-hidden="true"><span>Mulai di sini</span></div>';
     h += '</div><p class="kaki">Suara si kecil hanya diproses di perangkat ini dan tidak disimpan.<br>Anak Tangga Q</p></div>';
     app.innerHTML = h;
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
     app.querySelectorAll('[data-a="prestasi"]').forEach(function (b) { b.onclick = prestasi; });
     app.querySelector('[data-a="panduan"]').onclick = function () { panduan(); };
-    var kini = app.querySelector(".bulat-t.kini");
+    var kini = app.querySelector(".anak.kini");
     if (kini && lulusN) setTimeout(function () { kini.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);
     else window.scrollTo(0, 0);
     if (!S.panduan) panduan();
