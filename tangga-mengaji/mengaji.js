@@ -107,29 +107,35 @@
       }).join("") + '</nav>' +
       '<p class="catatan">' + esc(J1.ket) + ' Latihan pendamping, bukan pengganti guru mengaji.</p>' +
       '<p class="peta-ajak">Naik terus sampai puncak, ya! 🏆</p><div class="peta">';
-    // Tangga dibangun dari bawah: Tangga 1 paling bawah, Ujian di puncak.
+    // Tangga sungguhan dilihat dari depan: Tangga 1 paling bawah (paling lebar), Ujian di puncak.
     var PELANGI = ["#FF5A5F", "#FF8A3D", "#FFC233", "#8CCF3F", "#2FB57C", "#22B8CF", "#3F8CF5", "#7A6BF2", "#D35CC8"];
-    var no = 0, blok = [];
+    var no = 0, baris = []; // dari bawah ke atas
     J1.bagian.forEach(function (bg) {
       var anggota = SEMUA.filter(function (t) { return t.bagian === bg.id; });
       var sel = anggota.filter(function (t) { return S.tangga[t.id] && S.tangga[t.id].lulus; }).length;
-      var anak = anggota.map(function (t) {
-        var g = no++; // urutan dari bawah, mulai 0
-        var st = S.tangga[t.id], cls = st && st.lulus ? " lulus" : (next && t.id === next.id ? " kini" : (st ? " mulai" : " nanti"));
-        var z = g % 10, x = (z < 5 ? z : 10 - z) / 5; // zig-zag seperti tangga berbelok
-        var w = PELANGI[g % PELANGI.length];
-        var bin = st && st.bintang ? '<span class="bin">' + "★★★".slice(0, st.bintang) + '<em>' + "★★★".slice(st.bintang) + '</em></span>' : "";
-        return '<div class="anak' + cls + (g % PELANGI.length === 2 || g % PELANGI.length === 3 ? " terang" : "") + '" style="--x:' + x + ';--c:' + w + ';--cg:' + gelap(w, 0.72) + '">' +
-          (next && t.id === next.id ? '<img class="kiko-kini' + (x > 0.5 ? ' balik' : '') + '" src="../lembar-kiko/img/kiko.webp" alt="">' : '') +
-          '<button class="pijak" data-t="' + t.id + '" aria-label="Tangga ' + (g + 1) + ': ' + esc(t.judul) + '">' +
-          '<span class="no">' + (g + 1) + '</span><span class="ar' + (t.ulang || t.bagian === "ujian" ? " emo" : "") + '">' + esc(cuplikan(t)) + '</span>' +
-          '<span class="sisi"><span class="lbl">' + esc(t.judul) + '</span>' + bin + '</span></button></div>';
-      });
-      blok.push('<div class="bagian" style="--w:' + bg.warna + ';--wg:' + gelap(bg.warna, 0.78) + '">' +
-        '<div class="spanduk"><span>' + esc(bg.judul) + '</span><small>' + sel + '/' + anggota.length + '</small></div>' +
-        '<div class="jalur">' + anak.reverse().join("") + '</div></div>');
+      baris.push({ bordes: bg, sel: sel, n: anggota.length });
+      anggota.forEach(function (t) { baris.push({ t: t, g: no++ }); });
     });
-    h += '<div class="puncak" aria-hidden="true">🏆</div>' + blok.reverse().join("") + '<div class="tanah" aria-hidden="true"><span>Mulai di sini</span></div>';
+    var R = baris.length;
+    var isi = baris.map(function (r, i) {
+      var lebar = (88 - 24 * i / (R - 1)).toFixed(1) + "%";
+      if (r.bordes) {
+        return '<div class="bordes" style="--lb:' + lebar + ';--c:' + r.bordes.warna + ';--cg:' + gelap(r.bordes.warna, 0.72) + '">' +
+          '<div class="tapak"></div><div class="papan"><span>' + esc(r.bordes.judul) + '</span><small>' + r.sel + '/' + r.n + '</small></div></div>';
+      }
+      var t = r.t, g = r.g, st = S.tangga[t.id], kini = next && t.id === next.id;
+      var cls = st && st.lulus ? " lulus" : (kini ? " kini" : (st ? " mulai" : " nanti"));
+      var w = PELANGI[g % PELANGI.length], terang = g % PELANGI.length === 2 || g % PELANGI.length === 3;
+      var bin = st && st.bintang ? '<span class="bin">' + "★★★".slice(0, st.bintang) + '<em>' + "★★★".slice(st.bintang) + '</em></span>' : "";
+      return '<div class="anak' + cls + (terang ? " terang" : "") + '" style="--lb:' + lebar + ';--c:' + w + ';--cg:' + gelap(w, 0.72) + '">' +
+        '<div class="tapak"></div>' +
+        (kini ? '<img class="kiko-kini" src="../lembar-kiko/img/kiko.webp" alt="">' : '') +
+        '<button class="pijak" data-t="' + t.id + '" aria-label="Tangga ' + (g + 1) + ': ' + esc(t.judul) + '">' +
+        '<span class="no">' + (g + 1) + '</span><span class="ar' + (t.ulang || t.bagian === "ujian" ? " emo" : "") + '">' + esc(cuplikan(t)) + '</span>' +
+        '<span class="sisi"><span class="lbl">' + esc(t.judul) + '</span>' + bin + '</span></button></div>';
+    });
+    h += '<div class="puncak" aria-hidden="true">🏆</div><div class="tangga-nyata">' + isi.reverse().join("") + '</div>' +
+      '<div class="tanah" aria-hidden="true"><span>Mulai di sini</span></div>';
     h += '</div><p class="kaki">Suara si kecil hanya diproses di perangkat ini dan tidak disimpan.<br>Anak Tangga Q</p></div>';
     app.innerHTML = h;
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
