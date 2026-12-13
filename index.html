@@ -17,6 +17,9 @@
 <meta property="og:url" content="https://anaktanggaq.pages.dev/">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -460,5 +463,6 @@ fbq('init','1153749414464714');fbq('track','PageView');
 
 <script src="script.js"></script>
 <script>(function(){var b=document.querySelector('.ghero .btn.play'),c=document.querySelector('.sticky-cta');if(!b||!c||!('IntersectionObserver'in window)){if(c)c.classList.remove('hide');return;}new IntersectionObserver(function(e){c.classList.toggle('hide',e[0].isIntersecting||e[0].boundingClientRect.top>0);}).observe(b);})();</script>
+<script src="/fullscreen.js" defer></script>
 </body>
 </html>
