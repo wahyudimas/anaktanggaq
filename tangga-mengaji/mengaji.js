@@ -211,6 +211,13 @@
   }
 
   // ---------- penilai otomatis ----------
+  function siapTelinga() {
+    var st = window.PENILAI_STATUS;
+    return st && st.tahap === "unduh" ? "Kiko menyiapkan telinga… " + st.persen + "%" : "Kiko menilai…";
+  }
+  window.addEventListener("penilai-status", function () {
+    var s = SESI; if (s && s.el && s.el.gel.className.indexOf("nilai") >= 0) s.el.kata.textContent = siapTelinga();
+  });
   // Tahap 1 (sekarang): pemeriksaan dasar di perangkat — ada suara, jumlah bunyi, panjang bunyi.
   // Tahap 2: model pengenal bunyi Arab yang jalan di HP dipasang lewat window.PENILAI_MODEL:
   //   async function (pcm16k: Float32Array, baris) -> { skor: 0..1 }
@@ -239,7 +246,7 @@
     return pcm16k(h.url).then(function (pcm) {
       if (!pcm) return { lulus: true, teks: puji() };
       return Promise.resolve(window.PENILAI_MODEL(pcm, baris)).then(function (r) {
-        return r && r.skor >= AMBANG_MODEL ? { lulus: true, teks: puji() } : { lulus: false, teks: "Hampir! Dengarkan lagi, lalu coba sekali lagi." };
+        return r && r.skor >= AMBANG_MODEL ? { lulus: true, teks: puji() } : { lulus: false, teks: (r && r.pesan) || "Hampir! Dengarkan lagi, lalu coba sekali lagi." };
       });
     }).catch(function () { return { lulus: true, teks: puji() }; });
   }
@@ -260,6 +267,7 @@
     S.ulang.slice(0, 3).forEach(function (ar) { var b = cariBaris(ar); if (b && t.baris.indexOf(b) < 0) { dariUlang[daftar.length] = true; daftar.push(b); } });
     t.baris.forEach(function (b) { daftar.push(b); });
     var go = function () {
+      if (window.PENILAI_MUAT) window.PENILAI_MUAT().catch(function () {}); // unduh telinga Kiko sekali, lalu tersimpan
       siapkanMic().then(function (ok) {
         SESI = { t: t, no: SEMUA.indexOf(t) + 1, bg: bagianDari(t.bagian), daftar: daftar, dariUlang: dariUlang, i: 0, coba: 0, nilai: [], url: null, token: 0, jeda: false, manual: !ok, beruntun: 0 };
         tampilBaris();
@@ -291,7 +299,7 @@
       '<p>Dibaca: <b>' + esc(b.lat) + '</b>' + (audioContoh ? '' : ' · contohkan dulu bila si kecil ragu') + '</p>' +
       (tips ? '<ul class="tips">' + tips + '</ul>' : '') +
       '<p class="small">' + (s.manual ? 'Mikrofon tidak bisa dipakai, jadi Bunda/Ayah yang menilai.' :
-        (typeof window.PENILAI_MODEL === "function" ? 'Kiko menilai otomatis.' : 'Kiko menilai otomatis. <b>Versi uji:</b> baru mengecek suara, jumlah bunyi, dan panjang bunyi, belum ketepatan huruf.')) + '</p>' +
+        (typeof window.PENILAI_MODEL === "function" ? 'Kiko menilai otomatis: mengenali huruf dan harakat tiap bunyi, langsung di perangkat ini (suara tidak dikirim ke mana pun). Kiko masih bisa keliru, terutama ث/س dan ذ/ز/ظ, jadi Bunda/Ayah tetap boleh menilai sendiri.' : 'Kiko menilai otomatis. <b>Versi uji:</b> baru mengecek suara, jumlah bunyi, dan panjang bunyi, belum ketepatan huruf.')) + '</p>' +
       '<div class="nilai-ortu"><button class="btn kecil" data-a="ulang">↺ Belum pas</button><button class="btn kecil hijau" data-a="tandai">✓ Sudah pas</button></div>' +
       '</details></div></div>';
     var q = function (x) { return app.querySelector(x); };
@@ -343,7 +351,7 @@
       window.__atqTerakhir = h; // untuk uji otomatis
       if (h.lamaSuara === 0) { s.jeda = true; status("jeda", "Kiko menunggu. Ketuk 🎤 kalau sudah siap membaca."); return; }
       s.url = h.url; s.el.putar.disabled = !h.url;
-      status("nilai", "Kiko menilai…");
+      status("nilai", siapTelinga());
       nilaiOtomatis(h, b).then(function (r) {
         if (tk !== s.token) return;
         if (r.lulus) lulus(r.teks); else belum(r.teks);
