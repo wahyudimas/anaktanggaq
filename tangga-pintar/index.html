@@ -24,6 +24,9 @@ body{background:linear-gradient(#BFE6FB 0%,#E6F6FD 55%,#CFEFC9 55.1%,#B6E3A9 100
 .cloud:before{width:56px;height:56px;left:16px;top:-26px}.cloud:after{width:40px;height:40px;left:58px;top:-16px}
 @keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+/* di HP: seluruh halaman ikut di-scroll, bukan cuma kotak bagian bawah */
+#app{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#app>.map,#app>.home,#app>.tiles,#app>.studio,#app>.shelfwrap,#app>.panel,#app>div[style*="overflow-y: auto"],#app>.stage[style*="overflow: auto"],#app>.scstage,#app>.fzstage{flex:1 0 auto;overflow:visible}
 h1,h2{font-family:Baloo,Nunito,sans-serif;margin:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn{background:var(--ora);color:#fff;font-family:Baloo;font-size:26px;padding:12px 32px;border-radius:24px;border:4px solid var(--navy);box-shadow:0 6px 0 var(--navy);min-height:68px;animation:breathe 2s ease-in-out infinite}
