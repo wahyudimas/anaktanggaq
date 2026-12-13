@@ -240,7 +240,7 @@
       if (it.from) {
         const vertical = it.fx != null;
         icon(g, it.to, vertical ? it.tx : 725, it.ty, 96);
-        if (vertical) { icon(g, it.from, it.fx, it.fy, 96); mover = icon(g, "tetes", a.x, a.y - 4, 40, { class: "mover" }); }
+        if (vertical) { icon(g, it.from, it.fx, it.fy, it.from === "awan" ? 124 : 96); mover = icon(g, "tetes", a.x, a.y - 4, 40, { class: "mover" }); }
         else mover = icon(g, it.from, 75, it.fy, 96, { class: "mover" });
         it._home = vertical ? { x: a.x, y: a.y + 26 } : { x: 75, y: it.fy };
       }
@@ -894,7 +894,7 @@
     const g = s("g", { class: "scenery", "aria-hidden": "true" });
     s("rect", { x: 0, y: 0, width: W, height: H, rx: 28, fill: "url(#sky)" }, g);
     s("path", { d: `M0 ${H - 40} Q200 ${H - 75} 400 ${H - 45} T800 ${H - 50} V${H} H0 Z`, fill: "#CFEFC4" }, g);
-    if (clouds) [[90, 40, 0.5], [560, 25, 0.45], [700, 70, 0.35]].forEach(([x, y, o]) => s("image", { href: IMG("awan"), x, y, width: 90, height: 69, opacity: o }, g));
+    if (clouds) [[120, 22, 0.55], [470, 12, 0.45]].forEach(([x, y, o]) => s("image", { href: IMG("awan"), x, y, width: 90, height: 69, opacity: o }, g));
     return g;
   }
   function celebrate(id, next) {
