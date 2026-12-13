@@ -77,7 +77,9 @@ Tambahkan `?test=1` pada alamat game untuk mode uji (jeda dipersingkat, semua ha
 
 Program 30 Hari Petualangan Kiko versi interaktif: 30 lembar harian + 6 bonus, dikerjakan dengan jari di layar (jiplak garis, taruh kancing, warnai bulatan, tarik garis, lingkari, pola, labirin, mewarnai). Tiap lembar punya tombol 🖨️ Cetak (satu halaman A4 dengan catatan Bunda).
 
-- Hari 1–10 + bonus "Warnai Kiko dan Apel" gratis; sisanya terbuka dengan kode `KIKO-XXXX` dari pembelian di Lynk.
+- Coretan anak disimpan apa adanya (tidak diluruskan) sebagai Riwayat coretan per lembar, dan halaman depan menampilkan Perkembangan coretan (pertama vs terbaru).
+- Tombol 🔀 Lembar baru membuat variasi baru dari latihan hari itu (seed berbeda). Ada 8 lembar Latihan Garis Ekstra (gunung, kotak, segitiga, mangkuk, lingkaran kecil, tangga, pusaran, pelangi).
+- Hari 1–10 + bonus "Warnai Kiko dan Apel" + Ekstra 1 gratis; sisanya terbuka dengan kode `KIKO-XXXX` dari pembelian di Lynk.
 - Buat kode: `node tools/make-kiko-code.js 1`, tempel hash ke `codes` di `lembar-kiko/config.js`.
 - Data lembar ada di `SHEETS` di `lembar-kiko/kiko.js`, catatan Bunda di `lembar-kiko/catatan.js`.
 - `?test=1` membuka semua lembar untuk uji.

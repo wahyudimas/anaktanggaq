@@ -5,7 +5,7 @@ window.KIKO_CFG = {
   salt: "atq-kiko",
   // Hari yang bisa dikerjakan tanpa kode (sama dengan 10 lembar contoh gratis).
   gratisSampai: 10,
-  bonusGratis: ["apel"],
+  bonusGratis: ["apel", "x1"],
   linkBeli: "https://lynk.id/riezkygroup/3y2krjz037q0",
   linkGratis: "https://lynk.id/riezkygroup/qn8lwmozq92v",
   harga: "Rp15.000",

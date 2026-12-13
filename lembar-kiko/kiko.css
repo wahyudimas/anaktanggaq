@@ -146,3 +146,30 @@ svg.act .tap image{pointer-events:auto}
  .pfoot{text-align:center;font-size:8pt;color:#777;margin-top:4mm}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* krayon, riwayat coretan, perkembangan */
+.c-pink{background:#FFE9F2}
+.bagian h2 small{display:inline-block}
+.crayons{display:flex;gap:.45rem;justify-content:center;margin:.5rem 0 0}
+.cr{width:48px;height:30px;border:2px solid var(--ink);border-radius:6px 16px 16px 6px;background:var(--c);cursor:pointer;position:relative;box-shadow:2px 2px 0 var(--ink);transition:transform .12s}
+.cr::after{content:"";position:absolute;inset:7px 18px 7px 8px;background:rgba(255,255,255,.45);border-radius:3px}
+.cr.on{transform:translateY(-6px) scale(1.08)}
+svg.act .mover{transition:transform .08s linear}
+svg.act .mover.arrive{animation:arrive .6s ease-out}
+@keyframes arrive{40%{opacity:.6}100%{opacity:1}}
+.riwayat{background:#fff;border:var(--line);border-radius:22px;box-shadow:var(--pop-sm);padding:.8rem 1rem;margin-top:1rem}
+.riwayat summary{font-weight:800;cursor:pointer}
+.riwayat p{margin:.3rem 0 .6rem}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem}
+.hgrid figure,.pair figure{margin:0;text-align:center;font-size:.78rem;color:var(--ink-soft);font-weight:700}
+svg.thumb{width:100%;height:auto;background:#FFFDF7;border:2px solid var(--ink);border-radius:12px}
+.perkembangan{margin-bottom:1.4rem}
+.perkembangan h2{font-size:1.6rem}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8rem;margin-top:.6rem}
+.pcard{display:block;text-decoration:none;background:#fff;border:2px solid var(--ink);border-radius:18px;box-shadow:2px 2px 0 var(--ink);padding:.7rem}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:.4rem;align-items:center;margin-top:.4rem}
+.pair .arrow{font-size:1.4rem}
+.tile .nh{font-size:.75rem;font-weight:800;color:var(--ink-soft);margin-top:auto}
+@media print{.crayons,.riwayat,svg.act .scenery,svg.act .inklayer{display:none!important}}
+@media print{svg.act .mover{transform:none!important}}
+.foot{flex-wrap:wrap;justify-content:center}

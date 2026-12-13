@@ -70,71 +70,122 @@
   const ANGKA = ["", "satu", "dua", "tiga", "empat", "lima"];
 
   /* ---------- data lembar ---------- */
-  // Jalur jiplak. Semua koordinat di kanvas 800 x 900.
+  // Setiap lembar dibuat dari generator + angka acak (seed). Varian 0 = lembar asli hari itu,
+  // tombol "Lembar baru" menaikkan varian sehingga anak dapat lembar baru dengan latihan yang sama.
+  // Semua koordinat di kanvas 800 x 900.
   const P = {
     vert: (x) => `M${x} 215 L${x} 745`,
     straight: (y) => `M150 ${y} L650 ${y}`,
     diag: (y) => `M150 ${y + 55} L650 ${y - 55}`,
-    arcs: (y) => { let d = `M150 ${y + 30}`; for (let i = 0; i < 4; i++) d += ` A62.5 62.5 0 0 1 ${275 + i * 125} ${y + 30}`; return d; },
-    wave: (y) => `M150 ${y} Q212 ${y - 55} 275 ${y} T400 ${y} T525 ${y} T650 ${y}`,
-    zig: (y) => { let d = `M150 ${y + 45}`; for (let i = 1; i <= 6; i++) d += ` L${150 + i * 83.3} ${y + (i % 2 ? -45 : 45)}`; return d; },
+    arcs: (y, k = 4) => { let d = `M150 ${y + 30}`; const w = 500 / k; for (let i = 0; i < k; i++) d += ` A${w / 2} ${w / 2} 0 0 1 ${150 + (i + 1) * w} ${y + 30}`; return d; },
+    wave: (y, k = 4, a = 55) => { const w = 500 / k; let d = `M150 ${y} Q${150 + w / 2} ${y - a} ${150 + w} ${y}`; for (let i = 2; i <= k; i++) d += ` T${150 + i * w} ${y}`; return d; },
+    zig: (y, k = 6, a = 45) => { let d = `M150 ${y + a}`; for (let i = 1; i <= k; i++) d += ` L${150 + (i * 500) / k} ${y + (i % 2 ? -a : a)}`; return d; },
     circle: (cx, cy, r = 88) => `M${cx} ${cy - r} A${r} ${r} 0 1 0 ${cx} ${cy + r} A${r} ${r} 0 1 0 ${cx} ${cy - r}`,
+    // bentuk tambahan
+    loops: (y, k = 4) => { const w = 500 / k; let d = `M150 ${y + 35}`; for (let i = 0; i < k; i++) { const x = 150 + i * w; d += ` C${x + w * 0.9} ${y + 35} ${x + w * 0.95} ${y - 55} ${x + w * 0.55} ${y - 55} S${x + w * 0.2} ${y + 35} ${x + w} ${y + 35}`; } return d; },
+    steps: (y, k = 4) => { let d = `M150 ${y + 50}`; const w = 500 / k, hh = 100 / k; for (let i = 0; i < k; i++) d += ` H${150 + (i + 0.5) * w} V${y + 50 - (i + 1) * hh} H${150 + (i + 1) * w}`; return d; },
+    cups: (y, k = 4) => { const w = 500 / k; let d = `M150 ${y - 35}`; for (let i = 0; i < k; i++) d += ` A${w / 2} ${w / 2} 0 0 0 ${150 + (i + 1) * w} ${y - 35}`; return d; },
+    mountain: (y) => `M150 ${y + 50} L275 ${y - 50} L400 ${y + 50} L525 ${y - 50} L650 ${y + 50}`,
+    square: (cx, cy, r = 95) => `M${cx - r} ${cy - r} H${cx + r} V${cy + r} H${cx - r} Z`,
+    triangle: (cx, cy, r = 105) => `M${cx} ${cy - r} L${cx + r} ${cy + r * 0.8} L${cx - r} ${cy + r * 0.8} Z`,
+    spiral: (cx, cy, r = 170, turns = 3) => { let d = ""; const n = turns * 48; for (let i = 0; i <= n; i++) { const t = i / n, a = -Math.PI / 2 - t * turns * 2 * Math.PI, rr = r * (1 - t * 0.85); d += (i ? " L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1); } return d; },
+    rainbow: (r, cy = 640) => `M${400 - r} ${cy} A${r} ${r} 0 0 1 ${400 + r} ${cy}`,
   };
   const ROWS4 = [200, 390, 580, 770];
-  const rowsH = (kind, guides, pairs) => ROWS4.map((y, i) => ({ d: P[kind](y), g: guides[i], from: pairs[i][0], to: pairs[i][1], fy: y, ty: kind === "diag" ? y - 55 : y }));
+  const G4 = ["thick", "dash", "dot", "none"];
+  const pick1 = (a, r) => a[Math.floor(r() * a.length)];
+  const PAIRS = { kiko: [["kiko", "apel"], ["kiko", "wortel"], ["kiko", "bola"], ["kiko", "rumah"], ["kiko", "kue"], ["kiko", "bunga"]],
+    jalan: [["mobil", "rumah"], ["ikan", "tetes"], ["burung", "awan"], ["kupu", "bunga"], ["bola", "bintang"], ["kiko", "apel"]],
+    bola: [["bola", "bintang"], ["bola", "kiko"], ["bintang", "matahari"]], ikan: [["ikan", "tetes"], ["ikan", "daun"]],
+    terbang: [["burung", "awan"], ["kupu", "bunga"], ["burung", "matahari"]], kupu: [["kupu", "bunga"], ["burung", "awan"], ["kupu", "daun"]] };
+  // baris mendatar: kind = jenis garis, pairs = pilihan pasangan gambar
+  function rowsH(kind, guides, pairsKey, r, opt = {}) {
+    const same = opt.same ? pick1(PAIRS[pairsKey], r) : null;
+    const used = shuffle(PAIRS[pairsKey], r);
+    return ROWS4.map((y, i) => {
+      const pr = same || used[i % used.length];
+      const k = opt.k ? opt.k[Math.floor(r() * opt.k.length)] : undefined;
+      const d = P[kind](y, k), path = d;
+      const off = { arcs: [30, 30], diag: [55, -55], zig: [45, 45], mountain: [50, 50], loops: [35, 35], steps: [50, -50], cups: [-35, -35] }[kind] || [0, 0];
+      return { d: path, g: guides[i], from: pr[0], to: pr[1], fy: y + off[0], ty: y + off[1] };
+    });
+  }
+  const VERT = [["awan", "bunga"], ["awan", "tetes"], ["matahari", "bunga"], ["burung", "daun"]];
+  const vertSheet = (guides, r, v) => { const pr = v ? pick1(VERT, r) : VERT[0]; return { type: "trace", items: [160, 320, 480, 640].map((x, i) => ({ d: P.vert(x), g: guides[i], from: pr[0], to: pr[1], fx: x, fy: 130, tx: x, ty: 820 })) }; };
+  const ICONS = ["apel", "bintang", "ikan", "bunga", "bola", "mobil", "kue", "daun", "kupu", "burung", "matahari", "wortel", "tetes"];
+  const counts = (n, lo, hi, r) => Array.from({ length: n }, () => lo + Math.floor(r() * (hi - lo + 1)));
+  const pickRows = (n, mk) => Array.from({ length: n }, (_, i) => mk(i));
 
-  const SHEETS = {
-    1: { type: "trace", items: [160, 320, 480, 640].map((x) => ({ d: P.vert(x), g: "wide", from: "awan", to: "bunga", fx: x, fy: 130, tx: x, ty: 820 })) },
-    2: { type: "trace", items: [160, 320, 480, 640].map((x, i) => ({ d: P.vert(x), g: ["thick", "dash", "dot", "none"][i], from: "awan", to: "bunga", fx: x, fy: 130, tx: x, ty: 820 })) },
-    3: { type: "trace", items: rowsH("straight", ["thick", "dash", "dot", "none"], [["kiko", "apel"], ["kiko", "wortel"], ["kiko", "bola"], ["kiko", "rumah"]]) },
-    4: { type: "trace", items: rowsH("straight", ["dash", "dot", "dot", "none"], [["mobil", "rumah"], ["ikan", "tetes"], ["burung", "awan"], ["kupu", "bunga"]]) },
-    5: { type: "trace", items: [[170, 300], [400, 300], [630, 300], [170, 640], [400, 640], [630, 640]].map(([cx, cy], i) => ({ d: P.circle(cx, cy), g: ["thick", "thick", "dash", "dash", "dot", "dot"][i], circle: true })) },
-    6: { type: "trace", items: rowsH("arcs", ["thick", "dash", "dot", "none"], Array(4).fill(["bola", "bintang"])).map((o) => ((o.fy += 30), (o.ty += 30), o)) },
-    7: { type: "trace", items: rowsH("wave", ["thick", "dash", "dot", "none"], Array(4).fill(["ikan", "tetes"])) },
-    8: { type: "trace", items: rowsH("diag", ["thick", "dash", "dot", "none"], Array(4).fill(["burung", "awan"])).map((o) => ((o.fy += 55), o)) },
-    9: { type: "trace", items: rowsH("zig", ["thick", "dash", "dot", "none"], Array(4).fill(["kupu", "bunga"])).map((o) => ((o.fy += 45), (o.ty += 45), o)) },
-    10: { type: "trace", items: [
-      { d: P.straight(200), g: "dot", from: "kiko", to: "apel", fy: 200, ty: 200 },
-      { d: P.wave(390), g: "dot", from: "ikan", to: "tetes", fy: 390, ty: 390 },
-      { d: P.diag(580), g: "dot", from: "burung", to: "awan", fy: 635, ty: 525 },
-      { d: P.zig(770), g: "dot", from: "kupu", to: "bunga", fy: 815, ty: 815 },
-    ] },
-    11: { type: "button", rows: [["apel", 1], ["bintang", 2], ["ikan", 3], ["bunga", 2], ["bola", 3]] },
-    12: { type: "button", rows: [["apel", 4], ["bintang", 5], ["ikan", 4], ["bunga", 5], ["bola", 5]] },
-    13: { type: "dots", max: 3, rows: [["apel", 2], ["bintang", 1], ["ikan", 3], ["bunga", 2], ["mobil", 3]] },
-    14: { type: "dots", max: 5, rows: [["apel", 2], ["bintang", 4], ["ikan", 1], ["bunga", 3], ["mobil", 5]] },
-    15: { type: "match", left: [["kue", 3], ["burung", 1], ["daun", 4], ["kupu", 2], ["bintang", 5]].map(([n, k]) => ({ k, group: [n, k] })), right: "dice" },
-    16: { type: "pick", rows: [[["bola", 1], ["bola", 4]], [["burung", 3], ["burung", 2]], [["kue", 1], ["kue", 3]], [["daun", 4], ["daun", 2]]].map((r) => ({ boxes: r, ok: r[0][1] > r[1][1] ? 0 : 1 })), boxes: true },
-    17: { type: "pick", rows: [[["bintang", 3], ["bintang", 1]], [["mobil", 1], ["mobil", 3]], [["apel", 2], ["apel", 1]], [["kupu", 1], ["kupu", 2]]].map((r) => ({ boxes: r, ok: r[0][1] === 1 ? 0 : 1 })), boxes: true },
-    18: { type: "match", left: ["apel", "mobil", "ikan", "matahari"].map((n) => ({ img: n })), right: "same" },
-    19: { type: "stars" },
-    20: { type: "pick", rows: [["apel", [60, 85, 120]], ["bola", [120, 70, 90]], ["ikan", [80, 125, 60]], ["kue", [70, 95, 125]]].map(([n, sz]) => ({ imgs: sz.map((z) => ({ n, z })), ok: sz.indexOf(Math.max(...sz)) })) },
-    21: { type: "pick", mark: "x", rows: [["apel", "wortel", 3], ["ikan", "burung", 1], ["bunga", "daun", 2], ["mobil", "bola", 0]].map(([a, b, k]) => ({ imgs: [0, 1, 2, 3].map((i) => ({ n: i === k ? b : a, z: 105 })), ok: k })) },
-    22: { type: "pick", rows: [2, 0, 3, 1].map((k) => ({ imgs: [0, 1, 2, 3].map((i) => ({ n: "kiko-jalan", z: 120, flip: i === k })), ok: k })) },
-    23: { type: "match", left: ["kupu", "burung", "bintang", "kue"].map((n) => ({ img: n })), right: "shadow" },
-    24: { type: "match", left: ["bola", "kue", "bunga", "mobil"].map((n) => ({ img: n, half: "L" })), right: "half" },
-    25: { type: "pattern", rows: [["apel", "bintang"], ["ikan", "daun"], ["matahari", "tetes"], ["mobil", "bola"]].map(([a, b], i) => ({ seq: [a, b, a, b, a], ans: b, alt: i % 2 ? [b, a] : [a, b] })) },
-    26: { type: "pattern", rows: [["apel", "bintang"], ["ikan", "daun"], ["bunga", "kupu"], ["mobil", "bola"]].map(([a, b], i) => ({ seq: [a, a, b, a, a], ans: b, alt: i % 2 ? [a, b] : [b, a] })) },
-    27: { type: "maze", n: 3, from: "kiko", to: "apel", seed: 27 },
-    28: { type: "maze", n: 4, from: "kiko", to: "wortel", seed: 28 },
-    29: { type: "maze", n: 5, from: "ikan", to: "tetes", seed: 29 },
-    30: { type: "maze", n: 6, from: "kiko", to: "rumah", seed: 30 },
+  const GEN = {
+    1: (r, v) => vertSheet(["wide", "wide", "wide", "wide"], r, v),
+    2: (r, v) => vertSheet(G4, r, v),
+    3: (r, v) => ({ type: "trace", items: rowsH("straight", G4, "kiko", r) }),
+    4: (r, v) => ({ type: "trace", items: rowsH("straight", ["dash", "dot", "dot", "none"], "jalan", r) }),
+    5: (r, v) => ({ type: "trace", items: [[170, 300], [400, 300], [630, 300], [170, 640], [400, 640], [630, 640]].map(([cx, cy], i) => ({ d: P.circle(cx, cy, v ? 70 + Math.floor(r() * 25) : 88), g: ["thick", "thick", "dash", "dash", "dot", "dot"][i], circle: true })) }),
+    6: (r, v) => ({ type: "trace", items: rowsH("arcs", G4, "bola", r, { same: true, k: v ? [3, 4, 5] : [4] }) }),
+    7: (r, v) => ({ type: "trace", items: rowsH("wave", G4, "ikan", r, { same: true, k: v ? [3, 4, 5] : [4] }) }),
+    8: (r, v) => ({ type: "trace", items: rowsH("diag", G4, "terbang", r, { same: true }) }),
+    9: (r, v) => ({ type: "trace", items: rowsH("zig", G4, "kupu", r, { same: true, k: v ? [4, 6, 8] : [6] }) }),
+    10: (r, v) => { const kinds = shuffle(["straight", "wave", "diag", "zig", "arcs"], r).slice(0, 4); if (!v) kinds.splice(0, 4, "straight", "wave", "diag", "zig");
+      return { type: "trace", items: kinds.map((k, i) => rowsH(k, ["dot", "dot", "dot", "dot"], "jalan", r)[i]) }; },
+    11: (r, v) => ({ type: "button", rows: pickRows(5, () => [pick1(ICONS, r), 0]).map((x, i) => ((x[1] = v ? 1 + Math.floor(r() * 3) : [1, 2, 3, 2, 3][i]), x)) }),
+    12: (r, v) => ({ type: "button", rows: pickRows(5, () => [pick1(ICONS, r), 0]).map((x, i) => ((x[1] = v ? 3 + Math.floor(r() * 3) : [4, 5, 4, 5, 5][i]), x)) }),
+    13: (r, v) => ({ type: "dots", max: 3, rows: shuffle(ICONS, r).slice(0, 5).map((n, i) => [n, v ? 1 + Math.floor(r() * 3) : [2, 1, 3, 2, 3][i]]) }),
+    14: (r, v) => ({ type: "dots", max: 5, rows: shuffle(ICONS, r).slice(0, 5).map((n, i) => [n, v ? 1 + Math.floor(r() * 5) : [2, 4, 1, 3, 5][i]]) }),
+    15: (r) => { const ks = shuffle([1, 2, 3, 4, 5], r); return { type: "match", left: shuffle(ICONS, r).slice(0, 5).map((n, i) => ({ k: ks[i], group: [n, ks[i]] })), right: "dice" }; },
+    16: (r) => ({ type: "pick", boxes: true, rows: pickRows(4, () => { const n = pick1(ICONS, r); let a = 1 + Math.floor(r() * 4), b = 1 + Math.floor(r() * 4); if (a === b) b = a === 4 ? 2 : a + 1 + Math.floor(r() * (4 - a)); return { boxes: [[n, a], [n, b]], ok: a > b ? 0 : 1 }; }) }),
+    17: (r) => ({ type: "pick", boxes: true, rows: pickRows(4, () => { const n = pick1(ICONS, r), ok = r() < 0.5 ? 0 : 1, other = 2 + Math.floor(r() * 3); return { boxes: ok ? [[n, other], [n, 1]] : [[n, 1], [n, other]], ok }; }) }),
+    18: (r) => ({ type: "match", left: shuffle(ICONS, r).slice(0, 4).map((n) => ({ img: n })), right: "same" }),
+    19: (r) => ({ type: "stars", target: "bintang", seed: Math.floor(r() * 1e6) }),
+    20: (r) => ({ type: "pick", rows: shuffle(ICONS, r).slice(0, 4).map((n) => { const sz = shuffle([60, 88, 125], r); return { imgs: sz.map((z) => ({ n, z })), ok: sz.indexOf(125) }; }) }),
+    21: (r) => ({ type: "pick", mark: "x", rows: pickRows(4, () => { const [a, b] = shuffle(ICONS, r), k = Math.floor(r() * 4); return { imgs: [0, 1, 2, 3].map((i) => ({ n: i === k ? b : a, z: 105 })), ok: k }; }) }),
+    22: (r) => ({ type: "pick", rows: pickRows(4, () => { const k = Math.floor(r() * 4); return { imgs: [0, 1, 2, 3].map((i) => ({ n: "kiko-jalan", z: 120, flip: i === k })), ok: k }; }) }),
+    23: (r) => ({ type: "match", left: shuffle(["kupu", "burung", "bintang", "kue", "apel", "wortel", "mobil", "tetes", "daun"], r).slice(0, 4).map((n) => ({ img: n })), right: "shadow" }),
+    24: (r) => ({ type: "match", left: shuffle(["bola", "kue", "bunga", "mobil", "apel", "ikan", "kupu", "matahari"], r).slice(0, 4).map((n) => ({ img: n, half: "L" })), right: "half" }),
+    25: (r) => ({ type: "pattern", rows: pickRows(4, (i) => { const [a, b] = shuffle(ICONS, r); return { seq: [a, b, a, b, a], ans: b, alt: r() < 0.5 ? [b, a] : [a, b] }; }) }),
+    26: (r) => ({ type: "pattern", rows: pickRows(4, (i) => { const [a, b] = shuffle(ICONS, r); return { seq: [a, a, b, a, a], ans: b, alt: r() < 0.5 ? [a, b] : [b, a] }; }) }),
+    27: (r) => ({ type: "maze", n: 3, from: "kiko", to: "apel", seed: Math.floor(r() * 1e6) }),
+    28: (r) => ({ type: "maze", n: 4, from: "kiko", to: "wortel", seed: Math.floor(r() * 1e6) }),
+    29: (r) => ({ type: "maze", n: 5, from: "ikan", to: "tetes", seed: Math.floor(r() * 1e6) }),
+    30: (r) => ({ type: "maze", n: 6, from: "kiko", to: "rumah", seed: Math.floor(r() * 1e6) }),
+    krayon: (r) => ({ type: "match", left: shuffle([["apel", "#E63946"], ["daun", "#3BB273"], ["tetes", "#3A86FF"], ["matahari", "#FFC300"], ["wortel", "#FF8A3D"], ["kupu", "#9487F2"]], r).slice(0, 4).map(([n, c]) => ({ img: n, col: c })), right: "crayon" }),
+    // Latihan garis ekstra
+    x1: (r) => ({ type: "trace", items: rowsH("mountain", G4, "jalan", r) }),
+    x2: (r) => ({ type: "trace", items: [[200, 330], [600, 330], [200, 680], [600, 680]].map(([cx, cy], i) => ({ d: P.square(cx, cy), g: G4[i], circle: true })) }),
+    x3: (r) => ({ type: "trace", items: [[200, 330], [600, 330], [200, 680], [600, 680]].map(([cx, cy], i) => ({ d: P.triangle(cx, cy), g: G4[i], circle: true })) }),
+    x4: (r) => ({ type: "trace", items: rowsH("cups", G4, "bola", r, { same: true }) }),
+    x5: (r) => ({ type: "trace", items: rowsH("loops", G4, "terbang", r, { same: true }) }),
+    x6: (r) => ({ type: "trace", items: rowsH("steps", G4, "kiko", r) }),
+    x7: (r) => ({ type: "trace", items: [{ d: P.spiral(400, 480, 300, 2.5), g: "dash", circle: true }] }),
+    x8: (r) => ({ type: "trace", rainbow: true, items: [300, 240, 180, 120].map((rad, i) => ({ d: P.rainbow(rad), g: ["thick", "dash", "dot", "dot"][i], ink: ["#E63946", "#FF8A3D", "#FFC300", "#3BB273"][i] })) }),
   };
   const BONUS = {
-    apel: { t: "Warnai Kiko dan Apel", after: 10, img: "w-apel", ins: "Hadiah karena sudah menyelesaikan Bagian Garis! Pilih warna, lalu ketuk gambarnya." },
-    rumah: { t: "Rumah Kiko", after: 17, img: "w-rumah", ins: "Hadiah karena sudah menyelesaikan Bagian Hitung! Warnai atap, pintu, dan jendela." },
-    krayon: { t: "Cocokkan Warnanya", after: 24, match: true, ins: "Hadiah! Tarik garis ke krayon yang warnanya sama." },
-    taman: { t: "Kiko di Taman", after: 24, img: "w-taman", ins: "Hadiah karena sudah menyelesaikan Bagian Amati!" },
-    pantai: { t: "Kiko di Pantai", after: 30, img: "w-pantai", ins: "Hadiah karena sudah menyelesaikan Bagian Logika!" },
-    wortel: { t: "Kiko Memanen Wortel", after: 30, img: "w-wortel", ins: "Warnai wortel, daun, dan keranjangnya." },
+    apel: { t: "Warnai Kiko dan Apel", img: "w-apel", ins: "Hadiah karena sudah menyelesaikan Bagian Garis! Pilih warna, lalu ketuk gambarnya." },
+    rumah: { t: "Rumah Kiko", img: "w-rumah", ins: "Hadiah karena sudah menyelesaikan Bagian Hitung! Warnai atap, pintu, dan jendela." },
+    krayon: { t: "Cocokkan Warnanya", ins: "Hadiah! Tarik garis ke krayon yang warnanya sama." },
+    taman: { t: "Kiko di Taman", img: "w-taman", ins: "Hadiah karena sudah menyelesaikan Bagian Amati!" },
+    pantai: { t: "Kiko di Pantai", img: "w-pantai", ins: "Hadiah karena sudah menyelesaikan Bagian Logika!" },
+    wortel: { t: "Kiko Memanen Wortel", img: "w-wortel", ins: "Warnai wortel, daun, dan keranjangnya." },
+    x1: { ex: 1, t: "Gunung Tinggi", ins: "Naik ke puncak, turun lagi. Tebalkan garis gunungnya." },
+    x2: { ex: 1, t: "Kotak-Kotak", ins: "Mulai dari titik hijau, ikuti sisi kotak sampai kembali." },
+    x3: { ex: 1, t: "Segitiga", ins: "Dari puncak, turun miring, mendatar, lalu naik lagi." },
+    x4: { ex: 1, t: "Mangkuk", ins: "Garis melengkung ke bawah seperti mangkuk." },
+    x5: { ex: 1, t: "Lingkaran Kecil", ins: "Kupu-kupu terbang berputar-putar. Ikuti putarannya." },
+    x6: { ex: 1, t: "Naik Tangga", ins: "Bantu Kiko naik tangga: maju, naik, maju, naik." },
+    x7: { ex: 1, t: "Pusaran Siput", ins: "Mulai dari luar, putar terus sampai ke tengah." },
+    x8: { ex: 1, t: "Pelangi", ins: "Tebalkan setiap lengkung pelangi dari kiri ke kanan." },
   };
-  SHEETS.krayon = { type: "match", left: [["apel", "#E63946"], ["daun", "#3BB273"], ["tetes", "#3A86FF"], ["matahari", "#FFC300"]].map(([n, c]) => ({ img: n, col: c })), right: "crayon" };
   const BAGIAN = [
     { name: "Garis", emo: "✏️", from: 1, to: 10, bonus: ["apel"], col: "sky" },
     { name: "Hitung", emo: "🔢", from: 11, to: 17, bonus: ["rumah"], col: "sun" },
     { name: "Amati", emo: "👀", from: 18, to: 24, bonus: ["krayon", "taman"], col: "mint" },
     { name: "Logika", emo: "🧩", from: 25, to: 30, bonus: ["pantai", "wortel"], col: "violet" },
+    { name: "Latihan Garis Ekstra", emo: "🌈", from: 1, to: 0, bonus: ["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8"], col: "pink", note: "Untuk anak yang sudah lewat Hari 10 dan mau latihan garis lagi." },
   ];
+  const varOf = (id) => (ST.var && ST.var[id]) || 0;
+  const seedOf = (id, v = varOf(id)) => { const k = typeof id === "number" ? id : [...String(id)].reduce((a, c) => a * 31 + c.charCodeAt(0), 7); return (k * 7919 + v * 104729) >>> 0; };
+  const makeSheet = (id, v = varOf(id)) => GEN[id](rng(seedOf(id, v)), v);
+  const SHEETS = new Proxy({}, { get: (_, id) => (window.__cur && String(window.__cur.id) === String(id) ? window.__cur.sh : makeSheet(/^\d+$/.test(id) ? +id : id)) });
 
   /* ---------- akses ---------- */
   const unlocked = () => TEST || !!ST.kode;
@@ -159,70 +210,83 @@
   };
   const INK = ["#FF8A3D", "#3A86FF", "#46C28F", "#E2508C", "#9487F2", "#FFB703"];
 
+  // Jiplak garis. Coretan anak digambar apa adanya (tidak diluruskan) dan disimpan sebagai riwayat.
+  // Kemajuan dihitung dari seberapa jauh jari mengikuti jalur, jadi coretan mencong tetap dihargai.
   function actTrace(svg, sh, api) {
     let done = 0;
-    sh.items.forEach((it, idx) => {
+    if (sh.rainbow) { s("image", { href: IMG("awan"), x: 30, y: 560, width: 150, height: 115 }, svg); s("image", { href: IMG("awan"), x: 620, y: 560, width: 150, height: 115 }, svg); }
+    sh.items.forEach((it) => {
       const g = s("g", { class: "trace" }, svg);
       const fill = { fill: "none" };
       if (it.g === "wide") {
         s("path", Object.assign({ d: it.d }, fill, GUIDE.wide), g);
         s("path", { d: it.d, fill: "none", stroke: "#9CCBEB", "stroke-width": 4, "stroke-dasharray": "14 12" }, g);
-      } else if (it.g !== "none") s("path", Object.assign({ d: it.d }, fill, GUIDE[it.g]), g);
+      } else if (it.g !== "none") s("path", Object.assign({ d: it.d }, fill, GUIDE[it.g], it.ink ? { stroke: it.ink, opacity: 0.45 } : {}), g);
       const path = s("path", { d: it.d, fill: "none", stroke: "none" }, g);
       const L = path.getTotalLength(), pts = [];
       for (let l = 0; l <= L; l += 6) pts.push(path.getPointAtLength(l));
       const a = pts[0], b = pts[pts.length - 1];
+      let mover = null;
       if (it.from) {
         const vertical = it.fx != null;
-        icon(g, it.from, vertical ? it.fx : 75, it.fy, 96);
         icon(g, it.to, vertical ? it.tx : 725, it.ty, 96);
+        if (vertical) { icon(g, it.from, it.fx, it.fy, 96); mover = icon(g, "tetes", a.x, a.y, 44, { class: "mover" }); }
+        else mover = icon(g, it.from, 75, it.fy, 96, { class: "mover" });
+        it._home = vertical ? { x: a.x, y: a.y } : { x: 75, y: it.fy };
       }
       s("circle", { cx: a.x, cy: a.y, r: 13, fill: "#46C28F", stroke: "#17254A", "stroke-width": 3, class: "start" }, g);
       if (!it.circle) s("circle", { cx: b.x, cy: b.y, r: 13, fill: "#F25C54", stroke: "#17254A", "stroke-width": 3 }, g);
       else {
-        // panah arah putar (berlawanan jarum jam dari atas)
-        const p2 = path.getPointAtLength(38);
-        s("path", { d: `M${a.x + 4} ${a.y - 22} L${p2.x - 6} ${p2.y - 16}`, stroke: "#46C28F", "stroke-width": 5, "marker-end": "url(#arr)", fill: "none", class: "noprint-hide" }, g);
+        const p2 = path.getPointAtLength(40);
+        s("path", { d: `M${a.x} ${a.y - 24} L${p2.x} ${p2.y - 24}`, stroke: "#46C28F", "stroke-width": 5, "marker-end": "url(#arr)", fill: "none" }, g);
       }
-      it._pts = pts; it._g = g; it._idx = 0; it._ok = false;
-      it._tol = it.g === "wide" ? 52 : it.g === "none" ? 46 : 40;
-      it._ink = INK[idx % INK.length];
+      it._pts = pts; it._g = g; it._idx = 0; it._ok = false; it._mover = mover;
+      it._tol = it.g === "wide" ? 55 : it.g === "none" ? 50 : 44;
     });
-    let cur = null, inkLine = null;
+    const inkLayer = s("g", { class: "inklayer" }, svg);
+    // ikon yang berjalan selalu di atas coretan
+    sh.items.forEach((it) => it._mover && svg.appendChild(it._mover));
+    const moveMover = (it) => {
+      if (!it._mover) return;
+      const q = it._pts[it._idx];
+      it._mover.setAttribute("transform", `translate(${q.x - it._home.x} ${q.y - it._home.y - (it.fx != null ? 0 : 6)})`);
+    };
+    let cur = null, stroke = null;
+    const adopt = (p) => {
+      let best = null, bd = 1e9;
+      sh.items.forEach((it) => { if (it._ok) return; const d = dist(p, it._pts[it._idx]); if (d < it._tol * 1.3 && d < bd) { bd = d; best = it; } });
+      return best;
+    };
     svg.addEventListener("pointerdown", (ev) => {
       const p = svgPoint(svg, ev);
-      // cari jalur yang titik lanjutannya paling dekat
-      let best = null, bd = 1e9;
-      sh.items.forEach((it) => {
-        if (it._ok) return;
-        const q = it._pts[it._idx], d = dist(p, q);
-        if (d < it._tol * 1.3 && d < bd) { bd = d; best = it; }
-      });
-      if (!best) { api.hint(p); return; }
-      cur = best; svg.setPointerCapture(ev.pointerId);
-      inkLine = s("polyline", { points: `${p.x},${p.y}`, fill: "none", stroke: cur._ink, "stroke-width": 15, "stroke-linecap": "round", "stroke-linejoin": "round", class: "ink" }, cur._g);
+      svg.setPointerCapture(ev.pointerId);
+      cur = adopt(p);
+      if (!cur && !sh.items.some((it) => it._idx > 0)) api.hint(p);
+      const col = (cur && cur.ink) || api.crayon();
+      stroke = { c: col, p: [[Math.round(p.x), Math.round(p.y)]] };
+      stroke.el = s("polyline", { points: `${p.x},${p.y}`, fill: "none", stroke: col, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round", class: "ink" }, inkLayer);
+      api.strokes.push(stroke);
     });
     svg.addEventListener("pointermove", (ev) => {
-      if (!cur) return;
-      const p = svgPoint(svg, ev), it = cur;
+      if (!stroke) return;
+      const p = svgPoint(svg, ev), last = stroke.p[stroke.p.length - 1];
+      if (Math.hypot(p.x - last[0], p.y - last[1]) < 2.5) return;
+      stroke.p.push([Math.round(p.x), Math.round(p.y)]);
+      stroke.el.setAttribute("points", stroke.el.getAttribute("points") + ` ${p.x},${p.y}`);
+      if (!cur) cur = adopt(p);
+      const it = cur; if (!it) return;
       let best = -1;
       for (let j = it._idx; j < Math.min(it._pts.length, it._idx + 14); j++) if (dist(p, it._pts[j]) < it._tol) best = j;
-      if (best >= 0) {
-        it._idx = best;
-        inkLine.setAttribute("points", inkLine.getAttribute("points") + ` ${p.x},${p.y}`);
-        if (it._idx >= it._pts.length - 3 && !it._ok) {
-          it._ok = true; cur = null; done++;
-          inkLine.setAttribute("points", it._pts.filter((_, i) => i % 2 === 0).concat([it._pts[it._pts.length - 1]]).map((q) => `${q.x},${q.y}`).join(" "));
-          inkLine.classList.add("snap");
-          good(); api.star(it._pts[it._pts.length - 1]);
-          api.part(done, sh.items.length);
-        }
-      } else if (dist(p, it._pts[it._idx]) > it._tol * 2.4) {
-        // keluar jalur: berhenti, sisa garis tetap, bisa dilanjutkan dari titik terakhir
-        cur = null;
+      if (best < 0) { if (dist(p, it._pts[it._idx]) > it._tol * 2) cur = null; return; }
+      it._idx = best; moveMover(it);
+      if (it._idx >= it._pts.length - 3 && !it._ok) {
+        it._ok = true; it._idx = it._pts.length - 1; moveMover(it); cur = null; done++;
+        if (it._mover) it._mover.classList.add("arrive");
+        good(); api.star(it._pts[it._pts.length - 1]);
+        api.part(done, sh.items.length);
       }
     });
-    const up = () => { cur = null; };
+    const up = () => { cur = null; stroke = null; };
     svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
   }
 
@@ -393,10 +457,10 @@
   }
 
   function actStars(svg, sh, api) {
-    const r = rng(19), names = ["apel", "ikan", "daun", "bola", "bunga", "burung", "kue"];
+    const r = rng(sh.seed || 19), names = ["apel", "ikan", "daun", "bola", "bunga", "burung", "kue"];
     const cells = [];
     for (let i = 0; i < 20; i++) cells.push(i);
-    const starIdx = new Set(shuffle(cells, r).slice(0, 7));
+    const starIdx = new Set(shuffle(cells, r).slice(0, 5 + Math.floor(r() * 4)));
     let found = 0;
     cells.forEach((i) => {
       const x = 100 + (i % 4) * 200, y = 130 + Math.floor(i / 4) * 165;
@@ -464,6 +528,16 @@
     }
     return wall;
   }
+  function mazePath(n, seed) {
+    const size = 600, cs = size / n, ox = 100, oy = 170, wall = maze(n, seed);
+    let d = `M${ox} ${oy} H${ox + size} M${ox} ${oy} V${oy + size}`;
+    wall.forEach((w, c) => {
+      const x = ox + (c % n) * cs, y = oy + ((c / n) | 0) * cs;
+      if (w.r && !(c === n * n - 1)) d += ` M${x + cs} ${y} V${y + cs}`;
+      if (w.b) d += ` M${x} ${y + cs} H${x + cs}`;
+    });
+    return d;
+  }
   function actMaze(svg, sh, api) {
     const n = sh.n, size = 600, cs = size / n, ox = 100, oy = 170, wall = maze(n, sh.seed);
     const open = (a, b) => {
@@ -476,19 +550,18 @@
     };
     s("rect", { x: ox, y: oy, width: size, height: size, rx: 10, fill: "#FFF1F6" }, svg);
     const wd = n > 4 ? 12 : 16;
-    let d = `M${ox} ${oy} H${ox + size} M${ox} ${oy} V${oy + size}`;
-    wall.forEach((w, c) => {
-      const x = ox + (c % n) * cs, y = oy + ((c / n) | 0) * cs;
-      if (w.r && !(c === n * n - 1)) d += ` M${x + cs} ${y} V${y + cs}`;
-      if (w.b) d += ` M${x} ${y + cs} H${x + cs}`;
-    });
+    const d = mazePath(n, sh.seed);
     s("path", { d, stroke: "#E2508C", "stroke-width": wd, "stroke-linecap": "round", fill: "none" }, svg);
     const ctr = (c) => ({ x: ox + (c % n) * cs + cs / 2, y: oy + ((c / n) | 0) * cs + cs / 2 });
     const goal = n * n - 1;
     icon(svg, sh.from, ox - 45, oy + cs / 2 - 70, 110);
     icon(svg, sh.to, ox + size + 50, oy + size - cs / 2, 100);
     s("circle", { cx: ctr(0).x, cy: ctr(0).y, r: 13, fill: "#46C28F", stroke: "#17254A", "stroke-width": 3 }, svg);
-    const line = s("polyline", { fill: "none", stroke: "#FF8A3D", "stroke-width": Math.max(12, cs * 0.18), "stroke-linecap": "round", "stroke-linejoin": "round", class: "ink" }, svg);
+    // jalur sel (tipis, sebagai bantuan) + coretan jari asli di atasnya
+    const line = s("polyline", { fill: "none", stroke: "#FFD9B8", "stroke-width": Math.max(12, cs * 0.22), "stroke-linecap": "round", "stroke-linejoin": "round", class: "ink" }, svg);
+    const inkLayer = s("g", { class: "inklayer" }, svg);
+    let stroke = null;
+    const addPt = (p) => { if (!stroke) return; const l = stroke.p[stroke.p.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) < 2.5) return; stroke.p.push([Math.round(p.x), Math.round(p.y)]); stroke.el.setAttribute("points", stroke.el.getAttribute("points") + ` ${p.x},${p.y}`); };
     if (TEST) window.__kikoSolve = () => { // untuk uji otomatis saja
       const prev = { 0: -1 }, q = [0];
       while (q.length) { const c = q.shift(); [c + 1, c - 1, c + n, c - n].forEach((m) => { if (m >= 0 && m < n * n && !(m in prev) && open(c, m)) { prev[m] = c; q.push(m); } }); }
@@ -504,11 +577,18 @@
       if (finished) return;
       const c = cellAt(svgPoint(svg, ev));
       const k = path.indexOf(c);
-      if (k >= 0) { path = path.slice(0, k + 1); draw(); active = true; svg.setPointerCapture(ev.pointerId); }
+      if (k >= 0) {
+        path = path.slice(0, k + 1); draw(); active = true; svg.setPointerCapture(ev.pointerId);
+        const p = svgPoint(svg, ev), col = api.crayon();
+        stroke = { c: col, p: [[Math.round(p.x), Math.round(p.y)]] };
+        stroke.el = s("polyline", { points: `${p.x},${p.y}`, fill: "none", stroke: col, "stroke-width": 10, "stroke-linecap": "round", "stroke-linejoin": "round", class: "ink" }, inkLayer);
+        api.strokes.push(stroke);
+      }
       else api.hint(svgPoint(svg, ev));
     });
     svg.addEventListener("pointermove", (ev) => {
       if (!active) return;
+      addPt(svgPoint(svg, ev));
       const c = cellAt(svgPoint(svg, ev)), last = path[path.length - 1];
       if (c < 0 || c === last) return;
       if (path.length > 1 && c === path[path.length - 2]) { path.pop(); draw(); return; }
@@ -517,7 +597,7 @@
         if (c === goal) { finished = true; active = false; good(); api.part(1, 1); }
       }
     });
-    const up = () => { active = false; };
+    const up = () => { active = false; stroke = null; };
     svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
   }
 
@@ -587,6 +667,7 @@
   const hashOf = (id) => (typeof id === "number" ? "#hari-" + id : "#bonus-" + id);
 
   function route() {
+    flush();
     const m = location.hash.match(/^#(hari|bonus)-(.+)$/);
     window.scrollTo(0, 0);
     if (m) {
@@ -594,6 +675,52 @@
       if ((typeof id === "number" && NOTES[id]) || BONUS[id]) return canOpen(id) ? sheet(id) : (home(), lockModal(id));
     }
     home();
+  }
+
+  /* ---------- riwayat coretan ---------- */
+  // Setiap percobaan jiplak/labirin disimpan apa adanya, supaya Bunda bisa melihat coretan
+  // yang awalnya mencong-mencong pelan-pelan jadi lurus.
+  let pending = null;
+  const hasHist = (sh) => sh && (sh.type === "trace" || sh.type === "maze");
+  function flush() {
+    if (!pending || pending.saved || !pending.strokes.length) return;
+    pending.saved = true;
+    ST.hist = ST.hist || {};
+    const list = (ST.hist[pending.id] = ST.hist[pending.id] || []);
+    list.push({ t: Date.now(), v: pending.v, ok: pending.ok ? 1 : 0, s: pending.strokes.map((k) => ({ c: k.c, p: k.p.filter((_, i, a) => i % 2 === 0 || i === a.length - 1) })) });
+    // simpan 2 percobaan pertama + 14 terakhir, supaya perbandingan awal vs sekarang tetap ada
+    if (list.length > 16) list.splice(2, list.length - 16);
+    save();
+  }
+  function thumb(id, att, big) {
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: big ? "thumb big" : "thumb" });
+    let sh; try { sh = makeSheet(id, att.v); } catch (e) { sh = null; }
+    if (sh && sh.type === "trace") sh.items.forEach((it) => s("path", { d: it.d, fill: "none", stroke: "#DDE3EE", "stroke-width": it.g === "wide" ? 60 : 10, "stroke-linecap": "round" }, svg));
+    if (sh && sh.type === "maze") s("path", { d: mazePath(sh.n, sh.seed), fill: "none", stroke: "#F3B6CF", "stroke-width": 12, "stroke-linecap": "round" }, svg);
+    att.s.forEach((k) => s("polyline", { points: k.p.map((q) => q.join(",")).join(" "), fill: "none", stroke: k.c, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg));
+    return svg;
+  }
+  const tgl = (t) => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+  function histPanel(id) {
+    const list = (ST.hist && ST.hist[id]) || [];
+    if (!list.length) return null;
+    const grid = h("div", { class: "hgrid" });
+    list.slice().reverse().forEach((a, i) => grid.append(h("figure", {}, thumb(id, a), h("figcaption", {}, `#${list.length - i} · ${tgl(a.t)}${a.ok ? " ⭐" : ""}`))));
+    return h("details", { class: "riwayat", open: "" },
+      h("summary", {}, `📈 Riwayat coretan (${list.length} percobaan)`),
+      h("p", { class: "small" }, "Coretan disimpan apa adanya di perangkat ini. Wajar kalau awalnya mencong-mencong, lihat bagaimana pelan-pelan makin rapi."),
+      grid);
+  }
+  function progressSection() {
+    const ids = Object.keys(ST.hist || {}).filter((k) => ST.hist[k].length >= 2);
+    if (!ids.length) return null;
+    const rows = ids.map((k) => {
+      const id = /^\d+$/.test(k) ? +k : k, l = ST.hist[k];
+      return h("a", { class: "pcard", href: hashOf(id) },
+        h("b", {}, (typeof id === "number" ? `Hari ${id} · ` : "") + titleOf(id)),
+        h("div", { class: "pair" }, h("figure", {}, thumb(id, l[0]), h("figcaption", {}, `Pertama · ${tgl(l[0].t)}`)), h("span", { class: "arrow" }, "➜"), h("figure", {}, thumb(id, l[l.length - 1]), h("figcaption", {}, `Terbaru · ${tgl(l[l.length - 1].t)}`))));
+    });
+    return h("section", { class: "wrap perkembangan" }, h("h2", {}, "📈 Perkembangan coretan"), h("p", { class: "small" }, "Coretan pertama dibandingkan dengan yang terbaru."), h("div", { class: "pgrid" }, rows));
   }
 
   function home() {
@@ -605,7 +732,7 @@
       const tiles = h("div", { class: "tiles" });
       for (let d = b.from; d <= b.to; d++) tiles.append(tile(d, b));
       b.bonus.forEach((x) => tiles.append(tile(x, b)));
-      map.append(h("section", { class: "bagian c-" + b.col }, h("h2", {}, `${b.emo} ${b.name}`, h("small", {}, ` Hari ${b.from}–${b.to}`)), tiles));
+      map.append(h("section", { class: "bagian c-" + b.col }, h("h2", {}, `${b.emo} ${b.name}`, h("small", {}, b.note ? " " + b.note : ` Hari ${b.from}–${b.to}`)), tiles));
     });
     const kodeBox = unlocked() ? h("p", { class: "unlocked" }, "✅ Semua 30 lembar dan bonus sudah terbuka di perangkat ini.") : codeForm();
     app.append(
@@ -614,12 +741,13 @@
           h("span", { class: "eyebrow" }, "Petualangan Kiko · Tangga 1"),
           h("h1", {}, "Lembar Kiko ", h("span", {}, "langsung di layar")),
           h("p", { class: "lead" }, "Program 30 Hari yang sama dengan PDF-nya, tapi bisa dikerjakan pakai jari di HP atau tablet: menjiplak garis, menaruh kancing, menarik garis, mencari, labirin, dan mewarnai. Setiap lembar juga bisa dicetak."),
-          h("div", { class: "progress" }, h("b", {}, `⭐ ${doneCount} / 30`), " lembar selesai di perangkat ini")),
+          h("div", { class: "progress" }, h("b", {}, `⭐ ${Object.keys(ST.done).filter((k) => /^\d+$/.test(k)).length} / 30`), " hari selesai di perangkat ini")),
         h("img", { class: "kiko-hero", src: IMG("kiko"), alt: "Kiko melambai" })),
       h("div", { class: "wrap tips" },
         h("div", { class: "tip c1" }, h("b", {}, "1 · Main"), " Gerak badan dulu, sesuai catatan di tiap lembar."),
         h("div", { class: "tip c2" }, h("b", {}, "2 · Pegang"), " Pakai benda di rumah: kancing, nampan beras."),
         h("div", { class: "tip c3" }, h("b", {}, "3 · Tulis"), " Kerjakan lembarnya di layar, atau cetak lalu pakai krayon.")),
+      progressSection(),
       h("div", { class: "wrap" }, map),
       h("div", { class: "wrap buybox" },
         h("div", {},
@@ -633,10 +761,12 @@
   }
   function tile(id, b) {
     const isB = typeof id !== "number", open = canOpen(id), done = ST.done[id];
-    return h("a", { class: "tile" + (isB ? " bonus" : "") + (done ? " done" : "") + (open ? "" : " locked"), href: hashOf(id) },
-      h("span", { class: "n" }, isB ? "🎁" : id),
+    const nh = ((ST.hist && ST.hist[id]) || []).length;
+    return h("a", { class: "tile" + (isB && !BONUS[id].ex ? " bonus" : "") + (done ? " done" : "") + (open ? "" : " locked"), href: hashOf(id) },
+      h("span", { class: "n" }, isB ? (BONUS[id].ex ? "✏️" : "🎁") : id),
       h("span", { class: "t" }, titleOf(id)),
-      h("span", { class: "st" }, done ? "⭐" : open ? "" : "🔒"));
+      h("span", { class: "st" }, done ? "⭐" : open ? "" : "🔒"),
+      nh ? h("span", { class: "nh" }, `📈 ${nh}x`) : null);
   }
   function codeForm(msgEl) {
     const inp = h("input", { type: "text", placeholder: "KIKO-XXXX", autocomplete: "off", autocapitalize: "characters", "aria-label": "Kode akses" });
@@ -663,12 +793,15 @@
 
   function sheet(id) {
     const isB = typeof id !== "number", N = isB ? null : NOTES[id], B = isB ? BONUS[id] : null;
-    const sh = SHEETS[id];
+    flush();
+    const sh = isB && B.img ? null : makeSheet(id);
+    window.__cur = { id, sh };
+    pending = hasHist(sh) ? { id, v: varOf(id), strokes: [], saved: false } : null;
     const title = titleOf(id), ins = isB ? B.ins : N.ins;
     document.title = `${isB ? "Bonus" : "Hari " + id}: ${title} | Lembar Kiko`;
     app.innerHTML = "";
     const idx = order.indexOf(id), next = order[idx + 1], prev = order[idx - 1];
-    const label = isB ? "🎁 HADIAH · BONUS" : `HARI ${id} · ${N.bag.toUpperCase()}`;
+    const label = isB ? (B.ex ? "✏️ LATIHAN GARIS EKSTRA" : "🎁 HADIAH · BONUS") : `HARI ${id} · ${N.bag.toUpperCase()}`;
     const bar = h("div", { class: "bar" },
       h("a", { class: "btn s", href: "#", "aria-label": "Kembali ke peta" }, "← Peta"),
       h("div", { class: "prog", "aria-hidden": "true" }, h("i", {})),
@@ -693,15 +826,23 @@
     const foot = h("div", { class: "foot" },
       prev != null && canOpen(prev) ? h("a", { class: "btn s", href: hashOf(prev) }, "‹ Sebelumnya") : h("span"),
       h("button", { class: "btn s", onclick: () => sheet(id) }, "↺ Ulangi"),
+      sh ? h("button", { class: "btn s", onclick: () => { flush(); ST.var = ST.var || {}; ST.var[id] = varOf(id) + 1; save(); sheet(id); }, title: "Lembar baru dengan latihan yang sama" }, "🔀 Lembar baru") : null,
       next != null ? h("a", { class: "btn s primary", href: hashOf(next) }, "Berikutnya ›") : h("a", { class: "btn s primary", href: "#" }, "Ke Peta"));
-    app.append(h("div", { class: "sheetpage" }, bar, h("article", { class: "paper" }, head, notes, stage), foot,
+    let crayon = INK[0];
+    const crayons = hasHist(sh) ? h("div", { class: "crayons", role: "group", "aria-label": "Pilih krayon" }, INK.map((c, i) => {
+      const b = h("button", { class: "cr" + (i ? "" : " on"), style: `--c:${c}`, "aria-label": "Krayon", onclick: () => { crayon = c; crayons.querySelectorAll(".cr").forEach((x) => x.classList.remove("on")); b.classList.add("on"); pop(); } });
+      return b;
+    })) : null;
+    app.append(h("div", { class: "sheetpage" }, bar, h("article", { class: "paper" }, head, notes, crayons, stage), foot, hasHist(sh) ? histPanel(id) : null,
       h("p", { class: "print-only pfoot" }, "Anak Tangga Q · Metode Tangga Kiko · Tangga 1 · anaktanggaq.pages.dev/lembar-kiko")));
     const progI = bar.querySelector(".prog i");
     let finished = false;
     const api = {
+      strokes: pending ? pending.strokes : [],
+      crayon: () => crayon,
       part(k, n) {
         progI.style.width = Math.round((k / n) * 100) + "%";
-        if (k >= n && !finished) { finished = true; ST.done[id] = 1; save(); setTimeout(() => celebrate(id, next), 650); }
+        if (k >= n && !finished) { finished = true; ST.done[id] = 1; if (pending) { pending.ok = true; flush(); } save(); setTimeout(() => celebrate(id, next), 650); }
       },
       star(p) {
         const svg = stage.querySelector("svg"); if (!svg) return;
@@ -722,12 +863,22 @@
       return;
     }
     const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "act", role: "img", "aria-label": title });
-    s("defs", {}, svg).innerHTML = '<marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#46C28F"/></marker>';
+    s("defs", {}, svg).innerHTML = '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF6FE"/><stop offset=".7" stop-color="#FFFDF7"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#46C28F"/></marker>';
     stage.append(svg);
+    if (sh.type === "trace" || sh.type === "maze") svg.prepend(scenery());
     ({ trace: actTrace, button: actButton, dots: actDots, match: actMatch, pick: actPick, stars: actStars, pattern: actPattern, maze: actMaze })[sh.type](svg, sh, api, typeof id === "number" ? id : 99);
     if (!sessionStorage.getItem("said-" + id)) { sessionStorage.setItem("said-" + id, 1); setTimeout(() => say(title + ". " + ins), 400); }
   }
 
+  const makeSafe = (id) => { try { return GEN[id] ? makeSheet(id) : null; } catch (e) { return null; } };
+  // latar lembut: langit, awan, rumput (tidak mengganggu jalur)
+  function scenery() {
+    const g = s("g", { class: "scenery", "aria-hidden": "true" });
+    s("rect", { x: 0, y: 0, width: W, height: H, rx: 28, fill: "url(#sky)" }, g);
+    s("path", { d: `M0 ${H - 40} Q200 ${H - 75} 400 ${H - 45} T800 ${H - 50} V${H} H0 Z`, fill: "#CFEFC4" }, g);
+    [[90, 40, 0.5], [560, 25, 0.45], [700, 70, 0.35]].forEach(([x, y, o]) => s("image", { href: IMG("awan"), x, y, width: 90, height: 69, opacity: o }, g));
+    return g;
+  }
   function celebrate(id, next) {
     win(); say("Hebat sekali!");
     const conf = h("div", { class: "confetti", "aria-hidden": "true" });
@@ -741,16 +892,19 @@
         h("p", {}, typeof id === "number" ? `Hari ${id} selesai. Satu bintang untuk Peta 30 Hari!` : "Gambarnya cantik sekali!"),
         h("div", { class: "actions" },
           nextOpen ? h("a", { class: "btn primary", href: hashOf(next), onclick: () => m.remove() }, "Lembar berikutnya ›") : null,
-          next != null && !nextOpen ? h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener" }, `Lanjut Hari ${next}: versi lengkap ${CFG.harga}`) : null,
+          next != null && !nextOpen ? h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener" }, `Lanjut ke ${typeof next === "number" ? "Hari " + next : titleOf(next)}: versi lengkap ${CFG.harga}`) : null,
           h("a", { class: "btn", href: "#", onclick: () => m.remove() }, "Lihat peta"),
-          h("button", { class: "btn ghost", onclick: () => { m.remove(); sheet(id); } }, "↺ Ulangi")),
+          h("button", { class: "btn ghost", onclick: () => { m.remove(); sheet(id); } }, "↺ Ulangi"),
+          hasHist(makeSafe(id)) ? h("button", { class: "btn ghost", onclick: () => { m.remove(); ST.var = ST.var || {}; ST.var[id] = varOf(id) + 1; save(); sheet(id); } }, "🔀 Lembar baru") : null),
         next != null && !nextOpen ? h("p", { class: "small" }, "Hari 1–10 gratis. Versi lengkap berisi PDF cetak + kode untuk membuka Hari 11–30 di sini.") : null));
     document.body.append(m);
   }
 
   // saat dicetak, catatan Bunda selalu ikut tampil
   window.addEventListener("beforeprint", () => document.querySelectorAll("details.catatan").forEach((d) => (d.open = true)));
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
   window.addEventListener("hashchange", () => { document.querySelectorAll(".modal").forEach((m) => m.remove()); route(); });
   route();
-  window.__kiko = { SHEETS, NOTES, order, redeem, ST };
+  window.__kiko = { SHEETS, NOTES, order, redeem, ST, flush };
 })();
