@@ -307,3 +307,26 @@ svg.act .inbin{pointer-events:none}
   .cert .cbadge{font-size:52pt}
 }
 .bar .bartitle{flex:1;text-align:center;font:800 1.05rem var(--display)}
+
+/* layar penuh / mode fokus */
+.fsbtn{font-size:1.15rem;min-width:2.6rem}
+body.fokus{background:#fff}
+body.fokus .sheetpage{width:100%;max-width:none;padding:.3rem .4rem .6rem}
+body.fokus .bar{top:.3rem}
+body.fokus .paper{border:0;box-shadow:none;border-radius:0;margin-top:.3rem;padding:.2rem .3rem}
+body.fokus .catatan,body.fokus .riwayat,body.fokus .sheet-head h1,body.fokus .sheet-head .tag,body.fokus .guide-kiko{display:none}
+body.fokus .sheet-head .guide{margin:0}
+body.fokus .bubble{font-size:.95rem;padding:.35rem .8rem}
+body.fokus svg.act{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
+body.fokus .foot{margin-top:.4rem}
+body.fokus .colorcv{max-height:calc(100dvh - 150px)}
+@media (orientation:landscape) and (min-width:700px){
+  body.fokus .paper{display:grid!important;grid-template-columns:230px 1fr;grid-template-rows:auto auto 1fr;column-gap:.8rem;align-items:start}
+  body.fokus .paper>*{grid-column:1}
+  body.fokus .paper>.stage{grid-column:2;grid-row:1 / span 4;margin:0}
+  body.fokus .crayons{flex-wrap:wrap;margin-top:.6rem}
+  body.fokus svg.act{max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px)}
+  body.fokus .colorcv{max-height:calc(100dvh - 90px)}
+  body.fokus .foot{position:fixed;left:.6rem;bottom:.6rem;width:230px;flex-direction:column;align-items:stretch;margin:0;z-index:15}
+  body.fokus .foot>span{display:none}
+}

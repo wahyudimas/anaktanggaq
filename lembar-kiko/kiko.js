@@ -793,6 +793,7 @@
 
   const nextUp = () => order.find((id) => typeof id === "number" && !ST.done[id] && canOpen(id)) ?? order.find((id) => !ST.done[id] && canOpen(id));
   function home() {
+    document.body.classList.remove("fokus");
     document.title = "Lembar Kiko Online · Program 30 Hari | Anak Tangga Q";
     app.innerHTML = "";
     const doneCount = Object.keys(ST.done).length;
@@ -830,6 +831,25 @@
         kodeBox),
       h("footer", { class: "wrap" }, h("p", {}, "Kemajuan anak disimpan di perangkat ini saja, tanpa akun. "), h("a", { href: "../program-30-hari/" }, "Tentang Program 30 Hari"), " · ", h("a", { href: "../" }, "Beranda Anak Tangga Q"))].filter(Boolean));
   }
+  /* ---------- layar penuh ---------- */
+  // Pakai Fullscreen API kalau ada (Android, tablet, laptop). Di iPhone yang tidak mendukung,
+  // tetap masuk "mode fokus": hanya lembar yang tampil dan gambarnya dibuat sebesar layar.
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const fsOn = () => document.body.classList.contains("fokus");
+  function setFs(on) {
+    document.body.classList.toggle("fokus", on);
+    const de = document.documentElement;
+    try {
+      if (on && !fsEl()) { const r = de.requestFullscreen || de.webkitRequestFullscreen; if (r) { const pr = r.call(de, { navigationUI: "hide" }); pr && pr.catch && pr.catch(() => {}); } }
+      if (!on && fsEl()) { const x = document.exitFullscreen || document.webkitExitFullscreen; x && x.call(document); }
+    } catch (e) {}
+    document.querySelectorAll(".fsbtn").forEach((b) => { b.textContent = on ? "↙︎" : "⛶"; b.setAttribute("aria-label", on ? "Keluar layar penuh" : "Layar penuh"); b.title = on ? "Keluar layar penuh" : "Layar penuh"; });
+    const svg = document.querySelector("svg.act"); if (svg) window.dispatchEvent(new Event("resize"));
+    pop();
+  }
+  const fsButton = () => h("button", { class: "btn s fsbtn", onclick: () => setFs(!fsOn()), "aria-label": fsOn() ? "Keluar layar penuh" : "Layar penuh", title: fsOn() ? "Keluar layar penuh" : "Layar penuh" }, fsOn() ? "↙︎" : "⛶");
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => { if (!fsEl() && fsOn()) setFs(false); }));
+
   /* ---------- tangga level ---------- */
   const lvDone = (L) => L.ids.filter((x) => ST.done[x]).length;
   const lvOpen = (L) => canOpen(L.ids[0]);
@@ -851,7 +871,7 @@
       h("div", { class: "lvgrid" }, LEVELS.map(levelCard)));
   }
   function levelPage(L) {
-    flush();
+    flush(); document.body.classList.remove("fokus");
     document.title = `Level ${L.n}: ${L.name} | Lembar Kiko`;
     app.innerHTML = "";
     const k = lvDone(L), full = k === L.ids.length, nextId = L.ids.find((x) => !ST.done[x]) || L.ids[0];
@@ -944,6 +964,7 @@
       LV ? h("a", { class: "btn s", href: "#level-" + LV.n, "aria-label": "Kembali ke level" }, "← Level " + LV.n) : h("a", { class: "btn s", href: "#", "aria-label": "Kembali ke peta" }, "← Peta"),
       h("div", { class: "prog", "aria-hidden": "true" }, h("i", {})),
       h("button", { class: "btn s", onclick: () => say(title + ". " + ins), "aria-label": "Bacakan perintah" }, "🔊"),
+      fsButton(),
       h("button", { class: "btn s", onclick: () => window.print(), "aria-label": "Cetak lembar ini" }, "🖨️", h("span", { class: "hide-sm" }, " Cetak")));
     const bagCls = LV ? "t-" + LV.col : isB ? "t-pink" : "t-" + { Garis: "sky", Hitung: "sun", Amati: "mint", Logika: "violet" }[N.bag];
     const head = h("div", { class: "sheet-head" },
