@@ -84,3 +84,14 @@ Program 30 Hari Petualangan Kiko versi interaktif: 30 lembar harian + 6 bonus, d
 - Buat kode: `node tools/make-kiko-code.js 1`, tempel hash ke `codes` di `lembar-kiko/config.js`.
 - Data lembar ada di `SHEETS` di `lembar-kiko/kiko.js`, catatan Bunda di `lembar-kiko/catatan.js`.
 - `?test=1` membuka semua lembar untuk uji.
+
+## Tangga Mengaji (`tangga-mengaji/`) — prototipe
+
+Latihan setoran huruf hijaiyah bertahap Jilid 1–6 (isi buatan sendiri, urutan umum TPA). Sekarang baru contoh Jilid 1 (5 anak tangga), belum ditautkan dari beranda (`noindex`).
+
+- Alur: huruf tampil besar → 🔊 contoh → anak menekan 🎤 dan membaca → Kiko menilai otomatis → lulus lanjut, belum lulus coba lagi (maks 3, lalu dilatih besok).
+- Penilai tahap 1 (di perangkat): ada suara, jumlah potongan bunyi, panjang bunyi. Belum menilai ketepatan huruf.
+- Penilai tahap 2: model pengenal bunyi Arab dipasang lewat `window.PENILAI_MODEL(pcm16k, baris) → { skor }` (lihat `mengaji.js`).
+- Suara anak tidak dikirim atau disimpan; rekaman dibuang setelah baris selesai. Catatan setoran di `localStorage` (`atq-mengaji-v1`), Kartu prestasi bisa dicetak.
+- Isi di `isi.js`. Suara contoh: isi `audio` dengan file rekaman ustadz/ustadzah. Semua teks Arab, latin, dan tips makhraj wajib dicek sebelum dijual.
+- `?test=1` untuk uji otomatis.
