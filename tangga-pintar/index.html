@@ -284,6 +284,24 @@ body.intro .bubble{display:none}
 .flip{background:linear-gradient(90deg,#e9dcc0,#fffaf0 30%,#fffaf0 80%,#efe2c6);animation:pflip .75s cubic-bezier(.45,.05,.35,1) forwards;box-shadow:-8px 0 18px #0003}
 @keyframes pflip{0%{transform:rotateY(0) skewY(0)}50%{transform:rotateY(-90deg) skewY(-4deg);filter:brightness(.85)}100%{transform:rotateY(-180deg) skewY(0);filter:brightness(.8)}}
 .riffle{position:absolute;right:0;top:0;bottom:0;width:50%;background:#fffaf0;border:3px solid var(--navy);border-radius:4px 18px 18px 4px;transform-origin:left center;z-index:2;animation:pflip .5s ease-in forwards}
+/* ===== dongeng hidup: gambar bergerak, partikel, teks menyala ===== */
+.bookstage.live{background:radial-gradient(ellipse 70% 55% at 50% 30%,color-mix(in srgb,var(--c) 34%,#fff0),#fff0 70%)}
+.fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.dscene{position:relative;display:inline-flex;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .6s cubic-bezier(.2,.8,.3,1)}
+.dscene .sway{position:relative;display:flex;animation:sway var(--sd,7s) ease-in-out infinite alternate;transform-origin:50% 92%}
+@keyframes sway{0%{transform:rotate(calc(var(--sw,1) * -1.6deg)) translateY(0) scale(1)}50%{transform:rotate(0deg) translateY(-9px) scale(1.035)}100%{transform:rotate(calc(var(--sw,1) * 1.6deg)) translateY(-3px) scale(1.012)}}
+.popup .dscene img{animation:none}
+.dscene .glow{position:absolute;inset:-10% -6%;border-radius:50%;background:radial-gradient(closest-side,#fffc,#fff6 55%,#fff0);z-index:-1;animation:glowp 3.4s ease-in-out infinite}
+@keyframes glowp{50%{transform:scale(1.07);opacity:.7}}
+.dscene .shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,#fff0 38%,#ffffffa0 49%,#fff0 60%) no-repeat;background-size:320% 100%;background-position:150% 0;animation:sheen 7s ease-in-out 1.4s infinite;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+@keyframes sheen{0%{background-position:150% 0}35%,100%{background-position:-60% 0}}
+.dscene.crop .win{position:relative;width:min(330px,40vh,80vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fffaf0;border:5px solid #fff;box-shadow:0 0 0 4px var(--navy),0 16px 18px #0004}
+.dscene.crop .win img{width:100%;height:100%;max-height:none;object-fit:cover;filter:none;transform-origin:var(--ox) var(--oy);animation:kb 10s ease-in-out infinite alternate}
+.dscene.crop .shine{-webkit-mask:none;mask:none}
+@keyframes kb{from{transform:scale(1.25)}to{transform:scale(1.6)}}
+.ptext .w{border-radius:6px;transition:opacity .25s,background .2s,box-shadow .2s}
+.ptext.rd .w{opacity:.5}.ptext.rd .w.on{opacity:1}.ptext .w.cur{background:#FFD166;box-shadow:0 0 0 2px #FFD166}
+@media (prefers-reduced-motion:reduce){.dscene .sway,.dscene .glow,.dscene .shine,.dscene.crop .win img{animation:none}.fxc{display:none}}
 
 /* ===== mode belajar: latar pulau + teman pulau yang minta tolong (inspirasi: Teach Your Monster, Endless Alphabet, Khan Kids) ===== */
 #lbg{position:fixed;inset:0;z-index:0;display:none;overflow:hidden;pointer-events:none}
@@ -2087,6 +2105,61 @@ function screenStories() {
     h("div", { class: "shelfwrap" }, h("div", { class: "shelf" }, books), h("p", { class: "note", style: "text-align:center" }, "Untuk orang tua: dengarkan bersama, lalu tanyakan \"Kalau kamu jadi tokohnya, kamu mau apa?\"")));
   say("dg_pick");
 }
+/* ===== dongeng hidup: partikel sesuai suasana cerita ===== */
+function fxKind(t) {
+  t = t.toLowerCase();
+  if (/salju|musim dingin/.test(t)) return "snow";
+  if (/hujan|gerimis|tetes air/.test(t)) return "rain";
+  if (/malam|bintang|bulan|gelap|kunang|tidur/.test(t)) return "night";
+  if (/laut|pantai|ombak|ikan|kolam|sungai|lumba|penyu|berenang|kerang/.test(t)) return "bubble";
+  if (/bunga|kupu|lebah|taman|pelangi/.test(t)) return "petal";
+  if (/hutan|daun|pohon|kebun|sawah|bukit/.test(t)) return "leaf";
+  return "spark";
+}
+function fxRun(cv, tok, kindOf) {
+  const ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1), P = [], R = Math.random;
+  const NUM = { spark: 22, night: 30, bubble: 20, rain: 45, petal: 18, leaf: 14, snow: 40 };
+  let W = 0, H = 0;
+  const fit = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const make = (k, x, y) => {
+    const p = { k, x: x ?? R() * W, y: y ?? R() * H, ph: R() * 6.3, r: 3 + R() * 5, t: 0, life: 4 + R() * 5, rot: R() * 6.3, vr: (R() - .5) * 2, vx: 0, vy: 0 };
+    if (k === "bubble") { p.y = y ?? H + 10 + R() * H * .5; p.vy = -(18 + R() * 26); p.r = 4 + R() * 9; p.life = 99; }
+    else if (k === "rain") { p.y = y ?? -R() * H; p.vy = 380 + R() * 160; p.vx = -60; p.life = 99; }
+    else if (k === "snow") { p.y = y ?? -R() * H; p.vy = 22 + R() * 30; p.r = 1.5 + R() * 3; p.life = 99; }
+    else if (k === "petal" || k === "leaf") { p.y = y ?? -R() * H; p.vy = 26 + R() * 30; p.vx = 10 + R() * 18; p.r = k === "leaf" ? 7 + R() * 5 : 5 + R() * 4; p.life = 99; p.c = k === "leaf" ? ["#6BBF59", "#3DBE8B", "#9BCB3C", "#E9A35B"][R() * 4 | 0] : ["#F28AB2", "#FFB3CF", "#FFD166", "#C9B6FF"][R() * 4 | 0]; }
+    else if (k === "burst") { const a = R() * 6.3, v = 120 + R() * 220; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v - 80; p.life = .9 + R() * .6; p.r = 4 + R() * 5; p.c = ["#FFD166", "#fff", "#F28AB2", "#7EC8F2"][R() * 4 | 0]; }
+    else { p.vy = -(6 + R() * 12); p.life = 3 + R() * 4; p.c = k === "night" && R() < .45 ? "ff" : "st"; }
+    return p;
+  };
+  const star = (x, y, r, rot) => { ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4, q = i % 2 ? r * .38 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); };
+  let last = performance.now(), first = true;
+  const frame = (now) => {
+    if (!alive(tok)) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (cv.clientWidth !== W || cv.clientHeight !== H) fit();
+    ctx.clearRect(0, 0, W, H);
+    const k = kindOf(); let n = 0; for (const p of P) if (p.k === k) n++;
+    for (; n < NUM[k]; n++) P.push(make(k, null, first ? R() * H : undefined)); first = false;
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i]; p.t += dt; p.ph += dt * 2; p.rot += p.vr * dt;
+      if (p.k === "burst") p.vy += 380 * dt;
+      p.x += (p.vx + (p.k === "bubble" || p.k === "snow" || p.k === "petal" || p.k === "leaf" ? Math.sin(p.ph) * 18 : 0)) * dt; p.y += p.vy * dt;
+      const fade = p.life < 50 ? Math.min(1, p.t / .6, (p.life - p.t) / .8) : 1;
+      if (p.t > p.life || p.y > H + 30 || p.y < -60 || p.x < -40 || p.x > W + 40 || (p.k !== k && p.k !== "burst" && p.life > 50 && R() < dt * .8)) { P.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(0, fade);
+      if (p.k === "bubble") { ctx.strokeStyle = "#ffffffcc"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.stroke(); ctx.fillStyle = "#ffffff55"; ctx.beginPath(); ctx.arc(p.x - p.r * .35, p.y - p.r * .35, p.r * .25, 0, 6.3); ctx.fill(); }
+      else if (p.k === "rain") { ctx.strokeStyle = "#5aa7e0aa"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 4, p.y + 14); ctx.stroke(); }
+      else if (p.k === "snow") { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill(); }
+      else if (p.k === "petal" || p.k === "leaf") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, .55 + .45 * Math.abs(Math.sin(p.ph))); ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * (p.k === "leaf" ? .45 : .6), 0, 0, 6.3); ctx.fill(); if (p.k === "leaf") { ctx.strokeStyle = "#0003"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-p.r, 0); ctx.lineTo(p.r, 0); ctx.stroke(); } ctx.restore(); }
+      else if (p.c === "ff") { const g = .5 + .5 * Math.sin(p.ph * 2); ctx.fillStyle = "#FFF59D"; ctx.shadowColor = "#FFEB3B"; ctx.shadowBlur = 12 * g; ctx.beginPath(); ctx.arc(p.x + Math.sin(p.ph) * 10, p.y, 2.5 + g * 1.5, 0, 6.3); ctx.fill(); ctx.shadowBlur = 0; }
+      else { ctx.globalAlpha *= p.k === "burst" ? 1 : .55 + .45 * Math.sin(p.ph * 2.5); ctx.fillStyle = p.c && p.c !== "st" ? p.c : (p.k === "night" ? "#FFF8D6" : "#FFD166"); star(p.x, p.y, p.r, p.rot); }
+    }
+    ctx.globalAlpha = 1; requestAnimationFrame(frame);
+  };
+  fit(); requestAnimationFrame(frame);
+  return { burst(x, y, n = 22) { for (let i = 0; i < n; i++) P.push(make("burst", x, y)); } };
+}
+const STORY_PAGE_IMGS = (s) => +s.id.slice(1) <= 37; // dongeng 38+ baru punya gambar sampul
 function screenBook(s) {
   showKiko(false); setBg(null);
   let pg = -1, auto = true, busy = false;
@@ -2098,30 +2171,66 @@ function screenBook(s) {
   const book = h("div", { class: "book closed", style: `--c:${s.col}` }, h("div", { class: "board" }), pL, pR, h("div", { class: "pageT" }, txt, num), cover);
   const nextB = h("button", { class: "round", onclick: () => go(pg + 1) }, "▶"), prevB = h("button", { class: "round", onclick: () => go(pg - 1) }, "◀");
   const autoB = h("button", { class: "btn s w", onclick: () => { auto = !auto; autoB.textContent = auto ? "⏯ Otomatis: nyala" : "⏯ Otomatis: mati"; } }, "⏯ Otomatis: nyala");
-  const stage = h("div", { class: "bookstage" }, pop, book);
+  const cv = h("canvas", { class: "fxc" }), stage = h("div", { class: "bookstage live", style: `--c:${s.col}` }, cv, pop, book);
+  const kindAll = fxKind(s.title + " " + s.pages.flat().join(" ")); let kind = kindAll;
+  const ORG = [["50%", "50%"], ["32%", "38%"], ["68%", "40%"], ["50%", "68%"], ["38%", "30%"]];
+  const scene = (n) => {
+    const sw = n % 2 ? 1 : -1;
+    const mk = (crop) => {
+      const src = IMG(`dg_${s.id}_${crop ? 0 : n}`), img = h("img", { src, alt: "" });
+      if (crop) { img.style.setProperty("--ox", ORG[n % 5][0]); img.style.setProperty("--oy", ORG[n % 5][1]); return h("div", { class: "dscene crop", style: `--sw:${sw};--sd:${6 + n}s` }, h("div", { class: "glow" }), h("div", { class: "sway" }, h("div", { class: "win" }, img, h("i", { class: "shine" })))); }
+      const sc = h("div", { class: "dscene", style: `--sw:${sw};--sd:${6 + n}s` }, h("div", { class: "glow" }), h("div", { class: "sway" }, img, h("i", { class: "shine", style: `--m:url("${src}")` })));
+      img.addEventListener("error", () => { if (sc.isConnected) sc.replaceWith(mk(true)); }, { once: true });
+      return sc;
+    };
+    return mk(n > 0 && !STORY_PAGE_IMGS(s));
+  };
+  const tilt = (x, y) => { const sc = pop.querySelector(".dscene"); if (sc) { sc.style.setProperty("--ry", (x * 14).toFixed(1) + "deg"); sc.style.setProperty("--rx", (-y * 10).toFixed(1) + "deg"); } };
+  stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); tilt((e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); });
+  stage.addEventListener("pointerleave", () => tilt(0, 0));
+  const ori = (e) => { if (!alive(tok)) return removeEventListener("deviceorientation", ori); if (e.gamma == null) return; tilt(Math.max(-.5, Math.min(.5, e.gamma / 60)), Math.max(-.5, Math.min(.5, (e.beta - 45) / 60))); };
+  addEventListener("deviceorientation", ori);
+  const karaoke = (n) => {
+    const key = `/dg_${s.id}_${n}.mp3`, ws = [...txt.querySelectorAll(".w")], lens = ws.map((w) => w.textContent.length + 1), tot = lens.reduce((a, b) => a + b, 0);
+    const step = () => {
+      if (!alive(tok) || pg !== n || !txt.classList.contains("rd")) return;
+      if (VA.src.endsWith(key) && !VA.paused && VA.duration > 0 && isFinite(VA.duration)) {
+        const p = Math.min(1, (VA.currentTime + .2) / (VA.duration * .96)); let acc = 0, cur = ws.length - 1;
+        for (let i = 0; i < ws.length; i++) { acc += lens[i]; if (acc / tot >= p) { cur = i; break; } }
+        ws.forEach((w, i) => { w.classList.toggle("on", i <= cur); w.classList.toggle("cur", i === cur); });
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const textDone = () => { txt.classList.remove("rd"); txt.querySelectorAll(".cur").forEach((w) => w.classList.remove("cur")); };
   const tok = mount(h("div", { class: "top" }, h("button", { class: "round", onclick: screenStories }, "⬅️"), h("div", { style: "font-family:Baloo;font-size:22px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 0 #fff" }, "📖 " + s.title)),
     stage, h("div", { class: "bnav" }, prevB, autoB, nextB));
   const N = s.pages.length; setStacks(0);
+  const fx = fxRun(cv, tok, () => kind);
+  const burst = () => fx.burst(cv.clientWidth / 2, cv.clientHeight * .38);
   async function go(n) {
     if (busy || n < 0) return; busy = true; stopVoice();
     if (n >= N) return end();
     const flip = h("div", { class: "flip" }); book.append(flip); sfx.whoosh(); setTimeout(() => flip.remove(), 700);
     pop.classList.remove("up"); await wait(250); if (!alive(tok)) return;
-    pg = n; setStacks(n + 1); pop.innerHTML = ""; pop.append(h("img", { src: IMG(`dg_${s.id}_${n}`) }));
-    txt.textContent = s.pages[n][0]; num.textContent = `${n + 1} / ${N}`;
-    void pop.offsetWidth; pop.classList.add("up"); busy = false;
-    await say(`dg_${s.id}_${n}`); if (!alive(tok) || pg !== n) return;
+    pg = n; setStacks(n + 1); pop.innerHTML = ""; pop.append(scene(n));
+    kind = fxKind(s.pages[n][0]); if (kind === "spark") kind = kindAll;
+    txt.innerHTML = ""; s.pages[n][0].split(/\s+/).forEach((w, i) => { if (i) txt.append(" "); txt.append(h("span", { class: "w" }, w)); });
+    txt.classList.toggle("rd", !!ST.settings.voice); num.textContent = `${n + 1} / ${N}`;
+    void pop.offsetWidth; pop.classList.add("up"); busy = false; setTimeout(() => alive(tok) && pg === n && burst(), 350); karaoke(n);
+    await say(`dg_${s.id}_${n}`); if (alive(tok) && pg === n) textDone(); if (!alive(tok) || pg !== n) return;
     if (auto) { await wait(1200); if (alive(tok) && pg === n) go(n + 1); }
   }
   async function end() {
     pg = N; pop.classList.remove("up"); await wait(300); if (!alive(tok)) return;
-    pop.innerHTML = ""; pop.append(h("img", { src: IMG(s.fr), style: "max-height:220px" }));
-    txt.textContent = s.end; num.textContent = "Tamat";
+    pop.innerHTML = ""; pop.append(h("div", { class: "dscene", style: "--sw:1;--sd:3s" }, h("div", { class: "glow" }), h("div", { class: "sway" }, h("img", { src: IMG(s.fr), style: "max-height:220px", alt: "" }))));
+    txt.classList.remove("rd"); txt.textContent = s.end; num.textContent = "Tamat"; kind = "spark"; burst();
     void pop.offsetWidth; pop.classList.add("up"); busy = false;
     ST.readStories = [...new Set([...(ST.readStories || []), s.id])]; const first = !ST["coinS_" + s.id + today()]; if (first) { ST["coinS_" + s.id + today()] = 1; addCoins(5, pop); } save();
     confettiRain(); await say([`dg_${s.id}_e`, "dg_end"]);
   }
-  (async () => { await say([`dg_${s.id}_t`, "dg_open"]); if (!alive(tok)) return; book.classList.remove("closed"); book.classList.add("open"); sfx.fanfare(); [0, 1, 2].forEach((i) => setTimeout(() => { if (alive(tok)) { const r = h("div", { class: "riffle" }); book.append(r); setTimeout(() => r.remove(), 520); } }, 500 + i * 140)); await wait(1000); cover.style.display = "none"; if (alive(tok)) go(0); })();
+  (async () => { await say([`dg_${s.id}_t`, "dg_open"]); if (!alive(tok)) return; book.classList.remove("closed"); book.classList.add("open"); sfx.fanfare(); burst(); [0, 1, 2].forEach((i) => setTimeout(() => { if (alive(tok)) { const r = h("div", { class: "riffle" }); book.append(r); setTimeout(() => r.remove(), 520); } }, 500 + i * 140)); await wait(1000); cover.style.display = "none"; if (alive(tok)) go(0); })();
 }
 /* ================= mulai ================= */
 const QS = new URLSearchParams(location.search);
