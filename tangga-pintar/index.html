@@ -332,6 +332,25 @@ body.intro .bubble{display:none}
 .trail i{position:absolute;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid var(--navy);transition:background .4s}
 .trail i.done{background:#FFD166}.trail i.fin{width:auto;height:auto;border:0;background:none;top:2px;font-size:22px;font-style:normal;margin-left:-11px}
 .trail img{position:absolute;bottom:10px;width:40px;margin-left:-20px;transition:left .9s cubic-bezier(.4,1.4,.5,1);filter:drop-shadow(0 2px 0 #2B3A6755);animation:kidle 1.2s ease-in-out infinite}
+.mood .rays{position:absolute;left:50%;top:38%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(#fff5 0 7deg,#fff0 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 20%,#0000 70%);mask:radial-gradient(closest-side,#000 20%,#0000 70%);animation:rays 60s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+.mood .shoot{position:absolute;top:10%;left:-20%;width:120px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fff0,#fff);box-shadow:0 0 8px #fff;transform:rotate(18deg);animation:shoot 7s ease-in infinite}
+.mood .shoot:nth-child(2){top:24%;animation-delay:3.6s;width:80px}
+@keyframes shoot{0%,70%{left:-20%;opacity:0}72%{opacity:1}88%{left:110%;top:34%;opacity:0}100%{left:110%;opacity:0}}
+.mood .wave{position:absolute;left:0;width:200%;height:90px;bottom:38%;background:radial-gradient(circle at 50px -20px,#fff0 52px,#ffffff59 53px) 0 0/100px 90px repeat-x;animation:wave 9s linear infinite}
+.mood .wave+.wave{bottom:34%;opacity:.7;animation-duration:14s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(-50%)}}
+.mood .cloud{position:absolute;width:150px;height:46px;border-radius:40px;background:#ffffffd0;box-shadow:30px -20px 0 8px #ffffffd0,70px -6px 0 2px #ffffffd0;animation:cloudm 46s linear infinite;left:-30%}
+.mood[data-k=rain] .cloud{background:#e3e9f2;box-shadow:30px -20px 0 8px #e3e9f2,70px -6px 0 2px #e3e9f2}
+.mood .cloud:nth-child(2){top:22%;animation-duration:62s;animation-delay:-30s;transform:scale(.7)}
+@keyframes cloudm{to{left:110%}}
+.alb{position:absolute;right:10px;top:8px;z-index:8;background:#fff;border:3px solid var(--navy);border-radius:16px;padding:2px 10px;font:800 15px Nunito;color:var(--navy);box-shadow:0 3px 0 var(--navy)}
+.alb.got{animation:bounce .5s}
+.fly{position:fixed;z-index:50;font-size:40px;pointer-events:none;transition:left .8s cubic-bezier(.5,-.3,.6,1),top .8s cubic-bezier(.5,-.3,.6,1),transform .8s,opacity .8s}
+.toast2{position:absolute;left:50%;top:18%;z-index:9;transform:translateX(-50%);background:#FFD166;border:3px solid var(--navy);border-radius:18px;padding:4px 14px;font:800 18px Baloo;color:var(--navy);box-shadow:0 4px 0 var(--navy);animation:pop .4s,fadeo .5s 1.4s forwards;pointer-events:none;white-space:nowrap}
+@keyframes fadeo{to{opacity:0;transform:translate(-50%,-20px)}}
+.endalb{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:8;background:#fffaf0;border:4px solid var(--navy);border-radius:20px;padding:6px 14px;text-align:center;box-shadow:0 5px 0 var(--navy);font:800 14px Nunito;color:var(--navy);max-width:92%}
+.endalb div{font-size:30px;letter-spacing:4px}.endalb div span{display:inline-block;animation:pop .5s both}
 @media (prefers-reduced-motion:reduce){.stk,.ttl span,.dscene .ent{animation:none}}
 @media (prefers-reduced-motion:reduce){.dscene .sway,.dscene .glow,.dscene .shine,.dscene.crop .win img{animation:none}.fxc{display:none}}
 
@@ -2191,6 +2210,24 @@ function fxRun(cv, tok, kindOf) {
   fit(); requestAnimationFrame(frame);
   return { burst(x, y, n = 22) { for (let i = 0; i < n; i++) P.push(make("burst", x, y)); } };
 }
+/* ===== suara suasana dongeng (dibuat dengan kode, pelan di bawah narasi) ===== */
+function ambient(kind, tok) {
+  if (!ST.settings.sound) return () => {};
+  let ctx; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); ctx = AC; if (ctx.state === "suspended") ctx.resume(); } catch (e) { return () => {}; }
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); out.gain.linearRampToValueAtTime(1, ctx.currentTime + 1.5);
+  const noise = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; l = (l + .02 * w) / 1.02; d[i] = kind === "rain" ? w * .5 : l * 3.5; } const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; return s; };
+  const nodes = [], timers = [];
+  const bed = (freq, type, vol, lfo) => { const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = type; f.frequency.value = freq; g.gain.value = vol; n.connect(f); f.connect(g); g.connect(out); n.start(); nodes.push(n);
+    if (lfo) { const o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = lfo; og.gain.value = vol * .8; o.connect(og); og.connect(g.gain); o.start(); nodes.push(o); } };
+  const blip = (f1, f2, d, vol, at = 0) => { const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05); };
+  const every = (fn, min, max) => { const go = () => { if (!alive(tok)) return; fn(); timers.push(setTimeout(go, min + Math.random() * (max - min))); }; timers.push(setTimeout(go, 400 + Math.random() * min)); };
+  if (kind === "bubble") { bed(420, "lowpass", .05, .09); every(() => blip(500, 900, .12, .015), 2500, 6000); }
+  else if (kind === "rain") { bed(1800, "highpass", .03); bed(300, "lowpass", .02); every(() => blip(1800 + Math.random() * 1500, 900, .05, .012), 300, 900); }
+  else if (kind === "night") { bed(250, "lowpass", .012, .05); every(() => { for (let i = 0; i < 3; i++) blip(4400, 4300, .035, .012, i * .07); }, 900, 1600); }
+  else if (kind === "snow") { bed(500, "lowpass", .025, .07); every(() => blip(2600, 2700, .4, .006), 2000, 4000); }
+  else { bed(300, "lowpass", .008, .06); every(() => { const b = 2400 + Math.random() * 1200; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) blip(b, b * 1.3, .09, .02, i * .13); }, 1800, 4500); }
+  return () => { timers.forEach(clearTimeout); try { out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(out.gain.value, ctx.currentTime); out.gain.linearRampToValueAtTime(0, ctx.currentTime + .8); } catch (e) {} setTimeout(() => { nodes.forEach((n) => { try { n.stop(); } catch (e) {} }); out.disconnect(); }, 900); };
+}
 const STICK = [[/bulan/, "🌙"], [/bintang/, "⭐"], [/matahari|cerah/, "☀️"], [/pelangi/, "🌈"], [/hujan|gerimis/, "🌧️"], [/tetes|air\b/, "💧"], [/awan/, "☁️"], [/bunga/, "🌸"], [/kupu/, "🦋"], [/lebah|madu/, "🐝"], [/lumba/, "🐬"], [/ikan/, "🐟"], [/laut|ombak|pantai/, "🌊"], [/kerang/, "🐚"], [/penyu|kura/, "🐢"], [/kelinci/, "🐰"], [/kucing/, "🐱"], [/gajah/, "🐘"], [/semut/, "🐜"], [/roti/, "🍞"], [/kue/, "🍰"], [/apel/, "🍎"], [/wortel/, "🥕"], [/sayur|bayam/, "🥦"], [/pisang/, "🍌"], [/semangka/, "🍉"], [/jeruk/, "🍊"], [/anggur/, "🍇"], [/buku|membaca/, "📚"], [/sekolah|guru/, "🏫"], [/mobil|jalan raya/, "🚗"], [/bola\b/, "⚽"], [/sayang|cinta|peluk|hangat/, "💖"], [/tidur|mimpi/, "💤"], [/gigi/, "🦷"], [/sabun|cuci/, "🧼"], [/tunas|biji|benih|tanam/, "🌱"], [/pohon|hutan/, "🌳"], [/daun/, "🍃"], [/salju|dingin/, "❄️"], [/roket/, "🚀"], [/planet|merkurius|mars|saturnus|jupiter/, "🪐"], [/bumi|dunia/, "🌍"], [/magnet/, "🧲"], [/kunang|ajaib|berkilau/, "✨"], [/nyanyi|lagu|musik/, "🎵"], [/tertawa|gembira|senang/, "😄"], [/sedih|menangis/, "😢"], [/takut/, "😨"], [/marah/, "😠"], [/berbagi|bersama|teman/, "🤝"], [/terima kasih/, "🙏"], [/tabung|uang|koin/, "💰"], [/kacang/, "🥜"], [/telur/, "🥚"], [/burung|pipit/, "🐦"], [/monyet/, "🐒"], [/beruang/, "🐻"], [/kiko|rubah/, "🦊"], [/katak/, "🐸"], [/dinosaurus/, "🦕"], [/kuda nil/, "🦛"], [/ayam/, "🐔"], [/sapi/, "🐄"], [/kereta/, "🚂"], [/pesawat/, "✈️"], [/kapal|perahu/, "⛵"], [/payung/, "☂️"], [/hadiah|kado/, "🎁"], [/ulang tahun/, "🎂"], [/ide|berpikir/, "💡"], [/hore|bangga|hebat|berhasil/, "🎉"], [/lampu/, "🚦"], [/sepatu/, "👟"], [/mainan|boneka/, "🧸"], [/perosotan|taman bermain/, "🛝"]];
 const stickersFor = (t, fallback) => { t = t.toLowerCase(); const out = []; for (const [re, e] of STICK) if (re.test(t) && !out.includes(e)) out.push(e); for (const e of fallback) if (out.length < 3 && !out.includes(e)) out.push(e); return out.slice(0, 3); };
 const STORY_PAGE_IMGS = (s) => +s.id.slice(1) <= 37; // dongeng 38+ baru punya gambar sampul
@@ -2208,14 +2245,28 @@ function screenBook(s) {
   const cv = h("canvas", { class: "fxc" }), stage = h("div", { class: "bookstage live", style: `--c:${s.col}` }, cv, pop, book);
   const kindAll = fxKind(s.title + " " + s.pages.flat().join(" ")); let kind = kindAll;
   const EN = ["entA", "entB", "entC", "entD"];
-  const mood = (k) => { const old = stage.querySelector(".mood.on"); if (old && old.dataset.k === k) return; const m = h("div", { class: "mood", "data-k": k }); stage.prepend(m); requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add("on"))); if (old) { old.classList.remove("on"); setTimeout(() => old.remove(), 1300); } };
+  let amb = () => {}, ambK = "";
+  const ambWatch = setInterval(() => { if (!alive(tok)) { clearInterval(ambWatch); amb(); } }, 400);
+  const setAmb = (k) => { if (k === ambK) return; ambK = k; amb(); amb = alive(tok) ? ambient(k, tok) : () => {}; };
+  const deco = (k) => k === "night" ? [h("i", { class: "shoot" }), h("i", { class: "shoot" })] : k === "bubble" ? [h("i", { class: "wave" }), h("i", { class: "wave" })] : k === "rain" || k === "snow" ? [h("i", { class: "cloud", style: "top:8%" }), h("i", { class: "cloud" })] : [h("i", { class: "rays" }), h("i", { class: "cloud", style: "top:6%" })];
+  const mood = (k) => { setAmb(k); const old = stage.querySelector(".mood.on"); if (old && old.dataset.k === k) return; const m = h("div", { class: "mood", "data-k": k }, deco(k)); stage.prepend(m); requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add("on"))); if (old) { old.classList.remove("on"); setTimeout(() => old.remove(), 1300); } };
   const storyStk = stickersFor(s.title + " " + s.pages.flat().join(" "), ["⭐", "✨", "🎈"]);
+  ST.stickers = ST.stickers || []; const got = new Set();
+  const alb = h("div", { class: "alb" }, "📒 " + ST.stickers.length);
+  const collect = (e, r) => {
+    got.add(e); if (ST.stickers.includes(e)) return; ST.stickers.push(e); save(); sfx.ding();
+    stage.append(h("div", { class: "toast2" }, "Stiker baru! " + e)); setTimeout(() => stage.querySelector(".toast2")?.remove(), 2000);
+    const f = h("div", { class: "fly", style: `left:${r.left}px;top:${r.top}px` }, e); document.body.append(f);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const a = alb.getBoundingClientRect(); f.style.left = a.left + "px"; f.style.top = a.top - 10 + "px"; f.style.transform = "scale(.4)"; f.style.opacity = ".3"; }));
+    setTimeout(() => { f.remove(); alb.textContent = "📒 " + ST.stickers.length; alb.classList.remove("got"); void alb.offsetWidth; alb.classList.add("got"); }, 850);
+  };
+  stage.append(alb);
   const SPOT = [["6%", "14%"], ["80%", "8%"], ["84%", "52%"]];
   const stickers = (n) => {
     stage.querySelectorAll(".stk").forEach((e) => e.remove());
     stickersFor(n < N ? s.pages[n][0] : s.end, storyStk).forEach((e, i) => {
       const st = h("div", { class: "stk", style: `left:${SPOT[i][0]};top:${SPOT[i][1]};--d:${2.4 + i * .5}s;--r:${i % 2 ? -8 : 8}deg;animation-delay:${.5 + i * .25}s,${1.1 + i * .25}s` }, e);
-      st.addEventListener("pointerdown", (ev) => { ev.stopPropagation(); if (st.classList.contains("boom")) return; sfx.pop(); const r = st.getBoundingClientRect(), c = cv.getBoundingClientRect(); fx.burst(r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top, 14); st.classList.add("boom"); setTimeout(() => { if (st.isConnected) { st.classList.remove("boom"); st.style.animation = "none"; void st.offsetWidth; st.style.animation = ""; } }, 1600); });
+      st.addEventListener("pointerdown", (ev) => { ev.stopPropagation(); if (st.classList.contains("boom")) return; sfx.pop(); const r = st.getBoundingClientRect(), c = cv.getBoundingClientRect(); fx.burst(r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top, 14); st.classList.add("boom"); collect(e, r); setTimeout(() => { if (st.isConnected) { st.classList.remove("boom"); st.style.animation = "none"; void st.offsetWidth; st.style.animation = ""; } }, 1600); });
       stage.append(st);
     });
   };
@@ -2279,7 +2330,8 @@ function screenBook(s) {
   async function end() {
     pg = N; pop.classList.remove("up"); await wait(300); if (!alive(tok)) return;
     pop.innerHTML = ""; pop.append(h("div", { class: "dscene", style: "--sw:1;--sd:3s" }, h("div", { class: "glow" }), h("div", { class: "sway" }, h("img", { src: IMG(s.fr), style: "max-height:220px", alt: "" }))));
-    txt.classList.remove("rd"); txt.textContent = s.end; num.textContent = "Tamat"; kind = "spark"; mood("spark"); stickers(N); step(N); burst(); setTimeout(() => alive(tok) && burst(), 600); setTimeout(() => alive(tok) && burst(), 1200);
+    txt.classList.remove("rd"); txt.textContent = s.end; num.textContent = "Tamat"; kind = "spark"; mood("spark"); stickers(N);
+    stage.append(h("div", { class: "endalb" }, got.size ? `Stiker yang kamu kumpulkan di cerita ini:` : `Sentuh stikernya untuk mengumpulkan! Album: ${ST.stickers.length} stiker`, got.size ? h("div", {}, [...got].map((e, i) => h("span", { style: `animation-delay:${.3 + i * .15}s` }, e))) : null)); step(N); burst(); setTimeout(() => alive(tok) && burst(), 600); setTimeout(() => alive(tok) && burst(), 1200);
     void pop.offsetWidth; pop.classList.add("up"); busy = false;
     ST.readStories = [...new Set([...(ST.readStories || []), s.id])]; const first = !ST["coinS_" + s.id + today()]; if (first) { ST["coinS_" + s.id + today()] = 1; addCoins(5, pop); } save();
     confettiRain(); await say([`dg_${s.id}_e`, "dg_end"]);
