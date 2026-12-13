@@ -251,8 +251,11 @@
         s("path", { d: `M${a.x} ${a.y - 24} L${p2.x} ${p2.y - 24}`, stroke: "#46C28F", "stroke-width": 5, "marker-end": "url(#arr)", fill: "none" }, g);
       }
       it._pts = pts; it._g = g; it._idx = 0; it._ok = false; it._mover = mover;
-      it._tol = it.g === "wide" ? 55 : it.g === "none" ? 50 : 44;
+      it._tol0 = it.g === "wide" ? 55 : it.g === "none" ? 50 : 44;
     });
+    // toleransi ikut ukuran layar: minimal ±32 px di layar, supaya jari kecil yang mencong tetap dihitung
+    const setTol = () => { const k = (svg.getScreenCTM() || { a: 1 }).a || 1; sh.items.forEach((it) => (it._tol = Math.max(it._tol0, 32 / k))); };
+    setTol(); window.addEventListener("resize", setTol);
     const inkLayer = s("g", { class: "inklayer" }, svg);
     // ikon yang berjalan selalu di atas coretan
     sh.items.forEach((it) => it._mover && svg.appendChild(it._mover));
@@ -286,7 +289,7 @@
       if (!cur) cur = adopt(p);
       const it = cur; if (!it) return;
       let best = -1;
-      for (let j = it._idx; j < Math.min(it._pts.length, it._idx + 14); j++) if (dist(p, it._pts[j]) < it._tol) best = j;
+      for (let j = it._idx; j < Math.min(it._pts.length, it._idx + 24); j++) if (dist(p, it._pts[j]) < it._tol) best = j;
       if (best < 0) { if (dist(p, it._pts[it._idx]) > it._tol * 2) cur = null; return; }
       it._idx = best; moveMover(it);
       if (it._idx >= it._pts.length - 3 && !it._ok) {
@@ -313,10 +316,12 @@
     sh.rows.forEach(([img, k], ri) => {
       const y = 125 + ri * 165;
       s("rect", { x: 20, y: y - 70, width: 760, height: 140, rx: 26, fill: ri % 2 ? "#FFF1F6" : "#EAF6FE" }, svg);
+      const rowBg = svg.lastChild; rowBg.classList.add("tap");
       icon(svg, img, 95, y, 100);
-      let n = 0;
+      let n = 0; const slots = [];
+      rowBg.addEventListener("click", () => { const sl = slots.find((x) => !x.dataset.on); if (sl) sl.dispatchEvent(new Event("click")); });
       for (let i = 0; i < k; i++) {
-        const x = 235 + i * 115, slot = s("g", { class: "slot" }, svg);
+        const x = 235 + i * 115, slot = s("g", { class: "slot tap" }, svg); slots.push(slot);
         s("circle", { cx: x, cy: y, r: 44, fill: "#fff", stroke: "#17254A", "stroke-width": 4, "stroke-dasharray": "9 8" }, slot);
         s("circle", { cx: x, cy: y, r: 60, fill: "transparent" }, slot);
         slot.addEventListener("click", () => {
@@ -324,7 +329,7 @@
           slot.dataset.on = 1; n++;
           const b = buttonShape(slot, x, y); b.classList.add("drop");
           pop(); say(ANGKA[n]);
-          if (n === k) { rowsDone++; setTimeout(() => { good(); api.star({ x: 740, y }); }, 400); api.part(rowsDone, sh.rows.length); }
+          if (n === k) { rowsDone++; setTimeout(() => { good(); api.star({ x: 740, y }); api.praise(); }, 700); api.part(rowsDone, sh.rows.length); }
         });
       }
     });
@@ -343,13 +348,15 @@
       for (let i = 0; i < sh.max; i++) {
         const x = 450 + i * (sh.max > 3 ? 74 : 100);
         const c = s("circle", { cx: x, cy: y, r: sh.max > 3 ? 31 : 38, fill: "#fff", stroke: "#17254A", "stroke-width": 4, class: "tap" }, svg);
+        const hit = s("circle", { cx: x, cy: y, r: sh.max > 3 ? 37 : 48, fill: "transparent", class: "hit" }, svg);
         cells.push(c);
+        hit.addEventListener("click", () => c.dispatchEvent(new Event("click")));
         c.addEventListener("click", () => {
           const on = !c.dataset.on;
           if (on) { c.dataset.on = 1; c.setAttribute("fill", INK[ri % INK.length]); n++; pop(); say(ANGKA[n]); }
           else { delete c.dataset.on; c.setAttribute("fill", "#fff"); n--; }
           const was = ok.has(ri);
-          if (n === k) { ok.add(ri); if (!was) { good(); api.star({ x: 760, y: y - 50 }); } } else ok.delete(ri);
+          if (n === k) { ok.add(ri); if (!was) { setTimeout(() => { good(); api.praise(); }, 600); api.star({ x: 760, y: y - 50 }); } } else ok.delete(ri);
           api.part(ok.size, sh.rows.length);
         });
       }
@@ -394,13 +401,29 @@
       R.push({ i: li, x: 500, y });
     });
     const lines = s("g", {}, svg);
-    let drag = null, done = 0;
+    let drag = null, done = 0, sel = null;
     const near = (arr, p, maxX) => arr.find((o) => Math.abs(o.y - p.y) < gap / 2 && (maxX ? p.x < maxX : p.x > 420));
+    const ring = s("rect", { x: 14, y: 0, width: 300, height: gap - 16, rx: 24, fill: "#FFF3C4", stroke: "#FF8A3D", "stroke-width": 5, opacity: 0, class: "selring" });
+    svg.insertBefore(ring, svg.firstChild.nextSibling);
+    api.hintTarget = () => { const a = L.find((o) => !o.ok); if (!a) return null; return a; };
+    const finish = (a, b, line) => {
+      line.setAttribute("x1", a.x); line.setAttribute("y1", a.y); line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+      a.ok = b.ok = true; done++; good(); api.praise(); api.star({ x: b.x + 150, y: b.y - 50 }); api.part(done, n);
+    };
     svg.addEventListener("pointerdown", (ev) => {
-      const p = svgPoint(svg, ev), a = near(L, p, 380);
+      const p = svgPoint(svg, ev);
+      if (sel) { // mode ketuk-ketuk: sudah memilih gambar kiri, sekarang ketuk pasangannya
+        const b = near(R, p), a = sel; sel = null; ring.setAttribute("opacity", 0);
+        if (b && !b.ok) {
+          const line = s("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: INK[a.i % INK.length], "stroke-width": 12, "stroke-linecap": "round" }, lines);
+          if (b.i === a.i) finish(a, b, line); else { bad(); api.wiggle(line); setTimeout(() => line.remove(), 450); }
+          return;
+        }
+      }
+      const a = near(L, p, 380);
       if (!a || a.ok) return;
       svg.setPointerCapture(ev.pointerId);
-      drag = { a, line: s("line", { x1: a.x, y1: a.y, x2: p.x, y2: p.y, stroke: INK[a.i % INK.length], "stroke-width": 12, "stroke-linecap": "round" }, lines) };
+      drag = { a, p0: p, line: s("line", { x1: a.x, y1: a.y, x2: p.x, y2: p.y, stroke: INK[a.i % INK.length], "stroke-width": 12, "stroke-linecap": "round" }, lines) };
     });
     svg.addEventListener("pointermove", (ev) => {
       if (!drag) return; const p = svgPoint(svg, ev);
@@ -409,10 +432,13 @@
     svg.addEventListener("pointerup", (ev) => {
       if (!drag) return; const p = svgPoint(svg, ev), b = near(R, p);
       const d = drag; drag = null;
-      if (b && b.i === d.a.i && !b.ok) {
-        d.line.setAttribute("x2", b.x); d.line.setAttribute("y2", b.y);
-        d.a.ok = b.ok = true; done++; good(); api.star({ x: b.x + 150, y: b.y - 50 }); api.part(done, n);
-      } else { if (b) { bad(); api.wiggle(d.line); } d.line.remove(); }
+      if (dist(p, d.p0) < 25) { // hanya diketuk: pilih gambar ini, lalu ketuk pasangannya
+        d.line.remove(); sel = d.a; pop();
+        ring.setAttribute("y", d.a.y - (gap - 16) / 2); ring.setAttribute("opacity", 1);
+        return;
+      }
+      if (b && b.i === d.a.i && !b.ok) finish(d.a, b, d.line);
+      else { if (b) { bad(); api.wiggle(d.line); setTimeout(() => d.line.remove(), 450); } else d.line.remove(); }
     });
   }
   function halfImg(g, name, x, y, size, side) {
@@ -453,15 +479,15 @@
           opts.push({ g, x, y, rx: Math.max(im.z, 90) * 0.68, ry: Math.max(im.z, 90) * 0.68 });
         });
       }
-      let rowOk = false;
+      let rowOk = false, miss = 0;
       opts.forEach((o, j) => o.g.addEventListener("click", () => {
         if (rowOk) return;
         if (j === row.ok) {
-          rowOk = true; done++;
+          rowOk = true; done++; api.praise();
           if (sh.mark === "x") s("path", { d: `M${o.x - 60} ${o.y - 60} L${o.x + 60} ${o.y + 60} M${o.x + 60} ${o.y - 60} L${o.x - 60} ${o.y + 60}`, stroke: "#F25C54", "stroke-width": 14, "stroke-linecap": "round", class: "mark" }, svg);
           else s("ellipse", { cx: o.x, cy: o.y, rx: o.rx, ry: o.ry, fill: "none", stroke: "#FF8A3D", "stroke-width": 10, class: "mark" }, svg);
           good(); api.star({ x: 750, y: y - 70 }); api.part(done, n);
-        } else { bad(); api.wiggle(o.g); }
+        } else { bad(); api.wiggle(o.g); if (++miss >= 2) api.pulse(opts[row.ok].g); }
       }));
     });
   }
@@ -564,7 +590,7 @@
     s("path", { d, stroke: "#E2508C", "stroke-width": wd, "stroke-linecap": "round", fill: "none" }, svg);
     const ctr = (c) => ({ x: ox + (c % n) * cs + cs / 2, y: oy + ((c / n) | 0) * cs + cs / 2 });
     const goal = n * n - 1;
-    icon(svg, sh.from, ox - 45, oy + cs / 2 - 70, 110);
+    const mover = icon(svg, sh.from, ox - 45, oy + cs / 2 - 70, 110, { class: "mover" });
     icon(svg, sh.to, ox + size + 50, oy + size - cs / 2, 100);
     s("circle", { cx: ctr(0).x, cy: ctr(0).y, r: 13, fill: "#46C28F", stroke: "#17254A", "stroke-width": 3 }, svg);
     // jalur sel (tipis, sebagai bantuan) + coretan jari asli di atasnya
@@ -580,7 +606,12 @@
       return pts;
     };
     let path = [0], active = false, finished = false;
-    const draw = () => line.setAttribute("points", path.map((c) => { const p = ctr(c); return `${p.x},${p.y}`; }).join(" "));
+    const draw = () => {
+      line.setAttribute("points", path.map((c) => { const p = ctr(c); return `${p.x},${p.y}`; }).join(" "));
+      svg.appendChild(mover);
+      const q = ctr(path[path.length - 1]), z = Math.min(110, cs * 0.9) / 110;
+      if (path.length > 1 || mover.getAttribute("transform")) mover.setAttribute("transform", `translate(${q.x} ${q.y}) scale(${z}) translate(${-(ox - 45)} ${-(oy + cs / 2 - 70)})`);
+    };
     draw();
     const cellAt = (p) => { const x = Math.floor((p.x - ox) / cs), y = Math.floor((p.y - oy) / cs); return x < 0 || y < 0 || x >= n || y >= n ? -1 : y * n + x; };
     svg.addEventListener("pointerdown", (ev) => {
@@ -602,9 +633,16 @@
       const c = cellAt(svgPoint(svg, ev)), last = path[path.length - 1];
       if (c < 0 || c === last) return;
       if (path.length > 1 && c === path[path.length - 2]) { path.pop(); draw(); return; }
-      if (open(last, c) && !path.includes(c)) {
-        path.push(c); draw(); pop();
-        if (c === goal) { finished = true; active = false; good(); api.part(1, 1); }
+      // jari cepat bisa melompati sel: cari jalan terbuka terpendek (maks 3 langkah) dari sel terakhir
+      const step = (from, to) => {
+        const prev = { [from]: -1 }, q = [[from, 0]];
+        while (q.length) { const [x, dd] = q.shift(); if (x === to) break; if (dd >= 3) continue; [x + 1, x - 1, x + n, x - n].forEach((m) => { if (m >= 0 && m < n * n && !(m in prev) && open(x, m) && !path.includes(m)) { prev[m] = x; q.push([m, dd + 1]); } }); }
+        if (!(to in prev)) return null; const out = []; for (let x = to; x !== from; x = prev[x]) out.unshift(x); return out;
+      };
+      const seg = step(last, c);
+      if (seg) {
+        seg.forEach((x) => path.push(x)); draw(); pop();
+        if (path.includes(goal)) { finished = true; active = false; good(); api.part(1, 1); }
       }
     });
     const up = () => { active = false; stroke = null; };
@@ -866,6 +904,8 @@
         const svg = stage.querySelector("svg"); if (!svg) return;
         const t = s("text", { x: p.x, y: p.y, "font-size": 46, "text-anchor": "middle", class: "pop-star" }, svg); t.textContent = "⭐";
       },
+      praise() { if (!api._said || Date.now() - api._said > 1500) { api._said = Date.now(); setTimeout(() => say(pick1(["Bagus!", "Hebat!", "Pintar!", "Yeay!", "Keren!"], Math.random)), 250); } },
+      pulse(el) { if (!el) return; el.classList.remove("pulse"); void el.getBBox(); el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 2600); },
       wiggle(el) { el.classList.remove("wig"); void el.getBBox; el.classList.add("wig"); setTimeout(() => el.classList.remove("wig"), 500); },
       hint(p) {
         const svg = stage.querySelector("svg"); if (!svg) return;
@@ -885,6 +925,17 @@
     stage.append(svg);
     svg.prepend(scenery(!(sh.items && sh.items[0].fx != null)));
     ({ trace: actTrace, button: actButton, dots: actDots, match: actMatch, pick: actPick, stars: actStars, pattern: actPattern, maze: actMaze })[sh.type](svg, sh, api, typeof id === "number" ? id : 99);
+    // anak diam lama: Kiko mengulang petunjuk dan titik mulai berkedip (maks 3 kali)
+    let idle = Date.now(), hints = 0;
+    stage.addEventListener("pointerdown", () => (idle = Date.now()), true);
+    const bubble = app.querySelector(".bubble");
+    const timer = setInterval(() => {
+      if (!document.body.contains(stage) || finished) return clearInterval(timer);
+      if (Date.now() - idle < 12000 || hints >= 3 || document.hidden) return;
+      idle = Date.now(); hints++;
+      bubble && (bubble.classList.remove("nudge"), void bubble.offsetWidth, bubble.classList.add("nudge"));
+      api.hint(); say(ins);
+    }, 1000);
     if (!sessionStorage.getItem("said-" + id)) { sessionStorage.setItem("said-" + id, 1); setTimeout(() => say(title + ". " + ins), 400); }
   }
 
@@ -906,7 +957,8 @@
       conf,
       h("div", { class: "box" },
         h("img", { src: IMG("kiko"), alt: "", class: "mk jump" }),
-        h("h2", {}, "Hebat sekali! ⭐"),
+        h("div", { class: "bigstars", "aria-hidden": "true" }, h("span", {}, "⭐"), h("span", {}, "⭐"), h("span", {}, "⭐")),
+        h("h2", {}, "Hebat sekali!"),
         h("p", {}, typeof id === "number" ? `Hari ${id} selesai. Satu bintang untuk Peta 30 Hari!` : "Gambarnya cantik sekali!"),
         h("div", { class: "actions" },
           nextOpen ? h("a", { class: "btn primary", href: hashOf(next), onclick: () => m.remove() }, "Lembar berikutnya ›") : null,
