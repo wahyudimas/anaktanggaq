@@ -11,7 +11,16 @@
   let ST;
   try { ST = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { ST = {}; }
   ST.done = ST.done || {};
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+  const save = () => {
+    for (let tries = 0; tries < 6; tries++) {
+      try { localStorage.setItem(KEY, JSON.stringify(ST)); return; } catch (e) {
+        // memori penuh: buang percobaan tengah yang paling lama dari riwayat terbesar
+        const big = Object.entries(ST.hist || {}).sort((a, b) => b[1].length - a[1].length)[0];
+        if (!big || big[1].length <= 2) return;
+        big[1].splice(1, Math.max(1, Math.floor(big[1].length / 3)));
+      }
+    }
+  };
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -127,7 +136,8 @@
     8: (r, v) => ({ type: "trace", items: rowsH("diag", G4, "terbang", r, { same: true }) }),
     9: (r, v) => ({ type: "trace", items: rowsH("zig", G4, "kupu", r, { same: true, k: v ? [4, 6, 8] : [6] }) }),
     10: (r, v) => { const kinds = shuffle(["straight", "wave", "diag", "zig", "arcs"], r).slice(0, 4); if (!v) kinds.splice(0, 4, "straight", "wave", "diag", "zig");
-      return { type: "trace", items: kinds.map((k, i) => rowsH(k, ["dot", "dot", "dot", "dot"], "jalan", r)[i]) }; },
+      const prs = shuffle(PAIRS.jalan, r);
+      return { type: "trace", items: kinds.map((k, i) => Object.assign(rowsH(k, ["dot", "dot", "dot", "dot"], "jalan", r)[i], { from: prs[i][0], to: prs[i][1] })) }; },
     11: (r, v) => ({ type: "button", rows: pickRows(5, () => [pick1(ICONS, r), 0]).map((x, i) => ((x[1] = v ? 1 + Math.floor(r() * 3) : [1, 2, 3, 2, 3][i]), x)) }),
     12: (r, v) => ({ type: "button", rows: pickRows(5, () => [pick1(ICONS, r), 0]).map((x, i) => ((x[1] = v ? 3 + Math.floor(r() * 3) : [4, 5, 4, 5, 5][i]), x)) }),
     13: (r, v) => ({ type: "dots", max: 3, rows: shuffle(ICONS, r).slice(0, 5).map((n, i) => [n, v ? 1 + Math.floor(r() * 3) : [2, 1, 3, 2, 3][i]]) }),
@@ -151,8 +161,8 @@
     krayon: (r) => ({ type: "match", left: shuffle([["apel", "#E63946"], ["daun", "#3BB273"], ["tetes", "#3A86FF"], ["matahari", "#FFC300"], ["wortel", "#FF8A3D"], ["kupu", "#9487F2"]], r).slice(0, 4).map(([n, c]) => ({ img: n, col: c })), right: "crayon" }),
     // Latihan garis ekstra
     x1: (r) => ({ type: "trace", items: rowsH("mountain", G4, "jalan", r) }),
-    x2: (r) => ({ type: "trace", items: [[200, 330], [600, 330], [200, 680], [600, 680]].map(([cx, cy], i) => ({ d: P.square(cx, cy), g: G4[i], circle: true })) }),
-    x3: (r) => ({ type: "trace", items: [[200, 330], [600, 330], [200, 680], [600, 680]].map(([cx, cy], i) => ({ d: P.triangle(cx, cy), g: G4[i], circle: true })) }),
+    x2: (r) => ({ type: "trace", items: [[200, 330], [600, 330], [200, 680], [600, 680]].map(([cx, cy], i) => ({ d: P.square(cx, cy), g: ["thick", "dash", "dot", "dot"][i], circle: true })) }),
+    x3: (r) => ({ type: "trace", items: [[200, 330], [600, 330], [200, 680], [600, 680]].map(([cx, cy], i) => ({ d: P.triangle(cx, cy), g: ["thick", "dash", "dot", "dot"][i], circle: true })) }),
     x4: (r) => ({ type: "trace", items: rowsH("cups", G4, "bola", r, { same: true }) }),
     x5: (r) => ({ type: "trace", items: rowsH("loops", G4, "terbang", r, { same: true }) }),
     x6: (r) => ({ type: "trace", items: rowsH("steps", G4, "kiko", r) }),
@@ -230,9 +240,9 @@
       if (it.from) {
         const vertical = it.fx != null;
         icon(g, it.to, vertical ? it.tx : 725, it.ty, 96);
-        if (vertical) { icon(g, it.from, it.fx, it.fy, 96); mover = icon(g, "tetes", a.x, a.y, 44, { class: "mover" }); }
+        if (vertical) { icon(g, it.from, it.fx, it.fy, 96); mover = icon(g, "tetes", a.x, a.y - 4, 40, { class: "mover" }); }
         else mover = icon(g, it.from, 75, it.fy, 96, { class: "mover" });
-        it._home = vertical ? { x: a.x, y: a.y } : { x: 75, y: it.fy };
+        it._home = vertical ? { x: a.x, y: a.y + 26 } : { x: 75, y: it.fy };
       }
       s("circle", { cx: a.x, cy: a.y, r: 13, fill: "#46C28F", stroke: "#17254A", "stroke-width": 3, class: "start" }, g);
       if (!it.circle) s("circle", { cx: b.x, cy: b.y, r: 13, fill: "#F25C54", stroke: "#17254A", "stroke-width": 3 }, g);
@@ -368,7 +378,7 @@
         const cols = Math.min(k, 3);
         for (let j = 0; j < k; j++) icon(g, nm, 60 + (j % cols) * (sz + 4), y + (k > 3 ? (j < 3 ? -30 : 30) : 0), sz);
       } else if (it.half) {
-        halfImg(g, it.img, 150, y, 130, "L");
+        halfImg(g, it.img, 170, y, 175, "L");
       } else icon(g, it.img, 150, y, 120);
       s("circle", { cx: 300, cy: y, r: 14, fill: "#17254A" }, svg);
       L.push({ i, x: 300, y });
@@ -378,7 +388,7 @@
       if (sh.right === "dice") dice(g, 650, y, it.k);
       else if (sh.right === "same") icon(g, it.img, 650, y, 120);
       else if (sh.right === "shadow") icon(g, it.img, 650, y, 120, { filter: "url(#shadow)" });
-      else if (sh.right === "half") halfImg(g, it.img, 650, y, 130, "R");
+      else if (sh.right === "half") halfImg(g, it.img, 630, y, 175, "R");
       else if (sh.right === "crayon") crayon(g, 650, y, it.col);
       s("circle", { cx: 500, cy: y, r: 14, fill: "#17254A" }, svg);
       R.push({ i: li, x: 500, y });
@@ -687,9 +697,9 @@
     pending.saved = true;
     ST.hist = ST.hist || {};
     const list = (ST.hist[pending.id] = ST.hist[pending.id] || []);
-    list.push({ t: Date.now(), v: pending.v, ok: pending.ok ? 1 : 0, s: pending.strokes.map((k) => ({ c: k.c, p: k.p.filter((_, i, a) => i % 2 === 0 || i === a.length - 1) })) });
-    // simpan 2 percobaan pertama + 14 terakhir, supaya perbandingan awal vs sekarang tetap ada
-    if (list.length > 16) list.splice(2, list.length - 16);
+    list.push({ t: Date.now(), v: pending.v, ok: pending.ok ? 1 : 0, s: pending.strokes.map((k) => ({ c: k.c, p: k.p.filter((_, i, a) => i % 3 === 0 || i === a.length - 1) })) });
+    // simpan 2 percobaan pertama + 10 terakhir, supaya perbandingan awal vs sekarang tetap ada
+    if (list.length > 12) list.splice(2, list.length - 12);
     save();
   }
   function thumb(id, att, big) {
@@ -723,6 +733,7 @@
     return h("section", { class: "wrap perkembangan" }, h("h2", {}, "📈 Perkembangan coretan"), h("p", { class: "small" }, "Coretan pertama dibandingkan dengan yang terbaru."), h("div", { class: "pgrid" }, rows));
   }
 
+  const nextUp = () => order.find((id) => typeof id === "number" && !ST.done[id] && canOpen(id)) ?? order.find((id) => !ST.done[id] && canOpen(id));
   function home() {
     document.title = "Lembar Kiko Online · Program 30 Hari | Anak Tangga Q";
     app.innerHTML = "";
@@ -735,12 +746,13 @@
       map.append(h("section", { class: "bagian c-" + b.col }, h("h2", {}, `${b.emo} ${b.name}`, h("small", {}, b.note ? " " + b.note : ` Hari ${b.from}–${b.to}`)), tiles));
     });
     const kodeBox = unlocked() ? h("p", { class: "unlocked" }, "✅ Semua 30 lembar dan bonus sudah terbuka di perangkat ini.") : codeForm();
-    app.append(
+    app.append(...[
       h("header", { class: "hero wrap" },
         h("div", {},
           h("span", { class: "eyebrow" }, "Petualangan Kiko · Tangga 1"),
           h("h1", {}, "Lembar Kiko ", h("span", {}, "langsung di layar")),
           h("p", { class: "lead" }, "Program 30 Hari yang sama dengan PDF-nya, tapi bisa dikerjakan pakai jari di HP atau tablet: menjiplak garis, menaruh kancing, menarik garis, mencari, labirin, dan mewarnai. Setiap lembar juga bisa dicetak."),
+          nextUp() != null ? h("a", { class: "btn primary big", href: hashOf(nextUp()) }, Object.keys(ST.done).length ? `▶ Lanjutkan: ${typeof nextUp() === "number" ? "Hari " + nextUp() : titleOf(nextUp())}` : "▶ Mulai Hari 1") : null,
           h("div", { class: "progress" }, h("b", {}, `⭐ ${Object.keys(ST.done).filter((k) => /^\d+$/.test(k)).length} / 30`), " hari selesai di perangkat ini")),
         h("img", { class: "kiko-hero", src: IMG("kiko"), alt: "Kiko melambai" })),
       h("div", { class: "wrap tips" },
@@ -757,14 +769,17 @@
             h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener", onclick: () => window.fbq && fbq("track", "InitiateCheckout") }, `Beli versi lengkap · ${CFG.harga}`),
             h("a", { class: "btn", href: CFG.linkGratis, target: "_blank", rel: "noopener" }, "🎁 PDF 10 lembar gratis"))),
         kodeBox),
-      h("footer", { class: "wrap" }, h("p", {}, "Kemajuan anak disimpan di perangkat ini saja, tanpa akun. "), h("a", { href: "../program-30-hari/" }, "Tentang Program 30 Hari"), " · ", h("a", { href: "../" }, "Beranda Anak Tangga Q")));
+      h("footer", { class: "wrap" }, h("p", {}, "Kemajuan anak disimpan di perangkat ini saja, tanpa akun. "), h("a", { href: "../program-30-hari/" }, "Tentang Program 30 Hari"), " · ", h("a", { href: "../" }, "Beranda Anak Tangga Q"))].filter(Boolean));
   }
+  const TICON = { 1: "tetes", 2: "awan", 3: "kiko", 4: "mobil", 5: "bola", 6: "bola", 7: "ikan", 8: "burung", 9: "kupu", 10: "kiko-jalan", 11: "apel", 12: "bintang", 13: "bunga", 14: "kue", 15: "daun", 16: "burung", 17: "matahari", 18: "apel", 19: "bintang", 20: "bola", 21: "wortel", 22: "kiko-jalan", 23: "kupu", 24: "kue", 25: "matahari", 26: "ikan", 27: "apel", 28: "wortel", 29: "tetes", 30: "rumah" };
+  const tileImg = (id) => (typeof id === "number" ? IMG(TICON[id]) : BONUS[id].img ? IMG(BONUS[id].img + "-contoh") : IMG(BONUS[id].ex ? ["kupu", "matahari", "bintang", "bola", "burung", "kiko-jalan", "daun", "awan"][+String(id).slice(1) - 1] : "apel"));
   function tile(id, b) {
     const isB = typeof id !== "number", open = canOpen(id), done = ST.done[id];
     const nh = ((ST.hist && ST.hist[id]) || []).length;
     return h("a", { class: "tile" + (isB && !BONUS[id].ex ? " bonus" : "") + (done ? " done" : "") + (open ? "" : " locked"), href: hashOf(id) },
       h("span", { class: "n" }, isB ? (BONUS[id].ex ? "✏️" : "🎁") : id),
       h("span", { class: "t" }, titleOf(id)),
+      h("img", { class: "ti", src: tileImg(id), alt: "", loading: "lazy" }),
       h("span", { class: "st" }, done ? "⭐" : open ? "" : "🔒"),
       nh ? h("span", { class: "nh" }, `📈 ${nh}x`) : null);
   }
@@ -807,10 +822,13 @@
       h("div", { class: "prog", "aria-hidden": "true" }, h("i", {})),
       h("button", { class: "btn s", onclick: () => say(title + ". " + ins), "aria-label": "Bacakan perintah" }, "🔊"),
       h("button", { class: "btn s", onclick: () => window.print(), "aria-label": "Cetak lembar ini" }, "🖨️", h("span", { class: "hide-sm" }, " Cetak")));
+    const bagCls = isB ? "t-pink" : "t-" + { Garis: "sky", Hitung: "sun", Amati: "mint", Logika: "violet" }[N.bag];
     const head = h("div", { class: "sheet-head" },
-      h("span", { class: "tag" }, label),
+      h("span", { class: "tag " + bagCls }, label),
       h("h1", {}, title),
-      h("p", { class: "ins" }, ins),
+      h("div", { class: "guide" },
+        h("img", { src: IMG("kiko"), alt: "", class: "guide-kiko" }),
+        h("button", { class: "bubble ins", onclick: () => say(title + ". " + ins), title: "Bacakan" }, ins, h("span", { class: "spk", "aria-hidden": "true" }, " 🔊"))),
       h("p", { class: "nama print-only" }, "Nama: ______________________"));
     const notes = N ? h("details", { class: "catatan" },
       h("summary", {}, "📒 Catatan untuk Ayah/Bunda"),
@@ -865,18 +883,18 @@
     const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "act", role: "img", "aria-label": title });
     s("defs", {}, svg).innerHTML = '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF6FE"/><stop offset=".7" stop-color="#FFFDF7"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#46C28F"/></marker>';
     stage.append(svg);
-    if (sh.type === "trace" || sh.type === "maze") svg.prepend(scenery());
+    svg.prepend(scenery(!(sh.items && sh.items[0].fx != null)));
     ({ trace: actTrace, button: actButton, dots: actDots, match: actMatch, pick: actPick, stars: actStars, pattern: actPattern, maze: actMaze })[sh.type](svg, sh, api, typeof id === "number" ? id : 99);
     if (!sessionStorage.getItem("said-" + id)) { sessionStorage.setItem("said-" + id, 1); setTimeout(() => say(title + ". " + ins), 400); }
   }
 
   const makeSafe = (id) => { try { return GEN[id] ? makeSheet(id) : null; } catch (e) { return null; } };
   // latar lembut: langit, awan, rumput (tidak mengganggu jalur)
-  function scenery() {
+  function scenery(clouds = true) {
     const g = s("g", { class: "scenery", "aria-hidden": "true" });
     s("rect", { x: 0, y: 0, width: W, height: H, rx: 28, fill: "url(#sky)" }, g);
     s("path", { d: `M0 ${H - 40} Q200 ${H - 75} 400 ${H - 45} T800 ${H - 50} V${H} H0 Z`, fill: "#CFEFC4" }, g);
-    [[90, 40, 0.5], [560, 25, 0.45], [700, 70, 0.35]].forEach(([x, y, o]) => s("image", { href: IMG("awan"), x, y, width: 90, height: 69, opacity: o }, g));
+    if (clouds) [[90, 40, 0.5], [560, 25, 0.45], [700, 70, 0.35]].forEach(([x, y, o]) => s("image", { href: IMG("awan"), x, y, width: 90, height: 69, opacity: o }, g));
     return g;
   }
   function celebrate(id, next) {

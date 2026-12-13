@@ -173,3 +173,41 @@ svg.thumb{width:100%;height:auto;background:#FFFDF7;border:2px solid var(--ink);
 @media print{.crayons,.riwayat,svg.act .scenery,svg.act .inklayer{display:none!important}}
 @media print{svg.act .mover{transform:none!important}}
 .foot{flex-wrap:wrap;justify-content:center}
+
+/* pemandu Kiko + warna bagian */
+.sheet-head .tag.t-sky{background:#4BA9E8}.sheet-head .tag.t-sun{background:#F2A81D}.sheet-head .tag.t-mint{background:#2FAE78}.sheet-head .tag.t-violet{background:#7C6CE6}.sheet-head .tag.t-pink{background:#E2508C}
+.guide{display:flex;align-items:flex-end;gap:.4rem;margin-top:.5rem}
+.guide-kiko{width:62px;flex:none;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.bubble{position:relative;flex:1;text-align:left;font:700 1rem/1.4 var(--body);color:var(--ink);background:#FFF6D6;border:2px solid var(--ink);border-radius:18px 18px 18px 4px;padding:.55rem .8rem;cursor:pointer}
+.bubble::before{content:"";position:absolute;left:-10px;bottom:8px;border:8px solid transparent;border-right-color:var(--ink)}
+.bubble .spk{opacity:.7}
+.tile{overflow:hidden}
+.tile .ti{position:absolute;right:-6px;bottom:-6px;width:54px;height:54px;object-fit:contain;opacity:.95;transform:rotate(-6deg);transition:transform .2s}
+.tile:hover .ti{transform:rotate(4deg) scale(1.08)}
+.tile .t{padding-right:40px}
+.tile.locked .ti{filter:grayscale(1);opacity:.45}
+.tile .nh{position:relative;z-index:1}
+.btn.big{font-size:1.15rem;padding:1rem 1.6rem;margin:0 .6rem .8rem 0;background:var(--tang);color:#fff}
+.tile.done{background:#FFF3C4;border-color:#C98A00}
+
+/* tablet & layar lebar mendatar: petunjuk di kiri, lembar di kanan */
+@media (min-width:900px) and (orientation:landscape){
+ .sheetpage{width:min(100% - 2rem,1280px)}
+ .paper{display:grid;grid-template-columns:minmax(280px,340px) 1fr;column-gap:1.4rem;align-items:start}
+ .paper>*{grid-column:1}
+ .paper>.stage{grid-column:2;grid-row:1/span 6;margin:0}
+ .crayons{flex-wrap:wrap;justify-content:flex-start}
+ svg.act{max-height:calc(100dvh - 110px)}
+ .colorcv{max-height:calc(100dvh - 120px);width:auto;max-width:100%}
+ .colorwrap{grid-template-columns:auto 130px;justify-content:center}
+}
+@media print{.guide-kiko{display:none}.bubble{border:0;background:none;padding:0}.bubble::before,.bubble .spk{display:none}.paper{display:block!important}}
+.bagian h2 small{margin-left:.4rem}
+@media (max-width:720px){
+ .hero{position:relative}
+ .kiko-hero{display:block;position:absolute;right:0;top:1.2rem;width:92px}
+ .hero h1{padding-right:84px}
+ .tips{grid-template-columns:repeat(3,1fr);gap:.4rem}
+ .tip{font-size:.78rem;padding:.5rem .55rem;line-height:1.3}
+}
