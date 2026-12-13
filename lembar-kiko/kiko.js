@@ -199,7 +199,7 @@
 
   /* ---------- akses ---------- */
   const unlocked = () => TEST || !!ST.kode;
-  const isFree = (id) => (typeof id === "number" ? id <= CFG.gratisSampai : CFG.bonusGratis.includes(id));
+  const isFree = (id) => (typeof id === "number" ? id <= CFG.gratisSampai : CFG.bonusGratis.includes(id) || (BONUS[id] && BONUS[id].lv === 1));
   const canOpen = (id) => isFree(id) || unlocked();
   async function redeem(code) {
     const c = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -223,7 +223,7 @@
   // Jiplak garis. Coretan anak digambar apa adanya (tidak diluruskan) dan disimpan sebagai riwayat.
   // Kemajuan dihitung dari seberapa jauh jari mengikuti jalur, jadi coretan mencong tetap dihargai.
   function actTrace(svg, sh, api) {
-    let done = 0;
+    let done = 0; const numSpots = [];
     if (sh.rainbow) { s("image", { href: IMG("awan"), x: 30, y: 560, width: 150, height: 115 }, svg); s("image", { href: IMG("awan"), x: 620, y: 560, width: 150, height: 115 }, svg); }
     sh.items.forEach((it) => {
       const g = s("g", { class: "trace" }, svg);
@@ -244,14 +244,20 @@
         else mover = icon(g, it.from, 75, it.fy, 96, { class: "mover" });
         it._home = vertical ? { x: a.x, y: a.y + 26 } : { x: 75, y: it.fy };
       }
-      s("circle", { cx: a.x, cy: a.y, r: 13, fill: "#46C28F", stroke: "#17254A", "stroke-width": 3, class: "start" }, g);
-      if (!it.circle) s("circle", { cx: b.x, cy: b.y, r: 13, fill: "#F25C54", stroke: "#17254A", "stroke-width": 3 }, g);
+      const dr = it.small ? 10 : 13;
+      s("circle", { cx: a.x, cy: a.y, r: dr, fill: "#46C28F", stroke: "#17254A", "stroke-width": 3, class: "start" }, g);
+      if (it.num) { const p1 = path.getPointAtLength(Math.min(L, 30)); let nx = a.x - (p1.x - a.x) * 0.9 - 14, ny = a.y - (p1.y - a.y) * 0.9 - 6;
+        while (numSpots.some((q) => Math.hypot(q.x - nx, q.y - ny) < 30)) nx += 32;
+        numSpots.push({ x: nx, y: ny }); s("circle", { cx: nx, cy: ny, r: 15, fill: "#FFE38A", stroke: "#17254A", "stroke-width": 2 }, g); s("text", { x: nx, y: ny + 7, "font-size": 20, "font-weight": 800, "text-anchor": "middle", fill: "#17254A" }, g).textContent = it.num; }
+      if (it.small && dist(a, b) < 20) { /* bentuk tertutup (0, 8, O): titik akhir = titik mulai */ }
+      else if (it.small) s("circle", { cx: b.x, cy: b.y, r: 8, fill: "#F25C54", stroke: "#17254A", "stroke-width": 2 }, g);
+      else if (!it.circle) s("circle", { cx: b.x, cy: b.y, r: 13, fill: "#F25C54", stroke: "#17254A", "stroke-width": 3 }, g);
       else {
         const p2 = path.getPointAtLength(40);
         s("path", { d: `M${a.x} ${a.y - 24} L${p2.x} ${p2.y - 24}`, stroke: "#46C28F", "stroke-width": 5, "marker-end": "url(#arr)", fill: "none" }, g);
       }
       it._pts = pts; it._g = g; it._idx = 0; it._ok = false; it._mover = mover;
-      it._tol0 = it.g === "wide" ? 55 : it.g === "none" ? 50 : 44;
+      it._tol0 = it.small ? 34 : it.g === "wide" ? 55 : it.g === "none" ? 50 : 44;
     });
     // toleransi ikut ukuran layar: minimal ±32 px di layar, supaya jari kecil yang mencong tetap dihitung
     const setTol = () => { const k = (svg.getScreenCTM() || { a: 1 }).a || 1; sh.items.forEach((it) => (it._tol = Math.max(it._tol0, 32 / k))); };
@@ -277,7 +283,7 @@
       if (!cur && !sh.items.some((it) => it._idx > 0)) api.hint(p);
       const col = (cur && cur.ink) || api.crayon();
       stroke = { c: col, p: [[Math.round(p.x), Math.round(p.y)]] };
-      stroke.el = s("polyline", { points: `${p.x},${p.y}`, fill: "none", stroke: col, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round", class: "ink" }, inkLayer);
+      stroke.el = s("polyline", { points: `${p.x},${p.y}`, fill: "none", stroke: col, "stroke-width": sh.items[0].small ? 11 : 14, "stroke-linecap": "round", "stroke-linejoin": "round", class: "ink" }, inkLayer);
       api.strokes.push(stroke);
     });
     svg.addEventListener("pointermove", (ev) => {
@@ -341,7 +347,8 @@
       const y = 120 + ri * 165;
       s("rect", { x: 20, y: y - 70, width: 760, height: 140, rx: 26, fill: ri % 2 ? "#FFF1F6" : "#EAF6FE" }, svg);
       const sz = k > 3 ? 56 : 70;
-      for (let i = 0; i < k; i++) icon(svg, img, 75 + i * (sz + 4), y, sz);
+      if (sh.num) { s("circle", { cx: 170, cy: y, r: 58, fill: "#EFEDFE", stroke: "#7C6CE6", "stroke-width": 4 }, svg); s("text", { x: 170, y: y + 30, "font-size": 86, "font-weight": 800, "font-family": "Baloo 2, Nunito, sans-serif", "text-anchor": "middle", fill: "#7C6CE6" }, svg).textContent = k; }
+      else for (let i = 0; i < k; i++) icon(svg, img, 75 + i * (sz + 4), y, sz);
       s("text", { x: 375, y: y + 14, "font-size": 44, "text-anchor": "middle", fill: "#17254A" }, svg).textContent = "➜";
       let n = 0;
       const cells = [];
@@ -386,6 +393,9 @@
         for (let j = 0; j < k; j++) icon(g, nm, 60 + (j % cols) * (sz + 4), y + (k > 3 ? (j < 3 ? -30 : 30) : 0), sz);
       } else if (it.half) {
         halfImg(g, it.img, 170, y, 175, "L");
+      } else if (it.txt) {
+        s("circle", { cx: 160, cy: y, r: 62, fill: "#EFEDFE", stroke: "#7C6CE6", "stroke-width": 4 }, g);
+        s("text", { x: 160, y: y + 32, "font-size": 92, "font-weight": 800, "font-family": "Baloo 2, Nunito, sans-serif", "text-anchor": "middle", fill: "#7C6CE6" }, g).textContent = it.txt;
       } else icon(g, it.img, 150, y, 120);
       s("circle", { cx: 300, cy: y, r: 14, fill: "#17254A" }, svg);
       L.push({ i, x: 300, y });
@@ -528,16 +538,18 @@
       s("line", { x1: 527, y1: y - 75, x2: 527, y2: y + 75, stroke: "#17254A", "stroke-width": 3, "stroke-dasharray": "6 8", opacity: 0.4 }, svg);
       s("text", { x: 670, y: y + 66, "font-size": 22, "font-weight": 800, "text-anchor": "middle", fill: "#4B5878" }, svg).textContent = "pilih:";
       let ok = false;
+      const n3 = row.alt.length > 2, bw = n3 ? 76 : 96;
       row.alt.forEach((nm, j) => {
-        const x = 612 + j * 115, g = s("g", { class: "tap" }, svg);
-        s("rect", { x: x - 48, y: y - 68, width: 96, height: 96, rx: 18, fill: "#FFF6D6", stroke: "#17254A", "stroke-width": 3 }, g);
-        icon(g, nm, x, y - 20, 76);
+        const x = n3 ? 582 + j * 88 : 612 + j * 115, g = s("g", { class: "tap" }, svg);
+        s("rect", { x: x - bw / 2, y: y - 20 - bw / 2, width: bw, height: bw, rx: 18, fill: "#FFF6D6", stroke: "#17254A", "stroke-width": 3 }, g);
+        s("rect", { x: x - bw / 2 - 6, y: y - 90, width: bw + 12, height: 180, fill: "transparent" }, g);
+        icon(g, nm, x, y - 20, n3 ? 62 : 76);
         g.addEventListener("click", () => {
           if (ok) return;
           if (nm === row.ans) {
             ok = true; done++; qt.remove(); q.setAttribute("stroke-dasharray", "0");
             icon(svg, nm, qx, y - 20, 74).classList.add("drop");
-            s("rect", { x: x - 54, y: y - 74, width: 108, height: 108, rx: 22, fill: "none", stroke: "#FF8A3D", "stroke-width": 8, class: "mark" }, svg);
+            s("rect", { x: x - bw / 2 - 6, y: y - 26 - bw / 2, width: bw + 12, height: bw + 12, rx: 22, fill: "none", stroke: "#FF8A3D", "stroke-width": 8, class: "mark" }, svg);
             good(); api.part(done, sh.rows.length);
           } else { bad(); api.wiggle(g); }
         });
@@ -710,14 +722,21 @@
   const app = $("#app");
   const idOf = (key) => (/^\d+$/.test(key) ? +key : key);
   const titleOf = (id) => (typeof id === "number" ? NOTES[id].t : BONUS[id].t);
+  const ACTS = { trace: actTrace, button: actButton, dots: actDots, match: actMatch, pick: actPick, stars: actStars, pattern: actPattern, maze: actMaze };
+  const LEVELS = [], KX = { s, h, icon, IMG, rng, shuffle, svgPoint, dist, good, bad, pop, win, say, INK, P, ICONS, pick1, GEN, BONUS, ACTS, LEVELS, rowsH, W, H };
+  if (window.KIKO_EXT) window.KIKO_EXT(KX);
+  const lvOf = (id) => (BONUS[id] && BONUS[id].lv ? LEVELS[BONUS[id].lv - 1] : null);
   const order = [];
   BAGIAN.forEach((b) => { for (let d = b.from; d <= b.to; d++) order.push(d); b.bonus.forEach((x) => order.push(x)); });
-  const hashOf = (id) => (typeof id === "number" ? "#hari-" + id : "#bonus-" + id);
+  LEVELS.forEach((L) => L.ids.forEach((x) => order.push(x)));
+  const hashOf = (id) => (lvOf(id) ? "#lv-" + id : typeof id === "number" ? "#hari-" + id : "#bonus-" + id);
 
   function route() {
     flush();
-    const m = location.hash.match(/^#(hari|bonus)-(.+)$/);
+    const m = location.hash.match(/^#(hari|bonus|lv)-(.+)$/);
     window.scrollTo(0, 0);
+    const lm = location.hash.match(/^#level-(\d)$/);
+    if (lm && LEVELS[+lm[1] - 1]) return levelPage(LEVELS[+lm[1] - 1]);
     if (m) {
       const id = m[1] === "hari" ? +m[2] : m[2];
       if ((typeof id === "number" && NOTES[id]) || BONUS[id]) return canOpen(id) ? sheet(id) : (home(), lockModal(id));
@@ -729,7 +748,7 @@
   // Setiap percobaan jiplak/labirin disimpan apa adanya, supaya Bunda bisa melihat coretan
   // yang awalnya mencong-mencong pelan-pelan jadi lurus.
   let pending = null;
-  const hasHist = (sh) => sh && (sh.type === "trace" || sh.type === "maze");
+  const hasHist = (sh) => sh && (sh.type === "trace" || sh.type === "maze" || sh.type === "dots2");
   function flush() {
     if (!pending || pending.saved || !pending.strokes.length) return;
     pending.saved = true;
@@ -744,6 +763,7 @@
     const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: big ? "thumb big" : "thumb" });
     let sh; try { sh = makeSheet(id, att.v); } catch (e) { sh = null; }
     if (sh && sh.type === "trace") sh.items.forEach((it) => s("path", { d: it.d, fill: "none", stroke: "#DDE3EE", "stroke-width": it.g === "wide" ? 60 : 10, "stroke-linecap": "round" }, svg));
+    if (sh && sh.type === "dots2" && KX.dotPts) s("polygon", { points: KX.dotPts(sh).map((q) => q.x + "," + q.y).join(" "), fill: "none", stroke: "#DDE3EE", "stroke-width": 10 }, svg);
     if (sh && sh.type === "maze") s("path", { d: mazePath(sh.n, sh.seed), fill: "none", stroke: "#F3B6CF", "stroke-width": 12, "stroke-linecap": "round" }, svg);
     att.s.forEach((k) => s("polyline", { points: k.p.map((q) => q.join(",")).join(" "), fill: "none", stroke: k.c, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg));
     return svg;
@@ -789,16 +809,17 @@
         h("div", {},
           h("span", { class: "eyebrow" }, "Petualangan Kiko · Tangga 1"),
           h("h1", {}, "Lembar Kiko ", h("span", {}, "langsung di layar")),
-          h("p", { class: "lead" }, "Program 30 Hari yang sama dengan PDF-nya, tapi bisa dikerjakan pakai jari di HP atau tablet: menjiplak garis, menaruh kancing, menarik garis, mencari, labirin, dan mewarnai. Setiap lembar juga bisa dicetak."),
+          h("p", { class: "lead" }, "Program 30 Hari yang sama dengan PDF-nya, tapi bisa dikerjakan pakai jari di HP atau tablet: menjiplak garis, menaruh kancing, menarik garis, mencari, labirin, dan mewarnai. Ada juga Tangga Level: 90 permainan baru dari jari lincah sampai angka dan huruf. Setiap lembar bisa dicetak."),
           nextUp() != null ? h("a", { class: "btn primary big", href: hashOf(nextUp()) }, Object.keys(ST.done).length ? `▶ Lanjutkan: ${typeof nextUp() === "number" ? "Hari " + nextUp() : titleOf(nextUp())}` : "▶ Mulai Hari 1") : null,
           h("div", { class: "progress" }, h("b", {}, `⭐ ${Object.keys(ST.done).filter((k) => /^\d+$/.test(k)).length} / 30`), " hari selesai di perangkat ini")),
         h("img", { class: "kiko-hero", src: IMG("kiko"), alt: "Kiko melambai" })),
+      levelSection(),
       h("div", { class: "wrap tips" },
         h("div", { class: "tip c1" }, h("b", {}, "1 · Main"), " Gerak badan dulu, sesuai catatan di tiap lembar."),
         h("div", { class: "tip c2" }, h("b", {}, "2 · Pegang"), " Pakai benda di rumah: kancing, nampan beras."),
         h("div", { class: "tip c3" }, h("b", {}, "3 · Tulis"), " Kerjakan lembarnya di layar, atau cetak lalu pakai krayon.")),
       progressSection(),
-      h("div", { class: "wrap" }, map),
+      h("div", { class: "wrap" }, h("h2", { class: "maptitle" }, "🗺️ Program 30 Hari"), map),
       h("div", { class: "wrap buybox" },
         h("div", {},
           h("h2", {}, unlocked() ? "Mau versi cetak lengkapnya?" : "Hari 1–10 gratis. Mau lanjut sampai Hari 30?"),
@@ -809,15 +830,78 @@
         kodeBox),
       h("footer", { class: "wrap" }, h("p", {}, "Kemajuan anak disimpan di perangkat ini saja, tanpa akun. "), h("a", { href: "../program-30-hari/" }, "Tentang Program 30 Hari"), " · ", h("a", { href: "../" }, "Beranda Anak Tangga Q"))].filter(Boolean));
   }
+  /* ---------- tangga level ---------- */
+  const lvDone = (L) => L.ids.filter((x) => ST.done[x]).length;
+  const lvOpen = (L) => canOpen(L.ids[0]);
+  function levelCard(L) {
+    const k = lvDone(L), full = k === L.ids.length, open = lvOpen(L);
+    return h("a", { class: `lvcard c-${L.col}` + (full ? " full" : "") + (open ? "" : " locked"), href: "#level-" + L.n },
+      h("span", { class: "lvn" }, "Level " + L.n),
+      h("span", { class: "lvemo" }, L.emo),
+      h("b", {}, L.name),
+      h("span", { class: "lvbar" }, h("i", { style: `width:${Math.round((k / L.ids.length) * 100)}%` })),
+      h("span", { class: "lvk" }, open ? `${k}/${L.ids.length}` : "🔒 versi lengkap"),
+      h("span", { class: "badge" + (full ? " got" : ""), title: full ? "Lencana didapat" : "Lencana belum didapat" }, L.badge));
+  }
+  function levelSection() {
+    if (!LEVELS.length) return null;
+    return h("section", { class: "wrap tangga" },
+      h("h2", {}, "🪜 Tangga Level Kiko ", h("small", {}, `${LEVELS.length} level · ${LEVELS.reduce((a, L) => a + L.ids.length, 0)} lembar`)),
+      h("p", { class: "small" }, "Naik satu level demi satu level. Setiap level berisi 15 lembar yang makin menantang. Selesaikan semuanya untuk mendapat lencana. Level 1 gratis."),
+      h("div", { class: "lvgrid" }, LEVELS.map(levelCard)));
+  }
+  function levelPage(L) {
+    flush();
+    document.title = `Level ${L.n}: ${L.name} | Lembar Kiko`;
+    app.innerHTML = "";
+    const k = lvDone(L), full = k === L.ids.length, nextId = L.ids.find((x) => !ST.done[x]) || L.ids[0];
+    const tiles = h("div", { class: "tiles" }, L.ids.map((x) => tile(x)));
+    const nextL = LEVELS[L.n];
+    app.append(h("div", { class: "wrap lvpage" },
+      h("div", { class: "bar" }, h("a", { class: "btn s", href: "#" }, "← Peta"), h("b", { class: "bartitle" }, `${L.emo} Level ${L.n}`), h("span")),
+      h("header", { class: `lvhead c-${L.col}` },
+        h("div", {},
+          h("span", { class: "eyebrow" }, `${L.emo} Level ${L.n} dari ${LEVELS.length}`),
+          h("h1", {}, L.name),
+          h("p", { class: "lead" }, h("b", {}, "Setelah level ini anak terbiasa: "), L.goal),
+          h("div", { class: "lvbar big" }, h("i", { style: `width:${Math.round((k / L.ids.length) * 100)}%` })),
+          h("p", {}, `⭐ ${k} / ${L.ids.length} lembar selesai`),
+          lvOpen(L) ? h("a", { class: "btn primary big", href: hashOf(nextId) }, k ? (full ? "↺ Main lagi" : "▶ Lanjutkan") : "▶ Mulai Level " + L.n) : h("a", { class: "btn primary big", href: CFG.linkBeli, target: "_blank", rel: "noopener" }, `🔒 Buka dengan versi lengkap · ${CFG.harga}`)),
+        h("div", { class: "badgebig" + (full ? " got" : "") }, h("span", {}, L.badge), h("small", {}, full ? "Lencana didapat!" : "Lencana menunggu"))),
+      tiles,
+      full ? h("div", { class: "actions center" }, h("button", { class: "btn mint", onclick: () => certificate(L) }, "🖨️ Cetak sertifikat Level " + L.n)) : null,
+      nextL ? h("p", { class: "center" }, h("a", { class: "btn", href: "#level-" + nextL.n }, `Level ${nextL.n}: ${nextL.name} ›`)) : null,
+      lvOpen(L) ? null : codeForm()));
+  }
+  function certificate(L) {
+    document.querySelectorAll(".cert").forEach((c) => c.remove());
+    const nama = ST.nama || "";
+    const c = h("div", { class: "cert print-only" },
+      h("div", { class: "cin" },
+        h("img", { src: IMG("kiko"), alt: "" }),
+        h("p", { class: "ct1" }, "SERTIFIKAT"),
+        h("h1", {}, `Level ${L.n}: ${L.name}`),
+        h("p", {}, "diberikan kepada"),
+        h("p", { class: "cname" }, nama || "\u00a0"),
+        h("p", {}, `karena sudah menyelesaikan ${L.ids.length} lembar dengan tekun. ${L.goal}`),
+        h("div", { class: "cbadge" }, L.badge),
+        h("p", { class: "small" }, `${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })} · Anak Tangga Q · Petualangan Kiko`)));
+    document.body.append(c); document.body.classList.add("printing-cert");
+    const done = () => { document.body.classList.remove("printing-cert"); c.remove(); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+    if (TEST) window.__cert = c;
+  }
   const TICON = { 1: "tetes", 2: "awan", 3: "kiko", 4: "mobil", 5: "bola", 6: "bola", 7: "ikan", 8: "burung", 9: "kupu", 10: "kiko-jalan", 11: "apel", 12: "bintang", 13: "bunga", 14: "kue", 15: "daun", 16: "burung", 17: "matahari", 18: "apel", 19: "bintang", 20: "bola", 21: "wortel", 22: "kiko-jalan", 23: "kupu", 24: "kue", 25: "matahari", 26: "ikan", 27: "apel", 28: "wortel", 29: "tetes", 30: "rumah" };
-  const tileImg = (id) => (typeof id === "number" ? IMG(TICON[id]) : BONUS[id].img ? IMG(BONUS[id].img + "-contoh") : IMG(BONUS[id].ex ? ["kupu", "matahari", "bintang", "bola", "burung", "kiko-jalan", "daun", "awan"][+String(id).slice(1) - 1] : "apel"));
+  const tileImg = (id) => (typeof id === "number" ? IMG(TICON[id]) : BONUS[id].lv ? (BONUS[id].icon === "puz" ? "img/puz-apel.webp" : KX.textIcon(BONUS[id].icon) != null ? null : IMG(BONUS[id].icon)) : BONUS[id].img ? IMG(BONUS[id].img + "-contoh") : IMG(BONUS[id].ex ? ["kupu", "matahari", "bintang", "bola", "burung", "kiko-jalan", "daun", "awan"][+String(id).slice(1) - 1] : "apel"));
   function tile(id, b) {
     const isB = typeof id !== "number", open = canOpen(id), done = ST.done[id];
     const nh = ((ST.hist && ST.hist[id]) || []).length;
-    return h("a", { class: "tile" + (isB && !BONUS[id].ex ? " bonus" : "") + (done ? " done" : "") + (open ? "" : " locked"), href: hashOf(id) },
-      h("span", { class: "n" }, isB ? (BONUS[id].ex ? "✏️" : "🎁") : id),
+    const ti = tileImg(id), tx = isB && BONUS[id].lv ? KX.textIcon(BONUS[id].icon) : null;
+    return h("a", { class: "tile" + (isB && !BONUS[id].ex && !BONUS[id].lv ? " bonus" : "") + (done ? " done" : "") + (open ? "" : " locked"), href: hashOf(id) },
+      h("span", { class: "n" }, isB ? (BONUS[id].lv ? BONUS[id].idx : BONUS[id].ex ? "✏️" : "🎁") : id),
       h("span", { class: "t" }, titleOf(id)),
-      h("img", { class: "ti", src: tileImg(id), alt: "", loading: "lazy" }),
+      tx != null ? h("span", { class: "ti tt" }, tx) : h("img", { class: "ti", src: ti, alt: "", loading: "lazy" }),
       h("span", { class: "st" }, done ? "⭐" : open ? "" : "🔒"),
       nh ? h("span", { class: "nh" }, `📈 ${nh}x`) : null);
   }
@@ -837,7 +921,7 @@
       h("div", { class: "box" },
         h("img", { src: IMG("kiko"), alt: "", class: "mk" }),
         h("h2", {}, `🔒 ${titleOf(id)}`),
-        h("p", {}, `Hari 1–10 gratis. Lembar ini ada di versi lengkap (${CFG.harga}): PDF siap cetak + kode untuk membuka semua lembar di website.`),
+        h("p", {}, `Hari 1–10 dan Level 1 gratis. Lembar ini ada di versi lengkap (${CFG.harga}): PDF siap cetak + kode untuk membuka semua lembar di website.`),
         h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener", onclick: () => window.fbq && fbq("track", "InitiateCheckout") }, `Beli versi lengkap · ${CFG.harga}`),
         codeForm(),
         h("button", { class: "btn ghost", onclick: () => m.remove() }, "Nanti dulu")));
@@ -851,16 +935,17 @@
     window.__cur = { id, sh };
     pending = hasHist(sh) ? { id, v: varOf(id), strokes: [], saved: false } : null;
     const title = titleOf(id), ins = isB ? B.ins : N.ins;
-    document.title = `${isB ? "Bonus" : "Hari " + id}: ${title} | Lembar Kiko`;
+    document.title = `${isB ? (B.lv ? "Level " + B.lv : "Bonus") : "Hari " + id}: ${title} | Lembar Kiko`;
     app.innerHTML = "";
     const idx = order.indexOf(id), next = order[idx + 1], prev = order[idx - 1];
-    const label = isB ? (B.ex ? "✏️ LATIHAN GARIS EKSTRA" : "🎁 HADIAH · BONUS") : `HARI ${id} · ${N.bag.toUpperCase()}`;
+    const LV = lvOf(id);
+    const label = LV ? `${LV.emo} LEVEL ${LV.n} · ${B.idx}/15` : isB ? (B.ex ? "✏️ LATIHAN GARIS EKSTRA" : "🎁 HADIAH · BONUS") : `HARI ${id} · ${N.bag.toUpperCase()}`;
     const bar = h("div", { class: "bar" },
-      h("a", { class: "btn s", href: "#", "aria-label": "Kembali ke peta" }, "← Peta"),
+      LV ? h("a", { class: "btn s", href: "#level-" + LV.n, "aria-label": "Kembali ke level" }, "← Level " + LV.n) : h("a", { class: "btn s", href: "#", "aria-label": "Kembali ke peta" }, "← Peta"),
       h("div", { class: "prog", "aria-hidden": "true" }, h("i", {})),
       h("button", { class: "btn s", onclick: () => say(title + ". " + ins), "aria-label": "Bacakan perintah" }, "🔊"),
       h("button", { class: "btn s", onclick: () => window.print(), "aria-label": "Cetak lembar ini" }, "🖨️", h("span", { class: "hide-sm" }, " Cetak")));
-    const bagCls = isB ? "t-pink" : "t-" + { Garis: "sky", Hitung: "sun", Amati: "mint", Logika: "violet" }[N.bag];
+    const bagCls = LV ? "t-" + LV.col : isB ? "t-pink" : "t-" + { Garis: "sky", Hitung: "sun", Amati: "mint", Logika: "violet" }[N.bag];
     const head = h("div", { class: "sheet-head" },
       h("span", { class: "tag " + bagCls }, label),
       h("h1", {}, title),
@@ -891,6 +976,7 @@
     })) : null;
     app.append(h("div", { class: "sheetpage" }, bar, h("article", { class: "paper" }, head, notes, crayons, stage), foot, hasHist(sh) ? histPanel(id) : null,
       h("p", { class: "print-only pfoot" }, "Anak Tangga Q · Metode Tangga Kiko · Tangga 1 · anaktanggaq.pages.dev/lembar-kiko")));
+    app.querySelector(".sheetpage").classList.add("st-" + sh?.type);
     const progI = bar.querySelector(".prog i");
     let finished = false;
     const api = {
@@ -908,6 +994,7 @@
       pulse(el) { if (!el) return; el.classList.remove("pulse"); void el.getBBox(); el.classList.add("pulse"); setTimeout(() => el.classList.remove("pulse"), 2600); },
       wiggle(el) { el.classList.remove("wig"); void el.getBBox; el.classList.add("wig"); setTimeout(() => el.classList.remove("wig"), 500); },
       hint(p) {
+        if (api.hintFn) return api.hintFn();
         const svg = stage.querySelector("svg"); if (!svg) return;
         svg.querySelectorAll(".start").forEach((c) => { c.classList.remove("blink"); void c.getBBox(); c.classList.add("blink"); });
       },
@@ -923,8 +1010,8 @@
     const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "act", role: "img", "aria-label": title });
     s("defs", {}, svg).innerHTML = '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF6FE"/><stop offset=".7" stop-color="#FFFDF7"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#46C28F"/></marker>';
     stage.append(svg);
-    svg.prepend(scenery(!(sh.items && sh.items[0].fx != null)));
-    ({ trace: actTrace, button: actButton, dots: actDots, match: actMatch, pick: actPick, stars: actStars, pattern: actPattern, maze: actMaze })[sh.type](svg, sh, api, typeof id === "number" ? id : 99);
+    svg.prepend(scenery(!(sh.items && (sh.items[0].fx != null || sh.items[0].small)) && !["memory", "dots2", "puzzle", "sort", "order"].includes(sh.type)));
+    ACTS[sh.type](svg, sh, api, typeof id === "number" ? id : 99);
     // anak diam lama: Kiko mengulang petunjuk dan titik mulai berkedip (maks 3 kali)
     let idle = Date.now(), hints = 0;
     stage.addEventListener("pointerdown", () => (idle = Date.now()), true);
@@ -949,6 +1036,8 @@
     return g;
   }
   function celebrate(id, next) {
+    const LV = lvOf(id);
+    if (LV && lvDone(LV) === LV.ids.length && !(ST.badge || {})[LV.n]) { ST.badge = ST.badge || {}; ST.badge[LV.n] = Date.now(); save(); return levelWin(LV); }
     win(); say("Hebat sekali!");
     const conf = h("div", { class: "confetti", "aria-hidden": "true" });
     for (let i = 0; i < 40; i++) conf.append(h("i", { style: `left:${Math.random() * 100}%;background:${INK[i % INK.length]};animation-delay:${Math.random() * 0.6}s;transform:rotate(${Math.random() * 360}deg)` }));
@@ -959,7 +1048,7 @@
         h("img", { src: IMG("kiko"), alt: "", class: "mk jump" }),
         h("div", { class: "bigstars", "aria-hidden": "true" }, h("span", {}, "⭐"), h("span", {}, "⭐"), h("span", {}, "⭐")),
         h("h2", {}, "Hebat sekali!"),
-        h("p", {}, typeof id === "number" ? `Hari ${id} selesai. Satu bintang untuk Peta 30 Hari!` : "Gambarnya cantik sekali!"),
+        h("p", {}, typeof id === "number" ? `Hari ${id} selesai. Satu bintang untuk Peta 30 Hari!` : LV ? `Lembar ${BONUS[id].idx} dari 15 di Level ${LV.n} selesai!` : "Gambarnya cantik sekali!"),
         h("div", { class: "actions" },
           nextOpen ? h("a", { class: "btn primary", href: hashOf(next), onclick: () => m.remove() }, "Lembar berikutnya ›") : null,
           next != null && !nextOpen ? h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener" }, `Lanjut ke ${typeof next === "number" ? "Hari " + next : titleOf(next)}: versi lengkap ${CFG.harga}`) : null,
@@ -970,11 +1059,28 @@
     document.body.append(m);
   }
 
+  function levelWin(L) {
+    win(); setTimeout(() => say(`Hore! Lencana Level ${L.n}, ${L.name}!`), 300);
+    const conf = h("div", { class: "confetti", "aria-hidden": "true" });
+    for (let i = 0; i < 70; i++) conf.append(h("i", { style: `left:${Math.random() * 100}%;background:${INK[i % INK.length]};animation-delay:${Math.random() * 0.9}s;transform:rotate(${Math.random() * 360}deg)` }));
+    const nextL = LEVELS[L.n];
+    const m = h("div", { class: "modal win lvwin" }, conf,
+      h("div", { class: "box" },
+        h("div", { class: "badgebig got spin" }, h("span", {}, L.badge)),
+        h("h2", {}, `Lencana Level ${L.n}!`),
+        h("p", {}, `Semua 15 lembar ${L.name} selesai. ${L.goal}`),
+        h("div", { class: "actions" },
+          h("button", { class: "btn mint", onclick: () => certificate(L) }, "🖨️ Cetak sertifikat"),
+          nextL ? h("a", { class: "btn primary", href: canOpen(nextL.ids[0]) ? "#level-" + nextL.n : "#level-" + nextL.n, onclick: () => m.remove() }, `Naik ke Level ${nextL.n} ›`) : null,
+          h("a", { class: "btn", href: "#", onclick: () => m.remove() }, "Lihat peta"))));
+    document.body.append(m);
+  }
+
   // saat dicetak, catatan Bunda selalu ikut tampil
   window.addEventListener("beforeprint", () => document.querySelectorAll("details.catatan").forEach((d) => (d.open = true)));
   window.addEventListener("pagehide", flush);
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
   window.addEventListener("hashchange", () => { document.querySelectorAll(".modal").forEach((m) => m.remove()); route(); });
   route();
-  window.__kiko = { SHEETS, NOTES, order, redeem, ST, flush };
+  window.__kiko = { SHEETS, NOTES, order, redeem, ST, flush, LEVELS, BONUS };
 })();

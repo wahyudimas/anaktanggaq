@@ -238,3 +238,72 @@ svg.act .selring{transition:opacity .15s}
 .bigstars span:nth-child(3){animation-delay:.36s}
 @keyframes starIn{from{transform:scale(0) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
 svg.act .hit{cursor:pointer}
+
+/* ---------- tangga level ---------- */
+.c-pink{background:#FFE6F0}.c-tang{background:#FFE9DA}
+.sheet-head .tag.t-tang{background:var(--tang)}
+.maptitle{font-size:1.8rem;margin:1.6rem 0 .8rem}
+.tangga{margin:.4rem auto 1.4rem}
+.tangga h2{font-size:clamp(1.6rem,4vw,2.1rem)}
+.tangga h2 small{font:700 .95rem var(--body);color:var(--ink-soft)}
+.tangga>.small{margin:.3rem 0 .9rem}
+.lvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.lvcard{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"emo n" "emo b" "bar bar" "k k";column-gap:.7rem;row-gap:.15rem;text-decoration:none;border:var(--line);border-radius:22px;box-shadow:var(--pop-sm);padding:.9rem 1rem;transition:transform .15s}
+.lvcard:hover{transform:translateY(-3px)}
+.lvcard:nth-child(2){margin-top:.9rem}.lvcard:nth-child(3){margin-top:1.8rem}
+.lvcard .lvn{grid-area:n;font:800 .78rem/1 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);align-self:end}
+.lvcard .lvemo{grid-area:emo;font-size:2.4rem;line-height:1;background:#fff;border:2px solid var(--ink);border-radius:16px;width:3.6rem;height:3.6rem;display:grid;place-items:center}
+.lvcard b{grid-area:b;font:800 1.25rem/1.1 var(--display)}
+.lvbar{grid-area:bar;display:block;height:12px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;margin-top:.55rem}
+.lvbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--tang));border-radius:99px}
+.lvbar.big{height:18px;max-width:26rem;margin:.6rem 0 .3rem}
+.lvcard .lvk{grid-area:k;font-weight:800;font-size:.88rem;color:var(--ink-soft)}
+.lvcard .badge{position:absolute;top:-.7rem;right:-.5rem;font-size:2rem;filter:grayscale(1) opacity(.35);transform:rotate(12deg)}
+.lvcard .badge.got{filter:none;animation:bob 2.4s ease-in-out infinite}
+.lvcard.full{outline:4px solid var(--sun);outline-offset:-8px}
+.lvcard.locked{filter:saturate(.35)}
+@keyframes bob{50%{transform:rotate(-6deg) translateY(-4px)}}
+.lvpage{padding:.6rem 0 2.5rem}
+.lvhead{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;border:var(--line);border-radius:28px;box-shadow:var(--pop);padding:1.3rem 1.4rem;margin:.9rem 0 1.2rem}
+.lvhead h1{font-size:clamp(2rem,6vw,3rem)}
+.lvhead .lead{margin:.5rem 0 .4rem}
+.lvhead .btn.big{margin-top:.8rem}
+.badgebig{display:grid;justify-items:center;gap:.3rem;text-align:center}
+.badgebig span{font-size:clamp(4rem,14vw,6.5rem);line-height:1;filter:grayscale(1) opacity(.35)}
+.badgebig.got span{filter:drop-shadow(0 6px 0 rgba(23,37,74,.25))}
+.badgebig small{font-weight:800;color:var(--ink-soft)}
+.badgebig.spin span{animation:spinin 1s cubic-bezier(.3,1.5,.6,1)}
+@keyframes spinin{from{transform:scale(.2) rotate(-200deg)}to{transform:none}}
+.center{text-align:center;justify-content:center;margin-top:1.2rem}
+.tile .ti.tt{font:800 2.6rem/1 var(--display);color:#7C6CE6;display:grid;place-items:center}
+@media (max-width:760px){.lvgrid{grid-template-columns:repeat(2,1fr)}.lvcard:nth-child(n){margin-top:0}.lvcard:nth-child(even){margin-top:.8rem}.lvhead{grid-template-columns:1fr}.lvhead .badgebig{grid-row:1;justify-items:start}.badgebig span{font-size:3.6rem}}
+
+/* aktivitas baru */
+svg.act .card{transition:transform .2s}
+svg.act .flip{animation:flip .26s ease-in-out;transform-box:fill-box;transform-origin:center}
+@keyframes flip{50%{transform:scaleX(.05)}}
+svg.act .card.matched rect{stroke:var(--mint);stroke-width:7}
+svg.act .matched{animation:pulseok .5s}
+@keyframes pulseok{50%{transform:scale(1.06)}}
+svg.act .matched,svg.act .picked,svg.act .nextdot{transform-box:fill-box;transform-origin:center}
+svg.act .picked{filter:drop-shadow(0 0 0 #FF8A3D) drop-shadow(0 0 10px #FF8A3D);animation:lift .9s ease-in-out infinite}
+@keyframes lift{50%{transform:translateY(-8px)}}
+svg.act .piece.picked{outline:6px solid #FF8A3D}
+svg.act .nextdot circle:nth-child(2){animation:nd 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes nd{50%{transform:scale(1.6)}}
+svg.act .pop-in{animation:popin .6s cubic-bezier(.3,1.6,.6,1);transform-box:fill-box;transform-origin:center}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+svg.act .inbin{pointer-events:none}
+
+/* sertifikat (hanya cetak) */
+@media print{
+  body.printing-cert>*:not(.cert){display:none!important}
+  body.printing-cert .cert{display:flex!important;position:static;width:100%;height:270mm;align-items:center;justify-content:center}
+  .cert .cin{width:100%;height:100%;border:6px double #17254A;border-radius:18px;padding:16mm;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm}
+  .cert img{width:38mm}
+  .cert .ct1{font:800 14pt var(--body);letter-spacing:.3em;color:#FF8A3D}
+  .cert h1{font-size:30pt}
+  .cert .cname{font:800 24pt var(--display);border-bottom:2px solid #17254A;min-width:120mm;padding-bottom:2mm}
+  .cert .cbadge{font-size:52pt}
+}
+.bar .bartitle{flex:1;text-align:center;font:800 1.05rem var(--display)}
