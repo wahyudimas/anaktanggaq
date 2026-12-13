@@ -1,14 +1,15 @@
 /* Tangga Mengaji — latihan setoran huruf hijaiyah di rumah.
-   Alur satu baris: lihat huruf → dengar contoh (rekaman ustadzah, atau Bunda/Ayah mencontohkan)
-   → anak membaca sambil direkam → web memeriksa hal dasar (ada suara, jumlah bunyi, panjang bunyi)
-   → web menilai otomatis: lulus lanjut ke baris berikutnya, belum lulus coba lagi (maks 3 kali, lalu dilatih besok).
-   Suara anak hanya diproses di perangkat ini, tidak dikirim ke mana pun, dan dibuang setelah baris selesai. */
+   Alur satu baris: huruf tampil → (contoh suara bila ada) → web langsung mendengarkan tanpa perlu ditekan
+   → anak membaca → Kiko menilai otomatis → lulus: lanjut sendiri; belum: dengar lagi dan coba (maks 3 kali,
+   lalu dilatih lagi besok).
+   Suara anak hanya diproses di perangkat ini, tidak dikirim ke mana pun, dan dibuang setelah dinilai. */
 (function () {
   "use strict";
   var M = window.MENGAJI;
   var app = document.getElementById("app");
   var KEY = "atq-mengaji-v1";
   var MAX_COBA = 3;
+  var TUNGGU_SUARA = 8000; // berhenti mendengarkan bila anak diam selama ini
   var test = /[?&]test=1/.test(location.search);
 
   // ---------- penyimpanan ----------
@@ -17,127 +18,192 @@
     return { v: 1, tangga: {}, ulang: [], panduan: false };
   }
   var S = muat();
+  if (S.efek === undefined) S.efek = true;
   function simpan() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
+  // ---------- bantu ----------
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function el(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
-  function semuaTangga() { var a = []; M.jilid.forEach(function (j) { (j.tangga || []).forEach(function (t) { a.push(t); }); }); return a; }
-  function cariBaris(ar) { var b = null; semuaTangga().forEach(function (t) { t.baris.forEach(function (x) { if (x.ar === ar) b = x; }); }); return b; }
+  var J1 = M.jilid[0];
+  var SEMUA = J1.tangga;
+  function bagianDari(id) { return J1.bagian.filter(function (b) { return b.id === id; })[0]; }
+  function cariBaris(ar) { var b = null; SEMUA.some(function (t) { return t.baris.some(function (x) { if (x.ar === ar) { b = x; return true; } }); }); return b; }
   function jumlahBunyi(ar) { return ar.split(/\s+/).filter(Boolean).length; }
   function hariIni() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function tglIndo(s) { if (!s) return ""; var b = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]; var p = s.split("-"); return +p[2] + " " + b[+p[1] - 1] + " " + p[0]; }
+  function totalBintang() { var n = 0; Object.keys(S.tangga).forEach(function (k) { n += S.tangga[k].bintang || 0; }); return n; }
+  function tanggaBerikut() { var n = null; SEMUA.some(function (t) { if (!(S.tangga[t.id] && S.tangga[t.id].lulus)) { n = t; return true; } }); return n; }
+  function gelap(hex, f) { var n = parseInt(hex.slice(1), 16), r = (n >> 16) * f, g = ((n >> 8) & 255) * f, b = (n & 255) * f; return "rgb(" + (r | 0) + "," + (g | 0) + "," + (b | 0) + ")"; }
+  function cuplikan(t) { // huruf yang ditampilkan di lingkaran tangga
+    if (t.bagian === "ujian") return "🏆";
+    if (t.ulang) return "🔁";
+    var a = []; t.baris.some(function (b) { if (jumlahBunyi(b.ar) === 1) a.push(b.ar); return a.length >= 2; });
+    if (a.length < 2) a = t.baris[0].ar.split(" ").slice(0, 2);
+    return a.join(" ");
+  }
 
-  var ikonMic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>';
-  var ikonStop = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
+  var ikon = {
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>',
+    jeda: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.5"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.5"/></svg>'
+  };
+  var LATAR = '<div class="langit" aria-hidden="true"><i class="awan a1"></i><i class="awan a2"></i><i class="awan a3"></i>' +
+    '<svg class="bukit" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 40 Q60 10 120 32 T240 28 T400 24 V60 H0Z" fill="#8EDB9F"/><path d="M0 50 Q90 28 190 46 T400 40 V60 H0Z" fill="#5CC77F"/></svg></div>';
 
-  // ---------- beranda ----------
-  function beranda() {
-    hentikanMic();
-    var urut = semuaTangga(), next = null;
-    urut.some(function (t) { if (!(S.tangga[t.id] && S.tangga[t.id].lulus)) { next = t.id; return true; } });
-    var h = '<div class="wrap">' +
-      '<div class="hero"><div><span class="eyebrow">Anak Tangga Q · Contoh Jilid 1</span>' +
-      '<h1>Tangga <span>Mengaji</span></h1>' +
-      '<p class="lead">Setoran bacaan hijaiyah di rumah. Si kecil membaca, Kiko mendengarkan dan menilai, satu anak tangga setiap hari.</p></div>' +
-      '<img class="kiko" src="../lembar-kiko/img/kiko.webp" alt="Kiko"></div>' +
-      '<p class="note"><b>Latihan pendamping, bukan pengganti guru mengaji.</b> Suara si kecil hanya diproses di perangkat ini dan tidak disimpan. ' +
-      '<button class="btn ghost s" data-a="panduan" style="padding:0">Cara pakai</button></p>';
-    M.jilid.forEach(function (j) {
-      if (j.segera) {
-        h += '<div class="jilid segera"><h2>Jilid ' + j.n + '<small>' + esc(j.judul) + '</small></h2><span class="pill">Segera</span></div>';
-        return;
-      }
-      h += '<section class="jilid"><h2>Jilid ' + j.n + '<small>' + esc(j.judul) + ' · ' + esc(j.ket) + '</small></h2><div class="tangga">';
-      j.tangga.forEach(function (t, i) {
-        var st = S.tangga[t.id], cls = st && st.lulus ? " lulus" : (t.id === next ? " next" : "");
-        h += '<button class="anak' + cls + '" data-t="' + t.id + '"><span class="n">' + (i + 1) + '</span>' +
-          '<span class="ar">' + esc(t.baris[0].ar + " " + t.baris[1].ar) + '</span><span class="t">' + esc(t.judul) + '</span></button>';
-      });
-      h += '</div></section>';
+  // ---------- efek suara (dibuat dengan Web Audio, tanpa file) ----------
+  var actx = null;
+  function audioCtx() { var C = window.AudioContext || window.webkitAudioContext; if (!actx && C) actx = new C(); if (actx && actx.state === "suspended") actx.resume(); return actx; }
+  function nada(fs, dur, tipe, vol) {
+    if (!S.efek || test) return;
+    var c = audioCtx(); if (!c) return;
+    var t = c.currentTime;
+    fs.forEach(function (f, i) {
+      var o = c.createOscillator(), g = c.createGain(), t1 = t + i * dur * 0.6;
+      o.type = tipe || "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t1);
+      g.gain.exponentialRampToValueAtTime(vol || 0.18, t1 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t1 + dur);
+      o.connect(g); g.connect(c.destination); o.start(t1); o.stop(t1 + dur + 0.05);
     });
-    h += '<div class="foot">' + (next ? '<button class="btn sun" data-t="' + next + '">▶ Lanjut setoran</button>' : '') +
-      '<button class="btn" data-a="prestasi">📋 Kartu prestasi</button></div></div>';
+  }
+  function bunyiBenar() { nada([523, 659, 784, 1047], 0.22, "triangle", 0.16); }
+  function bunyiCoba() { nada([392, 330], 0.2, "sine", 0.12); }
+  function bunyiLulus() { nada([523, 659, 784, 1047, 1319, 1568], 0.25, "triangle", 0.15); }
+
+  function konfeti(n) {
+    if (test) return;
+    var warna = ["#FF8A3D", "#FFC94A", "#46C28F", "#3FA9F5", "#F25CA2", "#9B6BF2"];
+    var box = el('<div class="konfeti" aria-hidden="true"></div>');
+    for (var i = 0; i < (n || 36); i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%";
+      p.style.background = warna[i % warna.length];
+      p.style.animationDelay = Math.random() * 0.25 + "s";
+      p.style.setProperty("--x", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 2200);
+  }
+
+  // ---------- beranda: peta tangga ----------
+  function beranda() {
+    hentikanSesi();
+    var next = tanggaBerikut();
+    var lulusN = SEMUA.filter(function (t) { return S.tangga[t.id] && S.tangga[t.id].lulus; }).length;
+    var h = '<div class="beranda">' +
+      '<header class="atas"><div class="logo">Tangga <b>Mengaji</b></div>' +
+      '<div class="atas-k"><span class="pill-bintang" title="Bintang terkumpul">⭐ ' + totalBintang() + '</span>' +
+      '<button class="ik" data-a="prestasi" aria-label="Kartu prestasi">📋</button><button class="ik" data-a="panduan" aria-label="Cara pakai">?</button></div></header>' +
+      '<section class="sambut">' + LATAR +
+      '<div class="sambut-isi"><p class="salam">Assalamu\'alaikum!</p>' +
+      '<h1>' + (lulusN ? "Yuk lanjut setoran hari ini" : "Yuk mulai mengaji bersama Kiko") + '</h1>' +
+      '<p class="sub">' + lulusN + ' dari ' + SEMUA.length + ' tangga Jilid 1 selesai</p>' +
+      '<div class="meter"><b style="width:' + Math.round(lulusN / SEMUA.length * 100) + '%"></b></div>' +
+      (next ? '<button class="btn besar" data-t="' + next.id + '">▶ Tangga ' + (SEMUA.indexOf(next) + 1) + '</button>' : '<button class="btn besar" data-a="prestasi">🏆 Jilid 1 tamat!</button>') +
+      '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
+      '<nav class="jilid-tab">' + M.jilid.map(function (j) {
+        return '<span class="jt' + (j.segera ? ' kunci' : ' aktif') + '">Jilid ' + j.n + (j.segera ? ' <small>segera</small>' : '') + '</span>';
+      }).join("") + '</nav>' +
+      '<p class="catatan">' + esc(J1.ket) + ' Latihan pendamping, bukan pengganti guru mengaji.</p>' +
+      '<div class="peta">';
+    var no = 0;
+    J1.bagian.forEach(function (bg) {
+      var anggota = SEMUA.filter(function (t) { return t.bagian === bg.id; });
+      var sel = anggota.filter(function (t) { return S.tangga[t.id] && S.tangga[t.id].lulus; }).length;
+      h += '<div class="bagian" style="--w:' + bg.warna + ';--wg:' + gelap(bg.warna, 0.78) + '">' +
+        '<div class="spanduk"><span>' + esc(bg.judul) + '</span><small>' + sel + '/' + anggota.length + '</small></div><div class="jalur">';
+      anggota.forEach(function (t, k) {
+        no++;
+        var st = S.tangga[t.id], cls = st && st.lulus ? " lulus" : (next && t.id === next.id ? " kini" : (st ? " mulai" : " nanti"));
+        var geser = [0, 1, 1.6, 1, 0, -1, -1.6, -1][k % 8];
+        var bin = st && st.bintang ? '<span class="bin">' + "★★★".slice(0, st.bintang) + '<em>' + "★★★".slice(st.bintang) + '</em></span>' : "";
+        h += '<div class="langkah" style="--g:' + geser + '">' +
+          '<button class="bulat-t' + cls + '" data-t="' + t.id + '" aria-label="Tangga ' + no + ': ' + esc(t.judul) + '">' +
+          '<span class="ar' + (t.ulang ? " emo" : "") + '">' + esc(cuplikan(t)) + '</span></button>' +
+          '<span class="lbl"><b>' + no + '</b> ' + esc(t.judul) + '</span>' + bin +
+          (next && t.id === next.id ? '<img class="kiko-kini" src="../lembar-kiko/img/kiko.webp" alt="">' : '') + '</div>';
+      });
+      h += '</div></div>';
+    });
+    h += '</div><p class="kaki">Suara si kecil hanya diproses di perangkat ini dan tidak disimpan.<br>Anak Tangga Q</p></div>';
     app.innerHTML = h;
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
-    app.querySelector('[data-a="prestasi"]').onclick = prestasi;
+    app.querySelectorAll('[data-a="prestasi"]').forEach(function (b) { b.onclick = prestasi; });
     app.querySelector('[data-a="panduan"]').onclick = function () { panduan(); };
+    var kini = app.querySelector(".bulat-t.kini");
+    if (kini && lulusN) setTimeout(function () { kini.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);
+    else window.scrollTo(0, 0);
     if (!S.panduan) panduan();
-    window.scrollTo(0, 0);
   }
 
   function panduan(lalu) {
     var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi">' +
-      '<h2>Untuk Bunda dan Ayah</h2><ol>' +
-      '<li>Duduk di samping si kecil. Sesi cukup 5–10 menit.</li>' +
-      '<li>Tekan 🔊 untuk contoh bacaan. Kalau belum ada rekaman contoh, Bunda/Ayah yang mencontohkan.</li>' +
-      '<li>Si kecil menekan tombol oranye 🎤 lalu membaca. Kiko menilai otomatis: kalau pas, langsung lanjut ke huruf berikutnya.</li>' +
-      '<li>Kalau Kiko keliru menilai, Bunda/Ayah bisa menekan <b>Tandai lancar</b>.</li>' +
-      '<li>Setelah 3 kali mencoba, baris itu dilatih lagi besok. Tidak apa-apa.</li></ol>' +
-      '<p class="small">Huruf yang mirip (misalnya ح dan ه, ث dan س) paling baik dicek bersama guru mengaji.</p>' +
-      '<button class="btn mint">Mengerti</button></div></div>');
-    m.querySelector("button").onclick = function () { m.remove(); S.panduan = true; simpan(); if (lalu) lalu(); };
+      '<img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
+      '<h2>Cara pakai, Bunda dan Ayah</h2><ol>' +
+      '<li>Dampingi si kecil, cukup 5–10 menit sehari.</li>' +
+      '<li>Saat pertama, izinkan mikrofon. Setelah itu Kiko <b>langsung mendengarkan</b>, si kecil tinggal membaca huruf di layar.</li>' +
+      '<li>Bacaan pas → Kiko lanjut sendiri. Belum pas → coba lagi, maksimal 3 kali, lalu dilatih lagi besok.</li>' +
+      '<li>Petunjuk bacaan dan tips makhraj ada di panel <b>Untuk Bunda/Ayah</b> di bawah huruf.</li></ol>' +
+      '<p class="small">Huruf yang mirip (ح dan ه, ث dan س, ك dan ق) paling baik dicek juga bersama guru mengaji.</p>' +
+      '<label class="cek"><input type="checkbox"' + (S.efek ? " checked" : "") + '> Efek suara</label>' +
+      '<button class="btn besar">Bismillah, mulai</button></div></div>');
+    m.querySelector("input").onchange = function (e) { S.efek = e.target.checked; simpan(); };
+    m.querySelector(".btn").onclick = function () { m.remove(); S.panduan = true; simpan(); if (lalu) lalu(); };
     document.body.appendChild(m);
   }
 
-  // ---------- mikrofon dan pemeriksaan dasar ----------
-  var mic = { stream: null, ctx: null, ditolak: false };
+  // ---------- mikrofon ----------
+  var mic = { stream: null, ditolak: false };
   function siapkanMic() {
+    audioCtx(); // dibuat saat anak/ortu mengetuk, supaya browser mengizinkan
     if (mic.stream) return Promise.resolve(true);
     if (mic.ditolak || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(function (s) { mic.stream = s; return true; })
       .catch(function () { mic.ditolak = true; return false; });
   }
-  function hentikanMic() {
-    if (rek.aktif) rek.batal = true;
-    if (mic.stream) { mic.stream.getTracks().forEach(function (t) { t.stop(); }); mic.stream = null; }
-    if (mic.ctx) { try { mic.ctx.close(); } catch (e) {} mic.ctx = null; }
-  }
+  function matikanMic() { if (mic.stream) { mic.stream.getTracks().forEach(function (t) { t.stop(); }); mic.stream = null; } }
 
-  // Merekam sampai anak diam ±1 detik setelah bersuara (atau maks 7 detik).
-  // Selama merekam dihitung: lama bunyi, jumlah potongan bunyi (perkiraan kasar jumlah suku kata).
-  var rek = { aktif: false, batal: false, stopManual: false };
+  // Mendengarkan: menunggu anak bersuara (maks TUNGGU_SUARA), lalu berhenti saat anak diam ±0,9 detik.
+  // Dihitung: lama bunyi dan jumlah potongan bunyi (perkiraan kasar jumlah suku kata).
+  var rek = null;
   function rekam(onLevel) {
     return new Promise(function (resolve) {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!mic.ctx) mic.ctx = new Ctx();
-      var ctx = mic.ctx; if (ctx.state === "suspended") ctx.resume();
+      var ctx = audioCtx();
       var src = ctx.createMediaStreamSource(mic.stream), an = ctx.createAnalyser();
       an.fftSize = 1024; src.connect(an);
-      var buf = new Float32Array(an.fftSize);
-      var chunks = [], mr = null;
+      var buf = new Float32Array(an.fftSize), chunks = [], mr = null;
       if (window.MediaRecorder) {
         try { mr = new MediaRecorder(mic.stream); mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); }; mr.start(); } catch (e) { mr = null; }
       }
-      var t0 = performance.now(), last = t0, lantai = 0.004, nLantai = 0;
-      var adaSuara = false, mulaiSuara = 0, akhirSuara = 0, lamaSuara = 0, potong = 0, dalam = false, diamSejak = 0, segMulai = 0;
-      rek.aktif = true; rek.batal = false; rek.stopManual = false;
+      var r = rek = { batal: false };
+      var t0 = performance.now(), last = t0, lantai = 0.004, nL = 0;
+      var ada = false, akhirS = 0, lama = 0, potong = 0, dalam = false, diamSejak = 0, segM = 0;
       (function langkah() {
         var now = performance.now(), dt = now - last; last = now;
         an.getFloatTimeDomainData(buf);
         var sum = 0; for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
         var rms = Math.sqrt(sum / buf.length);
-        if (now - t0 < 250) { lantai = (lantai * nLantai + rms) / (++nLantai); }
-        var ambang = Math.max(0.012, lantai * 3.2);
-        var bersuara = rms > ambang && now - t0 >= 250;
-        if (onLevel) onLevel(Math.min(1, rms / 0.12));
+        if (now - t0 < 300) lantai = (lantai * nL + rms) / (++nL);
+        var bersuara = now - t0 >= 300 && rms > Math.max(0.012, Math.min(lantai, 0.012) * 3.2);
+        if (onLevel) onLevel(Math.min(1, rms / 0.1), bersuara);
         if (bersuara) {
-          if (!adaSuara) { adaSuara = true; mulaiSuara = now; }
-          if (!dalam) { dalam = true; segMulai = now; }
-          lamaSuara += dt; akhirSuara = now; diamSejak = 0;
+          ada = true;
+          if (!dalam) { dalam = true; segM = now; }
+          lama += dt; akhirS = now; diamSejak = 0;
         } else if (dalam) {
           if (!diamSejak) diamSejak = now;
-          if (now - diamSejak > 140) { dalam = false; if (akhirSuara - segMulai > 70) potong++; }
+          if (now - diamSejak > 140) { dalam = false; if (akhirS - segM > 70) potong++; }
         }
-        var selesai = rek.batal || rek.stopManual ||
-          (adaSuara && !dalam && now - akhirSuara > 1000) || (!adaSuara && now - t0 > 6000) || now - t0 > 7000;
+        var selesai = r.batal || (ada && !dalam && now - akhirS > 900) || (!ada && now - t0 > TUNGGU_SUARA) || now - t0 > TUNGGU_SUARA + 6000;
         if (!selesai) { requestAnimationFrame(langkah); return; }
-        if (dalam && akhirSuara - segMulai > 70) potong++;
-        src.disconnect(); rek.aktif = false;
-        var hasil = { adaSuara: adaSuara && lamaSuara > 120, lamaSuara: lamaSuara, potong: potong, rentang: adaSuara ? akhirSuara - mulaiSuara : 0, url: null };
-        if (onLevel) onLevel(0);
+        if (dalam && akhirS - segM > 70) potong++;
+        src.disconnect(); if (rek === r) rek = null;
+        var hasil = { batal: r.batal, adaSuara: ada && lama > 120, lamaSuara: lama, potong: potong, url: null };
+        if (onLevel) onLevel(0, false);
         if (mr && mr.state !== "inactive") {
-          mr.onstop = function () { if (chunks.length) hasil.url = URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || "audio/webm" })); resolve(hasil); };
+          mr.onstop = function () { if (chunks.length && !r.batal) hasil.url = URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || "audio/webm" })); resolve(hasil); };
           mr.stop();
         } else resolve(hasil);
       })();
@@ -147,185 +213,242 @@
   // ---------- penilai otomatis ----------
   // Tahap 1 (sekarang): pemeriksaan dasar di perangkat — ada suara, jumlah bunyi, panjang bunyi.
   // Tahap 2: model pengenal bunyi Arab yang jalan di HP dipasang lewat window.PENILAI_MODEL:
-  //   async function (pcm16k: Float32Array, baris) -> { skor: 0..1, dengar: "teks bunyi yang terdengar" }
-  // Hasil model menentukan lulus; pemeriksaan dasar tetap dipakai sebagai saringan awal.
+  //   async function (pcm16k: Float32Array, baris) -> { skor: 0..1 }
   var AMBANG_MODEL = 0.6;
   function pcm16k(url) {
     var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!url || !Off || !mic.ctx) return Promise.resolve(null);
+    if (!url || !Off) return Promise.resolve(null);
     return fetch(url).then(function (r) { return r.arrayBuffer(); })
-      .then(function (ab) { return new Promise(function (ok, gagal) { mic.ctx.decodeAudioData(ab, ok, gagal); }); })
-      .then(function (buf) {
-        var off = new Off(1, Math.ceil(buf.duration * 16000), 16000);
-        var s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+      .then(function (ab) { return new Promise(function (ok, gagal) { audioCtx().decodeAudioData(ab, ok, gagal); }); })
+      .then(function (b) {
+        var off = new Off(1, Math.ceil(b.duration * 16000), 16000);
+        var s = off.createBufferSource(); s.buffer = b; s.connect(off.destination); s.start();
         return off.startRendering();
       })
       .then(function (b) { return b.getChannelData(0); })
       .catch(function () { return null; });
   }
+  var PUJIAN = ["MasyaAllah, bagus!", "Pintar sekali!", "Hebat, lanjut!", "Barakallah!", "Mantap!"];
+  function puji() { return PUJIAN[Math.floor(Math.random() * PUJIAN.length)]; }
   function nilaiOtomatis(h, baris) {
     var n = jumlahBunyi(baris.ar);
-    if (!h.adaSuara) return Promise.resolve({ lulus: false, teks: "Kiko belum dengar suaramu. Coba lebih keras, ya!" });
-    if (h.potong > 0 && n > 1 && h.potong < n) return Promise.resolve({ lulus: false, teks: "Kiko dengar " + h.potong + " bunyi. Ada " + n + " huruf, baca satu-satu, ya." });
-    if (h.lamaSuara / n > 1300) return Promise.resolve({ lulus: false, teks: "Bacanya pendek-pendek saja, seperti contoh." });
-    if (typeof window.PENILAI_MODEL !== "function") return Promise.resolve({ lulus: true, teks: "MasyaAllah, bagus!" });
+    if (!h.adaSuara) return Promise.resolve({ lulus: false, teks: "Kiko belum dengar. Baca lebih keras, ya!" });
+    if (n > 1 && h.potong > 0 && h.potong < n) return Promise.resolve({ lulus: false, teks: "Kiko dengar " + h.potong + " bunyi. Ada " + n + " huruf, baca satu-satu, ya." });
+    if (h.lamaSuara / n > 1300) return Promise.resolve({ lulus: false, teks: "Bacanya pendek-pendek saja, ya." });
+    if (typeof window.PENILAI_MODEL !== "function") return Promise.resolve({ lulus: true, teks: puji() });
     return pcm16k(h.url).then(function (pcm) {
-      if (!pcm) return { lulus: true, teks: "MasyaAllah, bagus!" };
+      if (!pcm) return { lulus: true, teks: puji() };
       return Promise.resolve(window.PENILAI_MODEL(pcm, baris)).then(function (r) {
-        return r && r.skor >= AMBANG_MODEL ? { lulus: true, teks: "MasyaAllah, bagus!" } : { lulus: false, teks: "Hampir! Dengar contohnya lagi, lalu coba lagi." };
+        return r && r.skor >= AMBANG_MODEL ? { lulus: true, teks: puji() } : { lulus: false, teks: "Hampir! Dengarkan lagi, lalu coba sekali lagi." };
       });
-    }).catch(function () { return { lulus: true, teks: "MasyaAllah, bagus!" }; });
+    }).catch(function () { return { lulus: true, teks: puji() }; });
   }
 
   // ---------- sesi setoran ----------
-  function mulai(id) {
-    var t = semuaTangga().filter(function (x) { return x.id === id; })[0];
-    if (!t) return beranda();
-    // pemanasan: baris yang kemarin belum lancar (maks 3), lalu baris anak tangga ini
-    var daftar = [], dariUlang = {};
-    S.ulang.slice(0, 3).forEach(function (ar) { var b = cariBaris(ar); if (b && t.baris.indexOf(b) < 0) { daftar.push(b); dariUlang[daftar.length - 1] = true; } });
-    t.baris.forEach(function (b) { daftar.push(b); });
-    var sesi = { t: t, daftar: daftar, dariUlang: dariUlang, i: 0, coba: 0, nilai: [], url: null };
-    if (!S.panduan) return panduan(function () { tampilBaris(sesi); });
-    tampilBaris(sesi);
+  var SESI = null;
+  function hentikanSesi() {
+    if (SESI) { SESI.token++; lepasRekaman(SESI); SESI = null; }
+    if (rek) rek.batal = true;
+    matikanMic();
   }
+  function lepasRekaman(s) { if (s.url) { URL.revokeObjectURL(s.url); s.url = null; } }
 
-  function lepasRekaman(sesi) { if (sesi.url) { URL.revokeObjectURL(sesi.url); sesi.url = null; } }
-
-  function tampilBaris(sesi) {
-    var b = sesi.daftar[sesi.i], audioContoh = M.audio[b.ar], tip = M.tips[b.ar] || (b.ar.split(" ").length > 1 ? "" : "");
-    var dots = sesi.daftar.map(function (_, k) { var v = sesi.nilai[k]; return '<i class="' + (k === sesi.i ? "now" : v === "L" ? "ok" : v ? "u" : "") + '"></i>'; }).join("");
-    var panjang = jumlahBunyi(b.ar) > 2 ? " panjang" : "";
-    app.innerHTML = '<div class="sesi">' +
-      '<div class="bar"><button class="x" aria-label="Keluar">✕</button><div class="dots">' + dots + '</div></div>' +
-      '<div class="panggung">' +
-      '<div class="kartu">' + (sesi.dariUlang[sesi.i] ? '<span class="pill kecil">Ulang kemarin</span>' : '') +
-      '<div class="ar' + panjang + '" lang="ar">' + esc(b.ar) + '</div>' +
-      '<img class="kikobox" src="../lembar-kiko/img/kiko.webp" alt=""></div>' +
-      '<div class="aksi">' +
-      '<button class="bulat" data-a="contoh" aria-label="Dengar contoh"' + (audioContoh ? '' : ' disabled title="Rekaman contoh menyusul"') + '>🔊</button>' +
-      '<button class="mic" data-a="mic" aria-label="Rekam bacaan">' + ikonMic + '</button>' +
-      '<button class="bulat" data-a="putar" aria-label="Dengar suaraku" disabled>▶</button>' +
-      '</div>' +
-      '<div class="level" aria-hidden="true"><b></b></div>' +
-      '<p class="kata" aria-live="polite">Tekan 🎤 lalu baca, ya!</p>' +
-      '<div class="pendamping"><h3>Untuk Bunda / Ayah</h3>' +
-      '<p class="baca">Dibaca: <b>' + esc(b.lat) + '</b>' + (audioContoh ? '' : ' · contohkan dulu sebelum si kecil membaca') + '</p>' +
-      (tip ? '<p class="tip">' + esc(tip) + '</p>' : '') +
-      '<p class="tip coba"></p>' +
-      '<p class="tip">Kiko menilai otomatis.' + (typeof window.PENILAI_MODEL === "function" ? '' : ' <b>Versi uji:</b> baru mengecek suara, jumlah bunyi, dan panjang bunyi, belum ketepatan huruf.') + '</p>' +
-      '<button class="btn ghost s" data-a="tandai" style="padding:.3rem 0">Penilaian keliru? Tandai lancar</button></div>' +
-      '</div></div>';
-    var q = function (s) { return app.querySelector(s); };
-    var kata = q(".kata"), lvl = q(".level b"), btnMic = q('[data-a="mic"]'), btnPutar = q('[data-a="putar"]');
-    var pemutar = null;
-    q(".x").onclick = function () { lepasRekaman(sesi); beranda(); };
-    q('[data-a="contoh"]').onclick = function () { if (audioContoh) { pemutar = new Audio(audioContoh); pemutar.play(); } };
-    btnPutar.onclick = function () { if (sesi.url) { pemutar = new Audio(sesi.url); pemutar.play(); } };
-    btnMic.onclick = function () {
-      if (rek.aktif) { rek.stopManual = true; return; }
+  function mulai(id) {
+    var t = SEMUA.filter(function (x) { return x.id === id; })[0];
+    if (!t) return beranda();
+    var daftar = [], dariUlang = {};
+    S.ulang.slice(0, 3).forEach(function (ar) { var b = cariBaris(ar); if (b && t.baris.indexOf(b) < 0) { dariUlang[daftar.length] = true; daftar.push(b); } });
+    t.baris.forEach(function (b) { daftar.push(b); });
+    var go = function () {
       siapkanMic().then(function (ok) {
-        if (!ok) {
-          kata.textContent = "Mikrofon tidak bisa dipakai. Izinkan mikrofon di pengaturan browser, atau Bunda/Ayah dengarkan langsung lalu tekan Tandai lancar.";
-          btnMic.disabled = true; return;
-        }
-        btnMic.classList.add("on"); btnMic.innerHTML = ikonStop; btnPutar.disabled = true;
-        kata.textContent = "Kiko mendengarkan…";
-        lepasRekaman(sesi);
-        rekam(function (v) { lvl.style.width = Math.round(v * 100) + "%"; }).then(function (h) {
-          if (!document.body.contains(btnMic)) { if (h.url) URL.revokeObjectURL(h.url); return; }
-          btnMic.classList.remove("on"); btnMic.innerHTML = ikonMic;
-          sesi.url = h.url; btnPutar.disabled = !h.url;
-          kata.textContent = "Kiko menilai…"; btnMic.disabled = true;
-          window.__atqTerakhir = h; // untuk uji otomatis
-          nilaiOtomatis(h, b).then(function (r) {
-            if (!document.body.contains(btnMic)) return;
-            kata.textContent = r.teks;
-            if (r.lulus) {
-              var k = q(".kikobox"); k.classList.remove("lompat"); void k.offsetWidth; k.classList.add("lompat");
-              setTimeout(function () { if (document.body.contains(btnMic)) nilai(sesi, "L"); }, test ? 50 : 1400);
-              return;
-            }
-            sesi.coba++;
-            if (sesi.coba >= MAX_COBA) {
-              kata.textContent = "Tidak apa-apa, kita latih lagi besok!";
-              setTimeout(function () { if (document.body.contains(btnMic)) nilai(sesi, "U"); }, test ? 50 : 1600);
-              return;
-            }
-            btnMic.disabled = false;
-            var info = q(".coba"); if (info) info.textContent = "Percobaan ke-" + (sesi.coba + 1) + " dari " + MAX_COBA;
-          });
-        });
+        SESI = { t: t, no: SEMUA.indexOf(t) + 1, bg: bagianDari(t.bagian), daftar: daftar, dariUlang: dariUlang, i: 0, coba: 0, nilai: [], url: null, token: 0, jeda: false, manual: !ok, beruntun: 0 };
+        tampilBaris();
       });
     };
-    q('[data-a="tandai"]').onclick = function () { nilai(sesi, "L"); };
+    if (!S.panduan) panduan(go); else go();
   }
 
-  function nilai(sesi, v) {
-    if (rek.aktif) rek.batal = true;
-    lepasRekaman(sesi);
-    var b = sesi.daftar[sesi.i];
-    sesi.nilai[sesi.i] = v;
+  function tampilBaris() {
+    var s = SESI; if (!s) return;
+    s.token++; s.jeda = false;
+    var b = s.daftar[s.i], n = jumlahBunyi(b.ar), audioContoh = M.audio[b.ar];
+    var hurufUnik = b.ar.replace(/[ً-ْ\s]/g, "").split("").filter(function (c, k, a) { return a.indexOf(c) === k; });
+    var tips = hurufUnik.map(function (c) { return M.tips[c] ? '<li><span class="ar">' + c + '</span> ' + esc(M.tips[c]) + '</li>' : ""; }).join("");
+    var tangga = s.daftar.map(function (_, k) { var v = s.nilai[k]; return '<i class="' + (k === s.i ? "kini" : v === "L" ? "ok" : v ? "u" : "") + '" style="--h:' + (30 + k * 70 / Math.max(1, s.daftar.length - 1)) + '%"></i>'; }).join("");
+    app.innerHTML = '<div class="sesi" style="--w:' + s.bg.warna + ';--wg:' + gelap(s.bg.warna, 0.78) + '">' +
+      '<div class="bar"><button class="x" aria-label="Keluar">✕</button><div class="tangga-mini" aria-label="Kemajuan">' + tangga + '</div>' +
+      '<span class="no-t">Tangga ' + s.no + '</span></div>' +
+      '<div class="panggung">' +
+      '<div class="kartu"><span class="pita">' + (s.dariUlang[s.i] ? "Ulang kemarin" : esc(s.t.judul)) + '</span>' +
+      '<div class="ar huruf n' + Math.min(n, 4) + '" lang="ar">' + esc(b.ar) + '</div></div>' +
+      '<div class="kiko-baris"><img class="kiko-s" src="../lembar-kiko/img/kiko.webp" alt="Kiko">' +
+      '<div class="gelembung"><p class="kata" aria-live="polite">Siap-siap…</p><div class="gelombang" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>' +
+      '<div class="aksi">' +
+      '<button class="bulat" data-a="contoh" aria-label="Dengar contoh"' + (audioContoh ? '' : ' disabled title="Rekaman contoh menyusul"') + '>🔊</button>' +
+      '<button class="mic" data-a="mic" aria-label="Jeda atau lanjut mendengarkan">' + ikon.mic + '</button>' +
+      '<button class="bulat" data-a="putar" aria-label="Dengar suaraku" disabled>▶</button></div>' +
+      '<details class="pendamping"' + (s.manual ? " open" : "") + '><summary>Untuk Bunda / Ayah</summary>' +
+      '<p>Dibaca: <b>' + esc(b.lat) + '</b>' + (audioContoh ? '' : ' · contohkan dulu bila si kecil ragu') + '</p>' +
+      (tips ? '<ul class="tips">' + tips + '</ul>' : '') +
+      '<p class="small">' + (s.manual ? 'Mikrofon tidak bisa dipakai, jadi Bunda/Ayah yang menilai.' :
+        (typeof window.PENILAI_MODEL === "function" ? 'Kiko menilai otomatis.' : 'Kiko menilai otomatis. <b>Versi uji:</b> baru mengecek suara, jumlah bunyi, dan panjang bunyi, belum ketepatan huruf.')) + '</p>' +
+      '<div class="nilai-ortu"><button class="btn kecil" data-a="ulang">↺ Belum pas</button><button class="btn kecil hijau" data-a="tandai">✓ Sudah pas</button></div>' +
+      '</details></div></div>';
+    var q = function (x) { return app.querySelector(x); };
+    s.el = { kata: q(".kata"), gel: q(".gelembung"), bars: app.querySelectorAll(".gelombang i"), mic: q(".mic"), putar: q('[data-a="putar"]'), kiko: q(".kiko-s"), kartu: q(".kartu") };
+    q(".x").onclick = beranda;
+    q('[data-a="contoh"]').onclick = function () { putarContoh(); };
+    s.el.putar.onclick = function () { if (s.url) { berhentiDengar(); s.jeda = true; status("jeda", "Ini suaramu! Ketuk 🎤 untuk lanjut."); new Audio(s.url).play(); } };
+    s.el.mic.onclick = function () {
+      if (s.manual) return;
+      if (s.jeda || !rek) { s.jeda = false; dengarkan(); } else { s.jeda = true; berhentiDengar(); status("jeda", "Kiko istirahat sebentar. Ketuk 🎤 kalau sudah siap."); }
+    };
+    q('[data-a="tandai"]').onclick = function () { berhentiDengar(); lulus("Sudah pas, kata Bunda!"); };
+    q('[data-a="ulang"]').onclick = function () { berhentiDengar(); belum("Yuk coba sekali lagi!"); };
+    var tk = s.token;
+    if (s.manual) { status("jeda", "Baca huruf ini, ya! Bunda/Ayah yang menilai."); return; }
+    if (audioContoh) putarContoh(function () { if (tk === s.token) dengarkan(); });
+    else { status("siap", "Baca, ya!"); setTimeout(function () { if (tk === s.token) dengarkan(); }, test ? 50 : 700); }
+  }
+
+  function status(mode, teks) {
+    var s = SESI; if (!s || !s.el) return;
+    s.el.gel.className = "gelembung " + mode;
+    if (teks != null) s.el.kata.textContent = teks;
+    s.el.mic.classList.toggle("on", mode === "dengar");
+    s.el.mic.innerHTML = mode === "dengar" ? ikon.jeda : ikon.mic;
+  }
+  function berhentiDengar() { if (rek) rek.batal = true; }
+  function putarContoh(lalu) {
+    var s = SESI, src = s && M.audio[s.daftar[s.i].ar]; if (!src) { if (lalu) lalu(); return; }
+    berhentiDengar(); status("contoh", "Dengarkan dulu…");
+    var a = new Audio(src), sekali = false;
+    var akhir = function () { if (sekali) return; sekali = true; if (lalu) lalu(); else { s.jeda = false; dengarkan(); } };
+    a.onended = akhir; a.onerror = akhir; a.play().catch(akhir);
+  }
+
+  function dengarkan() {
+    var s = SESI; if (!s || s.jeda || s.manual || !mic.stream) return;
+    if (rek) return;
+    var tk = s.token, b = s.daftar[s.i];
+    status("dengar", s.coba ? "Coba lagi, Kiko dengarkan…" : "Kiko mendengarkan…");
+    lepasRekaman(s); s.el.putar.disabled = true;
+    rekam(function (v, aktif) {
+      if (tk !== s.token) return;
+      var now = performance.now();
+      for (var k = 0; k < s.el.bars.length; k++) s.el.bars[k].style.transform = "scaleY(" + (0.25 + v * (0.55 + 0.45 * Math.abs(Math.sin(k * 1.7 + now / 90)))) + ")";
+      s.el.gel.classList.toggle("bunyi", aktif);
+    }).then(function (h) {
+      if (tk !== s.token || h.batal) { if (h.url) URL.revokeObjectURL(h.url); return; }
+      window.__atqTerakhir = h; // untuk uji otomatis
+      if (h.lamaSuara === 0) { s.jeda = true; status("jeda", "Kiko menunggu. Ketuk 🎤 kalau sudah siap membaca."); return; }
+      s.url = h.url; s.el.putar.disabled = !h.url;
+      status("nilai", "Kiko menilai…");
+      nilaiOtomatis(h, b).then(function (r) {
+        if (tk !== s.token) return;
+        if (r.lulus) lulus(r.teks); else belum(r.teks);
+      });
+    });
+  }
+
+  function lulus(teks) {
+    var s = SESI, tk = s.token;
+    s.beruntun++;
+    status("benar", teks); bunyiBenar(); konfeti(s.beruntun >= 3 ? 50 : 24);
+    s.el.kiko.classList.remove("lompat"); void s.el.kiko.offsetWidth; s.el.kiko.classList.add("lompat");
+    s.el.kartu.classList.add("benar");
+    setTimeout(function () { if (tk === s.token) nilai("L"); }, test ? 60 : 1500);
+  }
+  function belum(teks) {
+    var s = SESI, tk = s.token;
+    s.coba++; s.beruntun = 0;
+    bunyiCoba();
+    s.el.kartu.classList.remove("goyang"); void s.el.kartu.offsetWidth; s.el.kartu.classList.add("goyang");
+    if (s.coba >= MAX_COBA) {
+      status("coba", "Tidak apa-apa, kita latih lagi besok!");
+      setTimeout(function () { if (tk === s.token) nilai("U"); }, test ? 60 : 1700);
+      return;
+    }
+    status("coba", teks);
+    setTimeout(function () { if (tk !== s.token || s.jeda) return; if (M.audio[s.daftar[s.i].ar]) putarContoh(); else dengarkan(); }, test ? 60 : 1700);
+  }
+
+  function nilai(v) {
+    var s = SESI; if (!s) return;
+    berhentiDengar(); lepasRekaman(s);
+    var b = s.daftar[s.i];
+    s.nilai[s.i] = v;
     var idx = S.ulang.indexOf(b.ar);
     if (v === "L" && idx >= 0) S.ulang.splice(idx, 1);
     if (v === "U" && idx < 0) S.ulang.push(b.ar);
     simpan();
-    sesi.i++; sesi.coba = 0;
-    if (sesi.i < sesi.daftar.length) tampilBaris(sesi); else selesai(sesi);
+    s.i++; s.coba = 0;
+    if (s.i < s.daftar.length) tampilBaris(); else selesai();
   }
 
-  function selesai(sesi) {
-    var t = sesi.t, st = S.tangga[t.id] || { baris: {} };
-    var jumlahL = 0, belum = [];
-    sesi.daftar.forEach(function (b, k) {
+  function selesai() {
+    var s = SESI, t = s.t, st = S.tangga[t.id] || { baris: {} };
+    var jumlahL = 0, belumL = [];
+    s.daftar.forEach(function (b, k) {
       if (t.baris.indexOf(b) < 0) return;
-      st.baris[b.ar] = sesi.nilai[k];
-      if (sesi.nilai[k] === "L") jumlahL++; else belum.push(b);
+      st.baris[b.ar] = s.nilai[k];
+      if (s.nilai[k] === "L") jumlahL++; else belumL.push(b);
     });
     st.tgl = hariIni();
     st.setoran = (st.setoran || 0) + 1;
     st.lulus = t.baris.every(function (b) { return st.baris[b.ar] === "L"; });
+    var bintang = belumL.length === 0 ? 3 : jumlahL >= t.baris.length * 0.6 ? 2 : 1;
+    st.bintang = Math.max(st.bintang || 0, bintang);
     S.tangga[t.id] = st; simpan();
-    var bintang = belum.length === 0 ? 3 : jumlahL >= t.baris.length / 2 ? 2 : 1;
-    hentikanMic();
-    app.innerHTML = '<div class="wrap selesai">' +
-      '<img src="../lembar-kiko/img/kiko-jalan.webp" alt="Kiko" style="width:140px">' +
-      '<h1>' + (st.lulus ? "Anak tangga selesai!" : "Hebat, sudah setoran!") + '</h1>' +
-      '<div class="bintang" aria-label="' + bintang + ' bintang">' + "★★★".slice(0, bintang) + '<span style="opacity:.25">' + "★★★".slice(bintang) + '</span></div>' +
-      '<p>' + jumlahL + ' dari ' + t.baris.length + ' baris sudah lancar.</p>' +
-      (belum.length ? '<p class="small">Dilatih lagi besok: ' + belum.map(function (b) { return '<span class="chip U"><span class="ar">' + esc(b.ar) + '</span></span>'; }).join(" ") + '</p>' : '') +
-      '<div class="foot" style="justify-content:center"><button class="btn sun" data-a="home">Kembali ke tangga</button><button class="btn" data-a="prestasi">📋 Kartu prestasi</button></div></div>';
+    var no = s.no, bg = s.bg;
+    hentikanSesi();
+    var next = tanggaBerikut();
+    if (st.lulus) { bunyiLulus(); konfeti(70); }
+    app.innerHTML = '<div class="selesai" style="--w:' + bg.warna + ';--wg:' + gelap(bg.warna, 0.78) + '">' + LATAR +
+      '<div class="selesai-isi"><img class="kiko-podium" src="../lembar-kiko/img/kiko-jalan.webp" alt="Kiko">' +
+      '<h1>' + (st.lulus ? "Tangga " + no + " selesai!" : "Hebat, sudah setoran!") + '</h1>' +
+      '<div class="bintang-besar" aria-label="' + bintang + ' bintang">' + [1, 2, 3].map(function (k) { return '<span class="' + (k <= bintang ? "nyala" : "") + '" style="animation-delay:' + (k * 0.25) + 's">★</span>'; }).join("") + '</div>' +
+      '<p class="hasil">' + jumlahL + ' dari ' + t.baris.length + ' baris lancar</p>' +
+      (belumL.length ? '<p class="small">Dilatih lagi besok: ' + belumL.map(function (b) { return '<span class="chip U"><span class="ar">' + esc(b.ar) + '</span></span>'; }).join(" ") + '</p>' : '') +
+      '<div class="tombol">' + (next ? '<button class="btn besar" data-t="' + next.id + '">Tangga ' + (SEMUA.indexOf(next) + 1) + ' ▶</button>' : '') +
+      (!st.lulus ? '<button class="btn" data-t="' + t.id + '">↺ Ulangi tangga ini</button>' : '') +
+      '<button class="btn" data-a="home">🗺️ Peta tangga</button></div></div></div>';
+    app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
     app.querySelector('[data-a="home"]').onclick = beranda;
-    app.querySelector('[data-a="prestasi"]').onclick = prestasi;
+    window.scrollTo(0, 0);
   }
 
   // ---------- kartu prestasi ----------
   function prestasi() {
-    hentikanMic();
-    var h = '<div class="wrap"><h1>Kartu Prestasi</h1><p class="small">Catatan setoran si kecil. L = lancar, U = ulang. Bisa dicetak dan dibawa ke guru mengaji.</p>' +
-      '<table class="tabel"><thead><tr><th>Anak tangga</th><th>Baris</th><th>Setoran terakhir</th></tr></thead><tbody>';
-    M.jilid.forEach(function (j) {
-      (j.tangga || []).forEach(function (t, i) {
+    hentikanSesi();
+    var h = '<div class="prestasi"><header class="atas"><button class="ik" data-a="home" aria-label="Kembali">←</button><div class="logo">Kartu <b>Prestasi</b></div><span class="pill-bintang">⭐ ' + totalBintang() + '</span></header>' +
+      '<p class="small" style="margin:0 0 .8rem">Catatan setoran si kecil. L = lancar, U = ulang. Bisa dicetak dan dibawa ke guru mengaji.</p>';
+    var no = 0;
+    J1.bagian.forEach(function (bg) {
+      h += '<h2 class="ph" style="--w:' + bg.warna + '">' + esc(bg.judul) + '</h2><table class="tabel"><tbody>';
+      SEMUA.filter(function (t) { return t.bagian === bg.id; }).forEach(function (t) {
+        no++;
         var st = S.tangga[t.id];
-        h += '<tr><td><b>Jilid ' + j.n + ' · ' + (i + 1) + '</b><br><span class="small">' + esc(t.judul) + (st && st.lulus ? " ✓" : "") + '</span></td><td>' +
+        h += '<tr><td class="tno"><b>' + no + '</b>' + (st && st.lulus ? ' ✓' : '') + '</td><td>' +
           t.baris.map(function (b) { var v = st && st.baris[b.ar]; return '<span class="chip ' + (v || "") + '"><span class="ar">' + esc(b.ar) + '</span>' + (v ? "<b>" + v + "</b>" : "") + '</span>'; }).join("") +
-          '</td><td class="small">' + (st ? tglIndo(st.tgl) + (st.setoran > 1 ? "<br>" + st.setoran + "× setoran" : "") : "–") + '</td></tr>';
+          '</td><td class="small ttg">' + (st ? tglIndo(st.tgl) + (st.setoran > 1 ? "<br>" + st.setoran + "× setoran" : "") : "–") + '</td></tr>';
       });
+      h += '</tbody></table>';
     });
-    h += '</tbody></table><div class="foot"><button class="btn sun" data-a="home">← Kembali</button><button class="btn" data-a="cetak">🖨️ Cetak</button>' +
-      '<button class="btn ghost s" data-a="hapus">Hapus catatan</button></div></div>';
+    h += '<div class="tombol"><button class="btn besar" data-a="home">🗺️ Peta tangga</button><button class="btn" data-a="cetak">🖨️ Cetak</button>' +
+      '<button class="btn polos" data-a="hapus">Hapus catatan</button></div></div>';
     app.innerHTML = h;
-    app.querySelector('[data-a="home"]').onclick = beranda;
+    app.querySelectorAll('[data-a="home"]').forEach(function (b) { b.onclick = beranda; });
     app.querySelector('[data-a="cetak"]').onclick = function () { window.print(); };
     app.querySelector('[data-a="hapus"]').onclick = function () {
       var b = app.querySelector('[data-a="hapus"]');
-      if (b.dataset.yakin) { S = { v: 1, tangga: {}, ulang: [], panduan: true }; simpan(); prestasi(); }
-      else { b.dataset.yakin = "1"; b.textContent = "Yakin hapus semua catatan? Tekan lagi"; }
+      if (b.dataset.yakin) { S = { v: 1, tangga: {}, ulang: [], panduan: true, efek: S.efek }; simpan(); prestasi(); }
+      else { b.dataset.yakin = "1"; b.textContent = "Yakin hapus semua? Tekan lagi"; }
     };
     window.scrollTo(0, 0);
   }
 
-  if (test) { window.__mengaji = { S: function () { return S; }, beranda: beranda, mulai: mulai }; }
-  document.fonts && document.fonts.load('700 40px "Naskh ATQ"', "بَ");
+  if (test) window.__mengaji = { S: function () { return S; }, beranda: beranda, mulai: mulai };
+  if (document.fonts) document.fonts.load('700 40px "Naskh ATQ"', "بَ");
   beranda();
 })();
