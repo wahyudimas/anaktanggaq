@@ -90,21 +90,19 @@
   // ---------- peta tangga di gunung 3D ----------
   // Gambar dirender dengan three.js (tools/peta-gunung). TITIK = posisi tiap bordes/anak tangga di gambar (persen).
   // Urutan: bordes di awal tiap bagian + bordes belok tiap 6 anak tangga, sama dengan items.json saat render.
-  var GUNUNG = {"w":1440,"h":8928,"puncak":{"x":59.08,"y":7.642},"titik":[[32.28,94.622],[37.82,93.033],[48.89,90.982],[59.97,88.931],[71.04,86.88],[77.02,84.829],[77.46,82.778],[77.46,80.809],[71.93,79.22],[60.85,77.169],[49.78,75.118],[38.7,73.067],[27.85,71.016],[22.54,68.965],[22.54,66.995],[28.07,65.406],[39.15,63.355],[50.22,61.304],[61.3,59.253],[72.15,57.202],[77.46,55.152],[77.46,53.182],[71.93,51.593],[60.85,49.542],[49.78,47.491],[38.7,45.44],[27.88,43.389],[22.58,41.419],[28.12,39.83],[39.19,37.779],[50.27,35.729],[61.34,33.678],[71.03,31.627],[75.18,29.657],[69.65,28.068],[58.57,26.017],[53.04,24.047],[58.57,22.458],[67.76,20.407],[71.08,18.357],[70.46,16.306],[70.15,14.336],[64.62,12.747]],"anak":[[78.79,96.893],[12.35,98.006],[58.86,98.788],[10.36,79.777],[89.64,65.425],[10.36,55.045],[89.2,41.867],[49.5,12.9]]};
+  var GUNUNG = {"w":1260,"h":8127,"puncak":{"x":59,"y":7.538},"titik":[[32.43,90.43],[37.92,88.916],[48.9,86.961],[59.88,85.007],[70.86,83.052],[76.79,81.097],[77.23,79.143],[77.23,77.266],[71.74,75.752],[60.76,73.797],[49.78,71.842],[38.8,69.888],[28.04,67.933],[22.77,65.979],[22.77,64.102],[28.26,62.587],[39.24,60.633],[50.22,58.678],[61.2,56.724],[71.96,54.769],[77.23,52.815],[77.23,50.938],[71.74,49.423],[60.76,47.469],[49.78,45.514],[38.8,43.56],[28.06,41.605],[22.82,39.728],[28.31,38.214],[39.29,36.259],[50.26,34.305],[61.24,32.35],[70.85,30.396],[74.97,28.518],[69.48,27.004],[58.5,25.05],[53.01,23.173],[58.5,21.658],[67.6,19.704],[70.9,17.749],[70.28,15.795],[69.98,13.917],[64.49,12.403]],"hias":[["ayunan",19.26,95.173,26.5,80.7,""],["jungkat",47.8,97.154,28.3,68.3,""],["gajah",87.33,97.814,24.7,80.0,"cermin"],["ikan",71.65,95.678,14.6,71.5,""],["bebek",78.15,95.178,8.7,62.8,"cermin"],["a2",18.95,30.526,18.3,90.5,"layang-p"],["kelinci",91.72,93.569,13.3,76.5,"cermin"],["a5",14.87,98.011,18.3,90.5,"mondar"],["dino",19,76.283,26.0,74.8,"mondar"],["a1",89.3,62.606,18.3,90.5,"cermin"],["jerapah",15,52.713,27.4,85.1,""],["a4",88.87,40.154,18.3,90.5,"cermin"],["a6",14.12,29.271,18.3,90.5,""],["kelinci",84,28.5,13.3,76.5,"lompat-k"],["a3",43.63,11.967,18.3,90.5,""],["a1",63.17,98.486,18.3,90.4,""],["kelinci",90,82.5,13.3,76.5,"cermin"],["a6",12,64.5,18.3,90.4,"cermin"],["dino",76,51,26.0,74.8,"mondar"]]};
   var PELANGI = ["#FF5A5F", "#FF8A3D", "#F5B700", "#7CC23A", "#2FB57C", "#1FB0C8", "#3F8CF5", "#7A6BF2", "#D35CC8"];
   // ---------- yang bergerak di gunung: anak-anak, awan, burung, kupu-kupu, layang-layang ----------
   function hiasanGunung() {
-    var A = GUNUNG.anak, h = "";
-    var sprite = ["a1", "a2", "a5", "a4", "a6", "a3", "a2", "a3"];
-    A.forEach(function (p, i) {
-      h += '<i class="anak-g' + (sprite[i] === "a5" ? " mondar" : "") + (i % 2 ? " cermin" : "") + '" style="left:' + p[0] + '%;top:' + p[1] + '%;background-image:url(img/anak/' + sprite[i] + '.webp);animation-delay:-' + (i * 0.37).toFixed(2) + 's"></i>';
+    var h = "";
+    // anak-anak bermain & hewan (sprite 3D 16 bingkai)
+    GUNUNG.hias.forEach(function (o, i) {
+      h += '<i class="hias-g ' + o[5] + '" style="left:' + o[1] + '%;top:' + o[2] + '%;width:' + o[3] + '%;margin:-' + (o[3] * o[4] / 100).toFixed(2) + '% 0 0 -' + (o[3] / 2) + '%;background-image:url(img/anak/' + o[0] + '.webp);animation-delay:-' + (i * 0.37).toFixed(2) + 's"></i>';
+      if (o[5] === "layang-p") h += '<svg class="layang" style="left:' + o[1] + '%;top:' + (o[2] - 1.7) + '%" viewBox="0 0 100 160" aria-hidden="true">' +
+        '<path d="M8 150 Q40 110 62 38" stroke="#fff" stroke-width="1.6" fill="none" opacity=".9"/>' +
+        '<g class="layang-k"><polygon points="62,4 80,34 62,62 44,34" fill="#FF5A5F" stroke="#fff" stroke-width="2"/><polygon points="62,4 80,34 62,34" fill="#FFC233"/><polygon points="44,34 62,34 62,62" fill="#3F8CF5"/>' +
+        '<path d="M62 62 q-6 10 2 18 q8 8 0 18" stroke="#FF8A3D" stroke-width="2.5" fill="none"/></g></svg>';
     });
-    // layang-layang dipegang anak kedua (di padang rumput kiri)
-    var k = A[1];
-    h += '<svg class="layang" style="left:' + k[0] + '%;top:' + (k[1] - 9) + '%" viewBox="0 0 100 160" aria-hidden="true">' +
-      '<path d="M8 150 Q40 110 62 38" stroke="#fff" stroke-width="1.6" fill="none" opacity=".9"/>' +
-      '<g class="layang-k"><polygon points="62,4 80,34 62,62 44,34" fill="#FF5A5F" stroke="#fff" stroke-width="2"/><polygon points="62,4 80,34 62,34" fill="#FFC233"/><polygon points="44,34 62,34 62,62" fill="#3F8CF5"/>' +
-      '<path d="M62 62 q-6 10 2 18 q8 8 0 18" stroke="#FF8A3D" stroke-width="2.5" fill="none"/></g></svg>';
     // awan
     [[4, 6, 1.2], [60, 14, 0.9], [-6, 33, 1], [70, 47, 1.1], [-4, 62, 0.9], [72, 76, 1], [6, 88, 0.8]].forEach(function (c, i) {
       h += '<i class="awan-g" style="left:' + c[0] + '%;top:' + c[1] + '%;--s:' + c[2] + ';animation-duration:' + (26 + i * 5) + 's;animation-delay:-' + i * 4 + 's"></i>';

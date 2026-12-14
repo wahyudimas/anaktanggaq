@@ -69,11 +69,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes denyut-g{0%,100%{box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 0 rgba(255,224,102,.9)}50%{box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 12px rgba(255,224,102,0)}}
 .kiko-g{position:absolute;width:calc(var(--m) * 1.05);margin:calc(var(--m) * -1.1) 0 0 calc(var(--m) * -1.35);z-index:3;pointer-events:none;animation:ayun 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
 .kiko-g.kanan{margin-left:calc(var(--m) * .35)}
-.anak-g{position:absolute;width:16%;aspect-ratio:1;margin:0;transform:translate(-50%,-88%);background:0 0/800% 100% no-repeat;animation:sprite-g .85s steps(8,jump-none) infinite;z-index:1;pointer-events:none}
-.anak-g.cermin{transform:translate(-50%,-88%) scaleX(-1)}
+.hias-g{position:absolute;aspect-ratio:1;background:0 0/1600% 100% no-repeat;animation:sprite-g 1.1s steps(16,jump-none) infinite;z-index:1;pointer-events:none}
+.hias-g.cermin{transform:scaleX(-1)}
 @keyframes sprite-g{from{background-position-x:0%}to{background-position-x:100%}}
-.anak-g.mondar{animation:sprite-g .7s steps(8,jump-none) infinite,mondar 9s ease-in-out infinite}
-@keyframes mondar{0%,100%{translate:-30px 0}50%{translate:30px 0}}
+.hias-g.mondar{animation:sprite-g .9s steps(16,jump-none) infinite,mondar 14s linear infinite}
+@keyframes mondar{0%{translate:-36px 0;scale:1 1}48%{translate:36px 0;scale:1 1}50%{translate:36px 0;scale:-1 1}98%{translate:-36px 0;scale:-1 1}100%{translate:-36px 0;scale:1 1}}
 .layang{position:absolute;width:22%;transform:translate(-8%,-100%);pointer-events:none;z-index:1;overflow:visible}
 .layang-k{transform-origin:62px 34px;animation:layang 3.2s ease-in-out infinite}
 @keyframes layang{0%,100%{transform:rotate(-8deg) translate(0,0)}50%{transform:rotate(9deg) translate(6px,-6px)}}
@@ -91,7 +91,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes kupu{0%,100%{translate:0 0}25%{translate:18px -22px}50%{translate:-10px -34px}75%{translate:-22px -10px}}
 .kilau-g{position:absolute;color:#FFF6B0;font-size:1.1rem;font-style:normal;text-shadow:0 0 6px #FFD54A;pointer-events:none;z-index:3;animation:kilau-g 1.8s ease-in-out infinite}
 @keyframes kilau-g{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.1)}}
-@media (prefers-reduced-motion:reduce){.anak-g,.layang-k,.awan-g,.burung,.burung path,.kupu-g,.kupu-g .sayap,.kilau-g{animation:none}}
+@media (prefers-reduced-motion:reduce){.hias-g,.layang-k,.awan-g,.burung,.burung path,.kupu-g,.kupu-g .sayap,.kilau-g{animation:none}}
 .papan-g{position:absolute;transform:translate(-50%,-30%);display:flex;gap:.35rem;align-items:center;background:#fff;border:3px solid var(--c);color:#1B2A55;border-radius:999px;padding:.15rem .6rem;font:800 .8rem/1.2 var(--display);box-shadow:0 3px 8px rgba(0,0,0,.25);white-space:nowrap;z-index:1;pointer-events:none}
 .papan-g small{font:800 .7rem var(--body);color:var(--c)}
 .tanah{margin:-10px -1rem 0;position:relative;z-index:0;height:84px;border-radius:50% 50% 0 0/40px 40px 0 0;background:linear-gradient(#7DDA8E,#4FBF73);display:grid;place-items:center;box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
