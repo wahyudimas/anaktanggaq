@@ -9,7 +9,8 @@
   var app = document.getElementById("app");
   var KEY = "atq-mengaji-v1";
   var MAX_COBA = 3;
-  var TUNGGU_SUARA = 8000; // berhenti mendengarkan bila anak diam selama ini
+  var TUNGGU_SUARA = 10000; // berhenti mendengarkan bila anak diam selama ini
+  var DIAM_SELESAI = 1600;  // anak dianggap selesai membaca setelah diam selama ini (beri waktu berpikir/menyambung)
   var test = /[?&]test=1/.test(location.search);
 
   // ---------- penyimpanan ----------
@@ -212,7 +213,7 @@
   }
   function matikanMic() { if (mic.stream) { mic.stream.getTracks().forEach(function (t) { t.stop(); }); mic.stream = null; } }
 
-  // Mendengarkan: menunggu anak bersuara (maks TUNGGU_SUARA), lalu berhenti saat anak diam ±0,9 detik.
+  // Mendengarkan: menunggu anak bersuara (maks TUNGGU_SUARA), lalu berhenti saat anak diam ±1,6 detik.
   // Dihitung: lama bunyi dan jumlah potongan bunyi (perkiraan kasar jumlah suku kata).
   var rek = null;
   function rekam(onLevel) {
@@ -243,7 +244,7 @@
           if (!diamSejak) diamSejak = now;
           if (now - diamSejak > 140) { dalam = false; if (akhirS - segM > 70) potong++; }
         }
-        var selesai = r.batal || (ada && !dalam && now - akhirS > 900) || (!ada && now - t0 > TUNGGU_SUARA) || now - t0 > TUNGGU_SUARA + 6000;
+        var selesai = r.batal || (ada && !dalam && now - akhirS > DIAM_SELESAI) || (!ada && now - t0 > TUNGGU_SUARA) || now - t0 > TUNGGU_SUARA + 12000;
         if (!selesai) { requestAnimationFrame(langkah); return; }
         if (dalam && akhirS - segM > 70) potong++;
         src.disconnect(); if (rek === r) rek = null;
@@ -282,20 +283,42 @@
       .then(function (b) { return b.getChannelData(0); })
       .catch(function () { return null; });
   }
-  var PUJIAN = ["MasyaAllah, bagus!", "Pintar sekali!", "Hebat, lanjut!", "Barakallah!", "Mantap!"];
-  function puji() { return PUJIAN[Math.floor(Math.random() * PUJIAN.length)]; }
+  // Kalimat Kiko + suaranya (dibuat dengan TTS lokal, file di suara/<kunci>.mp3)
+  var UCAPAN = {
+    "puji-1": "MasyaAllah, bagus!", "puji-2": "Pintar sekali!", "puji-3": "Hebat, lanjut!", "puji-4": "Barakallah!", "puji-5": "Mantap!",
+    "belum-dengar": "Kiko belum dengar. Baca lebih keras, ya!",
+    "salah-huruf": "Hmm, hurufnya belum pas. Dengarkan lagi, lalu coba sekali lagi, ya!",
+    "hampir": "Hampir! Dengarkan lagi, lalu coba sekali lagi, ya.",
+    "kurang": "Masih ada huruf yang belum dibaca. Baca sampai habis, ya!",
+    "besok": "Tidak apa-apa, kita latih lagi besok, ya!"
+  };
+  var suaraKiko = {};
+  function ucap(kunci, lalu) { // putar suara Kiko; lalu() dipanggil setelah selesai (atau gagal)
+    var sekali = false, selesai = function () { if (sekali) return; sekali = true; if (lalu) lalu(); };
+    if (test || !window.Audio) { setTimeout(selesai, 0); return; }
+    var a = suaraKiko[kunci] || (suaraKiko[kunci] = new Audio("suara/" + kunci + ".mp3"));
+    try { a.pause(); a.currentTime = 0; } catch (e) {}
+    a.onended = selesai; a.onerror = selesai;
+    var p = a.play(); if (p && p.catch) p.catch(selesai);
+    setTimeout(selesai, 6000); // jaga-jaga bila audio macet
+  }
+  function puji() { var k = "puji-" + (1 + Math.floor(Math.random() * 5)); return { lulus: true, suara: k, teks: UCAPAN[k] }; }
+  function belumLulus(k) { k = UCAPAN[k] ? k : "hampir"; return { lulus: false, suara: k, teks: UCAPAN[k] }; }
   function nilaiOtomatis(h, baris) {
-    var n = jumlahBunyi(baris.ar);
-    if (!h.adaSuara) return Promise.resolve({ lulus: false, teks: "Kiko belum dengar. Baca lebih keras, ya!" });
-    if (n > 1 && h.potong > 0 && h.potong < n) return Promise.resolve({ lulus: false, teks: "Kiko dengar " + h.potong + " bunyi. Ada " + n + " huruf, baca satu-satu, ya." });
-    if (h.lamaSuara / n > 1300) return Promise.resolve({ lulus: false, teks: "Bacanya pendek-pendek saja, ya." });
-    if (typeof window.PENILAI_MODEL !== "function") return Promise.resolve({ lulus: true, teks: puji() });
+    var n = jumlahBunyi(baris.ar), adaModel = typeof window.PENILAI_MODEL === "function";
+    if (!h.adaSuara) return Promise.resolve(belumLulus("belum-dengar"));
+    // Tanpa model: cek kasar jumlah dan panjang bunyi. Dengan model: seluruh rekaman diperiksa model,
+    // jadi bacaan benar yang diselingi jeda, "eee…", atau diulang tetap bisa lolos.
+    if (!adaModel) {
+      if (n > 1 && h.potong > 0 && h.potong < n) return Promise.resolve(belumLulus("kurang"));
+      return Promise.resolve(puji());
+    }
     return pcm16k(h.url).then(function (pcm) {
-      if (!pcm) return { lulus: true, teks: puji() };
+      if (!pcm) return puji();
       return Promise.resolve(window.PENILAI_MODEL(pcm, baris)).then(function (r) {
-        return r && r.skor >= AMBANG_MODEL ? { lulus: true, teks: puji() } : { lulus: false, teks: (r && r.pesan) || "Hampir! Dengarkan lagi, lalu coba sekali lagi." };
+        return r && r.skor >= AMBANG_MODEL ? puji() : belumLulus(r && r.suara);
       });
-    }).catch(function () { return { lulus: true, teks: puji() }; });
+    }).catch(function () { return puji(); });
   }
 
   // ---------- sesi setoran ----------
@@ -401,31 +424,37 @@
       status("nilai", siapTelinga());
       nilaiOtomatis(h, b).then(function (r) {
         if (tk !== s.token) return;
-        if (r.lulus) lulus(r.teks); else belum(r.teks);
+        if (r.lulus) lulus(r.teks, r.suara); else belum(r.teks, r.suara);
       });
     });
   }
 
-  function lulus(teks) {
+  // tunggu minimal `ms` DAN sampai suara Kiko selesai (supaya suara Kiko tidak ikut terekam)
+  function setelah(kunci, ms, lalu) {
+    var n = kunci ? 2 : 1, cek = function () { if (--n === 0) lalu(); };
+    setTimeout(cek, test ? 60 : ms);
+    if (kunci) setTimeout(function () { ucap(kunci, cek); }, test ? 0 : 350);
+  }
+  function lulus(teks, kunci) {
     var s = SESI, tk = s.token;
     s.beruntun++;
     status("benar", teks); bunyiBenar(); konfeti(s.beruntun >= 3 ? 50 : 24);
     s.el.kiko.classList.remove("lompat"); void s.el.kiko.offsetWidth; s.el.kiko.classList.add("lompat");
     s.el.kartu.classList.add("benar");
-    setTimeout(function () { if (tk === s.token) nilai("L"); }, test ? 60 : 1500);
+    setelah(kunci, 1500, function () { if (tk === s.token) nilai("L"); });
   }
-  function belum(teks) {
+  function belum(teks, kunci) {
     var s = SESI, tk = s.token;
     s.coba++; s.beruntun = 0;
     bunyiCoba();
     s.el.kartu.classList.remove("goyang"); void s.el.kartu.offsetWidth; s.el.kartu.classList.add("goyang");
     if (s.coba >= MAX_COBA) {
-      status("coba", "Tidak apa-apa, kita latih lagi besok!");
-      setTimeout(function () { if (tk === s.token) nilai("U"); }, test ? 60 : 1700);
+      status("coba", UCAPAN.besok);
+      setelah("besok", 1700, function () { if (tk === s.token) nilai("U"); });
       return;
     }
     status("coba", teks);
-    setTimeout(function () { if (tk !== s.token || s.jeda) return; if (M.audio[s.daftar[s.i].ar]) putarContoh(); else dengarkan(); }, test ? 60 : 1700);
+    setelah(kunci, 1700, function () { if (tk !== s.token || s.jeda) return; if (M.audio[s.daftar[s.i].ar]) putarContoh(); else dengarkan(); });
   }
 
   function nilai(v) {

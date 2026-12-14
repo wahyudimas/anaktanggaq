@@ -4,7 +4,8 @@
  *   (dataset Reinjin/Pelafalan_Huruf_Hijaiyah, AFL-3.0). Skrip: tools/penilai-suara/.
  * - Semua berjalan di HP/laptop. Suara anak TIDAK dikirim ke mana pun.
  * - Model (±22 MB) diunduh sekali saat pertama membuka tangga, lalu disimpan di cache browser.
- * Kontrak: window.PENILAI_MODEL(pcm16k: Float32Array, baris {ar, lat}) -> Promise<{skor 0..1, pesan?}>
+ * Kontrak: window.PENILAI_MODEL(pcm16k: Float32Array, baris {ar, lat}) -> Promise<{skor 0..1, suara?}>
+ *   suara = nama klip Kiko di suara/ (belum-dengar, salah-huruf, hampir, kurang) bila belum lulus.
  */
 (function () {
   "use strict";
@@ -13,7 +14,7 @@
   var MODEL_URL = "model/penilai-hijaiyah-v1.onnx";
   var MEL_URL = "model/mel-80x201.bin";
   var CACHE = "tangga-mengaji-penilai-v1";
-  var AMBANG = 0.25;     // peluang minimal suku kata yang diharapkan (lihat tools/penilai-suara/HASIL.md)
+  var AMBANG = 0.15;     // peluang minimal suku kata yang diharapkan (lihat tools/penilai-suara/HASIL.md: 0,15 = lebih sedikit bacaan benar yang ditolak)
   var SR = 16000, N_SAMPEL = 32000, N_FFT = 400, HOP = 160, N_MEL = 80, N_FRAME = 200;
 
   // urutan kelas = urutan pelatihan
@@ -156,41 +157,61 @@
     return sesi.run({ mel: new ort.Tensor("float32", mel, [1, N_MEL, N_FRAME]) }).then(function (r) { return r.prob.data; });
   }
 
+  // Setiap potongan bunyi dinilai, lalu dicari urutan potongan yang cocok dengan huruf di layar.
+  // Jadi "eee… ba", mengulang, atau bunyi lain sebelum/sesudah tidak membuat bacaan yang benar ditolak.
+  function cocok(pr, k) {
+    if (pr[k] >= AMBANG) return true;
+    var best = 0; for (var j = 1; j < pr.length; j++) if (pr[j] > pr[best]) best = j;
+    return best === k; // tebakan teratas Kiko sama dengan hurufnya
+  }
+  function tebakan(pr) { var best = 0; for (var j = 1; j < pr.length; j++) if (pr[j] > pr[best]) best = j; return best; }
+  // potongan yang terlalu sedikit: belah potongan terpanjang di titik paling pelan
+  function belah(a, seg, n) {
+    seg = seg.slice();
+    while (seg.length < n) {
+      var iMax = 0; for (var i = 1; i < seg.length; i++) if (seg[i][1] - seg[i][0] > seg[iMax][1] - seg[iMax][0]) iMax = i;
+      var s = seg[iMax], len = s[1] - s[0]; if (len < 0.24 * SR) break;
+      var f = rmsGeser(a.subarray(s[0], s[1]), 320), lo = Math.floor(len * 0.25), hi = Math.ceil(len * 0.75), m = lo;
+      for (i = lo; i < hi; i += 40) if (f[i] < f[m]) m = i;
+      seg.splice(iMax, 1, [s[0], s[0] + m], [s[0] + m, s[1]]);
+    }
+    return seg;
+  }
+
   window.PENILAI_MODEL = function (pcm, baris) {
-    var suku = String(baris.ar).split(/\s+/).filter(Boolean), harap = suku.map(kelasDari);
+    var suku = String(baris.ar).split(/\s+/).filter(Boolean), harap = suku.map(kelasDari), n = harap.length;
     if (!pcm || harap.some(function (k) { return k < 0; })) return Promise.resolve({ skor: 1, lewati: true });
     return muat().then(function () {
       var seg = cariPotongan(pcm);
-      if (!seg.length) return { skor: 0, pesan: "Kiko belum dengar. Baca lebih keras, ya!" };
-      if (harap.length === 1) {
-        // satu suku kata: ambil seluruh bunyi
-        seg = [[seg[0][0], seg[seg.length - 1][1]]];
-      } else if (seg.length > harap.length) {
-        // terlalu banyak potongan (napas/bunyi lain): pakai yang paling panjang, urut waktu
-        seg = seg.map(function (s, i) { return [s[0], s[1], i]; }).sort(function (a, b) { return (b[1] - b[0]) - (a[1] - a[0]); })
-          .slice(0, harap.length).sort(function (a, b) { return a[2] - b[2]; });
-      } else if (seg.length < harap.length) {
-        return { skor: 0, pesan: "Kiko dengar " + seg.length + " bunyi. Ada " + harap.length + " huruf, baca satu-satu, ya." };
+      if (!seg.length) return { skor: 0, suara: "belum-dengar" };
+      var calon = seg.slice(-12); // potongan satu per satu
+      if (n === 1) {
+        // juga: gabungan potongan yang berdekatan (bunyi yang terputus napas), maks 2 detik
+        for (var i = 0; i < seg.length; i++) for (var j = i + 1; j < seg.length && j <= i + 2; j++)
+          if (seg[j][1] - seg[i][0] <= N_SAMPEL - 3200) calon.push([seg[i][0], seg[j][1]]);
+      } else if (seg.length < n) {
+        calon = belah(pcm, seg, n);
       }
-      var hasil = [];
-      return seg.reduce(function (p, s, i) {
-        return p.then(function () {
-          return nilaiSuku(siapkanPotong(pcm, s[0], s[1])).then(function (pr) {
-            var best = 0; for (var k = 1; k < pr.length; k++) if (pr[k] > pr[best]) best = k;
-            hasil.push({ harap: harap[i], p: pr[harap[i]], dengar: best });
-          });
-        });
+      var prob = [];
+      return calon.reduce(function (p, s) {
+        return p.then(function () { return nilaiSuku(siapkanPotong(pcm, s[0], s[1])).then(function (pr) { prob.push(pr); }); });
       }, Promise.resolve()).then(function () {
-        var salah = hasil.filter(function (h) { return h.p < AMBANG; });
-        var skor = Math.min.apply(null, hasil.map(function (h) { return Math.min(1, 0.6 * h.p / AMBANG); }));
-        var r = { skor: salah.length ? Math.min(skor, 0.5) : Math.max(skor, 0.6), rinci: hasil };
-        if (salah.length) {
-          var h = salah[0];
-          r.pesan = h.dengar !== h.harap
-            ? "Kiko dengar “" + namaKelas(h.dengar) + "”, padahal hurufnya “" + namaKelas(h.harap) + "”. Coba lagi, ya!"
-            : "Hampir! Dengarkan lagi, lalu coba sekali lagi.";
+        var rinci = prob.map(function (pr) { return { dengar: tebakan(pr) }; });
+        if (n === 1) {
+          var pMax = 0; prob.forEach(function (pr) { pMax = Math.max(pMax, pr[harap[0]]); });
+          if (prob.some(function (pr) { return cocok(pr, harap[0]); })) return { skor: 1, rinci: rinci };
+          return { skor: Math.min(0.5, pMax), suara: pMax >= AMBANG * 0.5 ? "hampir" : "salah-huruf", rinci: rinci };
         }
-        return r;
+        // cari huruf satu per satu, berurutan, di semua potongan
+        var dapat = 0, j = 0;
+        for (var h = 0; h < n; h++) {
+          while (j < prob.length && !cocok(prob[j], harap[h])) j++;
+          if (j >= prob.length) break;
+          dapat++; j++;
+        }
+        if (dapat === n) return { skor: 1, rinci: rinci };
+        var suara = calon.length < n ? "kurang" : dapat > 0 ? "hampir" : "salah-huruf";
+        return { skor: 0.5 * dapat / n, suara: suara, rinci: rinci };
       });
     });
   };
