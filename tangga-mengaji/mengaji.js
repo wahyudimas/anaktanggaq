@@ -87,156 +87,41 @@
   }
 
   // ---------- beranda: peta tangga ----------
-  // ---------- peta tangga 3D ----------
-  var PELANGI = ["#FF5A5F", "#FF8A3D", "#FFC233", "#8CCF3F", "#2FB57C", "#22B8CF", "#3F8CF5", "#7A6BF2", "#D35CC8"];
-  function campur(hex, f, ke) { // f=0 warna asli, f=1 warna "ke"
-    var a = parseInt(hex.slice(1), 16), b = parseInt((ke || "#ffffff").slice(1), 16), o = [16, 8, 0].map(function (s) {
-      var x = (a >> s) & 255, y = (b >> s) & 255; return Math.round(x + (y - x) * f);
-    });
-    return "rgb(" + o.join(",") + ")";
-  }
-  function latarGunung(X, Y, w, h) { // pemandangan gunung di belakang tangga (koordinat viewBox)
-    var cx = X + w / 2, b = Y + h, f = function (n) { return n.toFixed(1); };
-    function pt(ax, ay) { return f(X + ax * w) + "," + f(Y + ay * h); }
-    function gunung(titik, isi) { return '<polygon points="' + titik.map(function (p) { return pt(p[0], p[1]); }).join(" ") + '" fill="' + isi + '"/>'; }
-    var s = '<defs>' +
-      '<linearGradient id="gLangit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8FF"/><stop offset=".55" stop-color="#BFE6FF"/><stop offset="1" stop-color="#FFE9C7"/></linearGradient>' +
-      '<linearGradient id="gGunung" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FB8A6"/><stop offset=".5" stop-color="#5FB27A"/><stop offset="1" stop-color="#4AA35E"/></linearGradient>' +
-      '<linearGradient id="gJauh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9B8F0"/><stop offset="1" stop-color="#C9D6F5"/></linearGradient>' +
-      '<radialGradient id="gMatahari"><stop offset="0" stop-color="#FFF6B0"/><stop offset=".6" stop-color="#FFD54A"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient>' +
-      '</defs>';
-    s += '<rect x="' + f(X) + '" y="' + f(Y) + '" width="' + f(w) + '" height="' + f(h) + '" fill="url(#gLangit)"/>';
-    s += '<circle cx="' + f(X + w * 0.82) + '" cy="' + f(Y + h * 0.06) + '" r="' + f(w * 0.16) + '" fill="url(#gMatahari)"/>';
-    // gunung jauh kiri-kanan
-    s += gunung([[-0.1, 0.62], [0.12, 0.28], [0.3, 0.5], [0.45, 0.4], [0.62, 0.62]], "url(#gJauh)");
-    s += gunung([[0.45, 0.7], [0.72, 0.33], [0.88, 0.45], [1.1, 0.26], [1.1, 0.7]], "url(#gJauh)");
-    s += gunung([[0.08, 0.31], [0.12, 0.28], [0.165, 0.32], [0.14, 0.33], [0.12, 0.315], [0.1, 0.335]], "#fff");
-    s += gunung([[1.03, 0.29], [1.1, 0.26], [1.1, 0.3], [1.07, 0.31]], "#fff");
-    // gunung utama: puncak di tengah atas, kaki selebar layar
-    s += gunung([[-0.1, 1], [-0.1, 0.5], [0.1, 0.33], [0.3, 0.15], [0.44, 0.06], [0.5, 0.02], [0.56, 0.06], [0.72, 0.17], [0.9, 0.31], [1.1, 0.42], [1.1, 1]], "url(#gGunung)");
-    s += gunung([[0.5, 0.02], [0.56, 0.06], [0.72, 0.17], [0.9, 0.31], [1.1, 0.42], [1.1, 1], [0.8, 1]], "rgba(27,42,85,.10)"); // sisi teduh
-    s += gunung([[0.44, 0.08], [0.5, 0.02], [0.56, 0.08], [0.585, 0.11], [0.55, 0.1], [0.52, 0.125], [0.49, 0.1], [0.46, 0.12], [0.43, 0.1]], "#FFFFFF");
-    // awan
-    function awan(ax, ay, sk) {
-      var x = X + ax * w, y = Y + ay * h, r = 16 * sk;
-      return '<g class="awan-svg" opacity=".92"><ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(r * 2.4) + '" ry="' + f(r * 0.9) + '" fill="#fff"/>' +
-        '<circle cx="' + f(x - r * 0.8) + '" cy="' + f(y - r * 0.5) + '" r="' + f(r) + '" fill="#fff"/><circle cx="' + f(x + r * 0.5) + '" cy="' + f(y - r * 0.8) + '" r="' + f(r * 1.25) + '" fill="#fff"/></g>';
-    }
-    s += awan(0.15, 0.12, 1.3) + awan(0.86, 0.2, 1) + awan(0.1, 0.45, 0.9) + awan(0.9, 0.58, 1.2) + awan(0.2, 0.78, 0.8);
-    // burung
-    [[0.25, 0.07], [0.3, 0.09], [0.7, 0.15]].forEach(function (p) {
-      var x = X + p[0] * w, y = Y + p[1] * h;
-      s += '<path d="M' + f(x - 9) + ' ' + f(y) + ' q4.5 -6 9 0 q4.5 -6 9 0" fill="none" stroke="#33405F" stroke-width="2.2" stroke-linecap="round"/>';
-    });
-    // pohon cemara di lereng
-    function pohon(ax, ay, sk) {
-      var x = X + ax * w, y = Y + ay * h, t = 26 * sk;
-      return '<rect x="' + f(x - 2.5 * sk) + '" y="' + f(y - 4) + '" width="' + f(5 * sk) + '" height="' + f(8 * sk) + '" fill="#8A5A2B"/>' +
-        '<polygon points="' + f(x) + ',' + f(y - t) + ' ' + f(x - t * 0.42) + ',' + f(y) + ' ' + f(x + t * 0.42) + ',' + f(y) + '" fill="#2E8B57"/>' +
-        '<polygon points="' + f(x) + ',' + f(y - t * 1.3) + ' ' + f(x - t * 0.32) + ',' + f(y - t * 0.45) + ' ' + f(x + t * 0.32) + ',' + f(y - t * 0.45) + '" fill="#3CA566"/>';
-    }
-    [[0.06, 0.7, 1], [0.92, 0.74, 1.1], [0.05, 0.55, 0.9], [0.93, 0.6, 1], [0.08, 0.42, 0.8], [0.9, 0.45, 0.8], [0.04, 0.86, 1.3], [0.95, 0.9, 1.4], [0.13, 0.95, 1.1], [0.86, 0.97, 1.2], [0.25, 0.6, 0.8], [0.78, 0.5, 0.8], [0.3, 0.36, 0.6], [0.7, 0.3, 0.6]].forEach(function (p) { s += pohon(p[0], p[1], p[2]); });
-    // bunga di kaki gunung
-    ["#FF5A5F", "#FFC233", "#D35CC8", "#FF8A3D", "#3F8CF5"].forEach(function (c, i) {
-      var x = X + (0.05 + i * 0.21) * w, y = b - 14 - (i % 2) * 10;
-      s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="5" fill="' + c + '"/><circle cx="' + f(x) + '" cy="' + f(y) + '" r="2" fill="#FFF6B0"/>';
-    });
-    return s;
-  }
+  // ---------- peta tangga di gunung 3D ----------
+  // Gambar dirender dengan three.js (tools/peta-gunung). TITIK = posisi tiap bordes/anak tangga di gambar (persen).
+  // Urutan: bordes di awal tiap bagian + bordes belok tiap 6 anak tangga, sama dengan items.json saat render.
+  var GUNUNG = {"w":1080,"h":6696,"puncak":{"x":59.08,"y":7.642},"titik":[[32.28,94.622],[37.82,93.033],[48.89,90.982],[59.97,88.931],[71.04,86.88],[77.02,84.829],[77.46,82.778],[77.46,80.809],[71.93,79.22],[60.85,77.169],[49.78,75.118],[38.7,73.067],[27.85,71.016],[22.54,68.965],[22.54,66.995],[28.07,65.406],[39.15,63.355],[50.22,61.304],[61.3,59.253],[72.15,57.202],[77.46,55.152],[77.46,53.182],[71.93,51.593],[60.85,49.542],[49.78,47.491],[38.7,45.44],[27.88,43.389],[22.58,41.419],[28.12,39.83],[39.19,37.779],[50.27,35.729],[61.34,33.678],[71.03,31.627],[75.18,29.657],[69.65,28.068],[58.57,26.017],[53.04,24.047],[58.57,22.458],[67.76,20.407],[71.08,18.357],[70.46,16.306],[70.15,14.336],[64.62,12.747]]};
+  var PELANGI = ["#FF5A5F", "#FF8A3D", "#F5B700", "#7CC23A", "#2FB57C", "#1FB0C8", "#3F8CF5", "#7A6BF2", "#D35CC8"];
   function petaTangga(next) {
-    var C = 0.866, Sn = 0.5, D = 44, W = 92, H = 30, PER = 6;
-    function P(x, y, z) { return [(x - y) * C, -(x + y) * Sn - z]; }
-    function poli(pts, fill, extra) { return '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" fill="' + fill + '"' + (extra || "") + '/>'; }
-    function kotak(x0, x1, y0, y1, z0, z1, c, garis) {
-      var s = ' stroke="' + garis + '" stroke-width="1.2" stroke-linejoin="round"';
-      return poli([P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], campur(c, 0.28, "#1B2A55"), s) + // sisi kiri
-        poli([P(x0, y0, z0), P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1)], c, s) +                              // tegakan depan
-        poli([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], campur(c, 0.45), s);                 // pijakan
-    }
-    // susun urutan: bordes tiap awal bagian, dan bordes belok tiap PER anak tangga
     var urut = [], no = 0;
     J1.bagian.forEach(function (bg) {
       var anggota = SEMUA.filter(function (t) { return t.bagian === bg.id; });
       urut.push({ bordes: bg, sel: anggota.filter(function (t) { return S.tangga[t.id] && S.tangga[t.id].lulus; }).length, n: anggota.length });
       anggota.forEach(function (t, k) {
-        if (k && k % PER === 0) urut.push({ bordes: null });
+        if (k && k % 6 === 0) urut.push({ belok: true });
         urut.push({ t: t, g: no++ });
       });
     });
-    // jalan: arah 0 = menjauh ke kanan (+x), arah 1 = menjauh ke kiri (+y)
-    var x = 0, y = 0, z = 0, arah = 0, alas = -H, el = [];
+    var h = '';
     urut.forEach(function (u, i) {
-      if (u.bordes !== undefined) {
-        if (i > 0) { // belok
-          z += H;
-          el.push({ jenis: "b", u: u, x0: x, x1: x + W, y0: y, y1: y + W, z0: z - 2.2 * H, z1: z });
-          if (arah === 0) { y += W; } else { x += W; }
-          arah = 1 - arah; alas = z - H;
-        } else {
-          el.push({ jenis: "b", u: u, x0: -W, x1: 0, y0: 0, y1: W, z0: -2.2 * H, z1: 0 });
-        }
+      var p = GUNUNG.titik[i]; if (!p) return;
+      var pos = 'left:' + p[0] + '%;top:' + p[1] + '%';
+      if (u.belok) return;
+      if (u.bordes) {
+        h += '<div class="papan-g" style="' + pos + ';--c:' + u.bordes.warna + '"><span>' + esc(u.bordes.judul.split(":")[0]) + '</span><small>' + u.sel + '/' + u.n + '</small></div>';
         return;
       }
-      z += H;
-      if (arah === 0) { el.push({ jenis: "t", u: u, x0: x, x1: x + D, y0: y, y1: y + W, z0: alas, z1: z, arah: 0 }); x += D; }
-      else { el.push({ jenis: "t", u: u, x0: x, x1: x + W, y0: y, y1: y + D, z0: alas, z1: z, arah: 1 }); y += D; }
-    });
-    // batas gambar
-    var mnX = 1e9, mxX = -1e9, mnY = 1e9, mxY = -1e9;
-    el.forEach(function (e) {
-      [[e.x0, e.y0, e.z0], [e.x1, e.y0, e.z0], [e.x0, e.y1, e.z0], [e.x1, e.y1, e.z1 + 90], [e.x0, e.y1, e.z1 + 90], [e.x1, e.y0, e.z1 + 90]].forEach(function (p) {
-        var q = P(p[0], p[1], p[2]); mnX = Math.min(mnX, q[0]); mxX = Math.max(mxX, q[0]); mnY = Math.min(mnY, q[1]); mxY = Math.max(mxY, q[1]);
-      });
-    });
-    var pad = 20, svg = "";
-    // gambar dari yang terjauh (paling atas) ke yang terdekat
-    for (var i = el.length - 1; i >= 0; i--) {
-      var e = el[i], u = e.u;
-      if (e.jenis === "b") {
-        var wb = u.bordes ? u.bordes.warna : "#E9DCC3";
-        svg += '<g class="bordes-3d">' + kotak(e.x0, e.x1, e.y0, e.y1, e.z0, e.z1, wb, campur(wb, 0.45, "#1B2A55"));
-        if (u.bordes) {
-          var pt = P((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, e.z1);
-          var tl = u.bordes.judul.split(":")[0];
-          svg += '<g transform="translate(' + pt[0].toFixed(1) + ',' + (pt[1] - 6).toFixed(1) + ')">' +
-            '<rect x="-70" y="-24" width="140" height="34" rx="17" fill="#fff" stroke="' + campur(wb, 0.3, "#1B2A55") + '" stroke-width="3"/>' +
-            '<text x="0" y="-2" text-anchor="middle" class="t-bordes" fill="' + campur(wb, 0.35, "#1B2A55") + '">' + esc(tl) + ' · ' + u.sel + '/' + u.n + '</text></g>';
-        }
-        svg += '</g>';
-        continue;
-      }
       var t = u.t, g = u.g, st = S.tangga[t.id], kini = next && t.id === next.id;
-      var cls = st && st.lulus ? "lulus" : (kini ? "kini" : (st ? "mulai" : "nanti"));
+      var cls = st && st.lulus ? " lulus" : (kini ? " kini" : (st ? " mulai" : " nanti"));
       var c = PELANGI[g % PELANGI.length];
-      svg += '<g class="anak-3d ' + cls + '" data-t="' + t.id + '" role="button" tabindex="0" aria-label="Tangga ' + (g + 1) + ': ' + esc(t.judul) + '">';
-      // pegangan tangga di sisi luar
-      var ty = e.y1 - 5, tx = e.x1 - 5;
-      var tiang = e.arah === 0 ? [[(e.x0 + e.x1) / 2, ty]] : [[tx, (e.y0 + e.y1) / 2]];
-      var a1 = P(tiang[0][0], tiang[0][1], e.z1), a2 = P(tiang[0][0], tiang[0][1], e.z1 + 46);
-      var r1 = e.arah === 0 ? P(e.x0, ty, e.z1 + 46 - H / 2) : P(tx, e.y0, e.z1 + 46 - H / 2), r2 = e.arah === 0 ? P(e.x1, ty, e.z1 + 46 + H / 2) : P(tx, e.y1, e.z1 + 46 + H / 2);
-      svg += '<line x1="' + a1[0].toFixed(1) + '" y1="' + a1[1].toFixed(1) + '" x2="' + a2[0].toFixed(1) + '" y2="' + a2[1].toFixed(1) + '" class="tiang"/>' +
-        '<line x1="' + r1[0].toFixed(1) + '" y1="' + r1[1].toFixed(1) + '" x2="' + r2[0].toFixed(1) + '" y2="' + r2[1].toFixed(1) + '" class="rel"/>'
-      svg += kotak(e.x0, e.x1, e.y0, e.y1, e.z0, e.z1, c, campur(c, 0.45, "#1B2A55"));
-      // lencana di atas pijakan
-      var m = P((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, e.z1);
-      var mx = m[0].toFixed(1), my = (m[1] - 24).toFixed(1);
-      svg += '<g class="lencana" transform="translate(' + mx + ',' + my + ')">' +
-        '<ellipse cx="0" cy="30" rx="24" ry="7" fill="rgba(27,42,85,.2)"/>' +
-        '<circle r="29" fill="' + campur(c, 0.3, "#1B2A55") + '" cy="3"/><circle r="29" fill="#fff"/><circle r="24" fill="' + c + '"/>' +
-        '<text class="t-ar' + (t.ulang || t.bagian === "ujian" ? " emo" : "") + '" text-anchor="middle" y="' + (t.ulang || t.bagian === "ujian" ? 7 : 8) + '">' + esc(cuplikan(t)) + '</text>' +
-        '<circle cx="-24" cy="-21" r="12" fill="#1B2A55" stroke="#fff" stroke-width="2"/><text class="t-no" x="-24" y="-17" text-anchor="middle">' + (g + 1) + '</text>' +
-        (st && st.lulus ? '<circle cx="24" cy="-21" r="11" fill="#2FB57C" stroke="#fff" stroke-width="2.5"/><text class="t-no" x="24" y="-17" text-anchor="middle">✓</text>' : '') +
-        (st && st.bintang ? '<text class="t-bin" y="47" text-anchor="middle">' + "★★★".slice(0, st.bintang) + '<tspan fill="#D8CFC0">' + "★★★".slice(st.bintang) + '</tspan></text>' : '') +
-        '</g>';
-      if (kini) svg += '<image class="kiko-3d" href="../lembar-kiko/img/kiko.webp" width="62" height="62" x="' + (m[0] + (e.arah === 0 ? -98 : 36)).toFixed(1) + '" y="' + (m[1] - 56).toFixed(1) + '"/>';
-      svg += '</g>';
-    }
-    var atas = 150; // ruang langit & puncak gunung di atas tangga
-    var vw = mxX - mnX + pad * 2, vh = mxY - mnY + pad * 2 + atas;
-    mnY -= atas;
-    svg = latarGunung(mnX - pad, mnY - pad, vw, vh) + svg;
-    return '<div class="peta-3d"><div class="puncak" aria-hidden="true">🏆</div>' +
-      '<svg class="tangga-3d" viewBox="' + (mnX - pad).toFixed(0) + ' ' + (mnY - pad).toFixed(0) + ' ' + vw.toFixed(0) + ' ' + vh.toFixed(0) + '" width="100%" style="aspect-ratio:' + vw.toFixed(0) + '/' + vh.toFixed(0) + '">' + svg + '</svg></div>';
+      h += '<button class="lencana-g' + cls + '" style="' + pos + ';--c:' + c + '" data-t="' + t.id + '" aria-label="Tangga ' + (g + 1) + ': ' + esc(t.judul) + '">' +
+        '<span class="no">' + (g + 1) + '</span><span class="ar' + (t.ulang || t.bagian === "ujian" ? " emo" : "") + '">' + esc(cuplikan(t)) + '</span>' +
+        (st && st.bintang ? '<span class="bin">' + "★★★".slice(0, st.bintang) + '<em>' + "★★★".slice(st.bintang) + '</em></span>' : '') +
+        '</button>' +
+        (kini ? '<img class="kiko-g' + ((GUNUNG.titik[i + 1] || p)[0] < p[0] ? ' kanan' : '') + '" style="' + pos + '" src="../lembar-kiko/img/kiko.webp" alt="">' : '');
+    });
+    return '<div class="gunung" style="aspect-ratio:' + GUNUNG.w + '/' + GUNUNG.h + '">' +
+      '<div class="puncak" style="left:' + GUNUNG.puncak.x + '%;top:' + GUNUNG.puncak.y + '%" aria-hidden="true">🏆</div>' + h + '</div>';
   }
 
   function beranda() {
@@ -266,7 +151,7 @@
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
     app.querySelectorAll('[data-a="prestasi"]').forEach(function (b) { b.onclick = prestasi; });
     app.querySelector('[data-a="panduan"]').onclick = function () { panduan(); };
-    var kini = app.querySelector(".anak-3d.kini");
+    var kini = app.querySelector(".lencana-g.kini");
     if (kini && lulusN) setTimeout(function () { kini.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);
     else window.scrollTo(0, 0);
     if (!S.panduan) panduan();

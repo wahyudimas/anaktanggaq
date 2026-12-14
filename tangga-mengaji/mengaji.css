@@ -54,22 +54,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .peta-ajak{text-align:center;font:800 1.15rem var(--display);color:var(--ink);margin:.6rem 0 .2rem}
 .peta{position:relative;padding:0 .2rem}
 .puncak{width:92px;height:92px;margin:.4rem auto 1rem;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle,#FFF4C2 0 45%,#FFD54A 46% 70%,#F5A524 71%);box-shadow:0 7px 0 #D98E00,0 0 0 10px rgba(255,213,74,.25),0 0 40px rgba(255,190,40,.55);animation:ayun 3s ease-in-out infinite}
-.peta-3d{position:relative;margin:0 -1rem;background:#4AA35E;border-radius:28px 28px 0 0;overflow:hidden}
-.peta-3d .puncak{position:absolute;left:50%;top:6px;margin:0 0 0 -46px;z-index:2}
-.tangga-3d{display:block;margin:0 auto;height:auto;max-width:560px}
-.tangga-3d .awan-svg{animation:awan 9s ease-in-out infinite}
-.tangga-3d .anak-3d{cursor:pointer;outline:none}
-.tangga-3d .anak-3d:hover .lencana,.tangga-3d .anak-3d:focus .lencana{transform-box:fill-box}
-.tangga-3d .anak-3d.nanti{filter:saturate(.75)}
-.tangga-3d .anak-3d.kini .lencana circle:nth-of-type(2){stroke:#FFD54A;stroke-width:5;animation:kilau 1.4s ease-in-out infinite}
-@keyframes kilau{0%,100%{stroke-opacity:1}50%{stroke-opacity:.3}}
-.tangga-3d .t-ar{font:700 21px "Naskh ATQ",serif;fill:#fff;direction:rtl}
-.tangga-3d .t-ar.emo{font:21px system-ui;direction:ltr}
-.tangga-3d .t-no{font:800 13px var(--body);fill:#fff}
-.tangga-3d .t-bin{font:16px system-ui;fill:#FFB627}
-.tangga-3d .t-bordes{font:800 15px var(--display)}
-.tangga-3d .tiang{stroke:#A9672F;stroke-width:4;stroke-linecap:round}
-.tangga-3d .rel{stroke:#C98243;stroke-width:6;stroke-linecap:round}
+.gunung{position:relative;margin:0 -1rem;background:#7CCB5E url(img/gunung-tangga.webp) center top/100% auto no-repeat;border-radius:28px 28px 0 0;overflow:hidden;--m:clamp(46px,12.5vw,64px)}
+@media (min-width:600px){.gunung{max-width:560px;margin:0 auto;--m:62px}}
+.gunung .puncak{position:absolute;width:var(--m);height:var(--m);font-size:calc(var(--m) * .5);margin:0;margin:calc(var(--m) * -.85) 0 0 calc(var(--m) * -.5);animation:none;z-index:2}
+.lencana-g{position:absolute;width:var(--m);height:var(--m);transform:translate(-50%,-72%);border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 60%);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 8px 14px rgba(0,0,0,.28);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;z-index:2;transition:transform .12s}
+.lencana-g:active{transform:translate(-50%,-66%)}
+.lencana-g .ar{font:700 calc(var(--m) * .36)/1 "Naskh ATQ",serif;text-shadow:0 2px 0 rgba(0,0,0,.25);direction:rtl}
+.lencana-g .ar.emo{font:calc(var(--m) * .38)/1 system-ui;direction:ltr}
+.lencana-g .no{position:absolute;left:-7px;top:-7px;min-width:22px;height:22px;border-radius:11px;background:#1B2A55;color:#fff;font:800 .75rem/22px var(--body);border:2px solid #fff;padding:0 3px}
+.lencana-g .bin{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:.8rem;color:#FFC627;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;letter-spacing:-.05em}.lencana-g .bin em{color:rgba(255,255,255,.75);font-style:normal}
+.lencana-g.lulus::after{content:"✓";position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:#2FB57C;color:#fff;font:900 .8rem/22px var(--body);border:2px solid #fff}
+.lencana-g.nanti{filter:saturate(.75) brightness(1.05)}
+.lencana-g.kini{z-index:4;border-color:#FFE066;animation:denyut-g 1.5s ease-in-out infinite}
+@keyframes denyut-g{0%,100%{box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 0 rgba(255,224,102,.9)}50%{box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 12px rgba(255,224,102,0)}}
+.kiko-g{position:absolute;width:calc(var(--m) * 1.05);margin:calc(var(--m) * -1.1) 0 0 calc(var(--m) * -1.35);z-index:3;pointer-events:none;animation:ayun 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.kiko-g.kanan{margin-left:calc(var(--m) * .35)}
+.papan-g{position:absolute;transform:translate(-50%,-30%);display:flex;gap:.35rem;align-items:center;background:#fff;border:3px solid var(--c);color:#1B2A55;border-radius:999px;padding:.15rem .6rem;font:800 .8rem/1.2 var(--display);box-shadow:0 3px 8px rgba(0,0,0,.25);white-space:nowrap;z-index:1;pointer-events:none}
+.papan-g small{font:800 .7rem var(--body);color:var(--c)}
 .tanah{margin:-10px -1rem 0;position:relative;z-index:0;height:84px;border-radius:50% 50% 0 0/40px 40px 0 0;background:linear-gradient(#7DDA8E,#4FBF73);display:grid;place-items:center;box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
 .tanah span{font:800 1rem var(--display);color:#fff;background:rgba(27,42,85,.25);padding:.3rem .9rem;border-radius:999px}
 .kaki{text-align:center;color:var(--soft);font-size:.85rem;margin-top:1rem}

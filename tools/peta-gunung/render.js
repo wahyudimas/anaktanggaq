@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const W=+process.argv[2]||540;const items=JSON.parse(fs.readFileSync('/tmp/three/items.json'));
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:W,height:800}});p.on('console',m=>console.log('c:',m.text()));p.on('pageerror',e=>console.log('err',e.message));
+const t=Date.now();await p.goto('http://localhost:8124/scene.html?w='+W+'&items='+encodeURIComponent(JSON.stringify(items)));
+await p.waitForFunction(()=>window.SELESAI,{timeout:600000});
+const r=await p.evaluate(()=>window.HASIL);
+const q=process.argv[3]||'jpeg';
+const data=await p.evaluate(q=>document.getElementById('c').toDataURL(q==='webp'?'image/webp':'image/jpeg',0.86),q);
+fs.writeFileSync('/tmp/three/gunung.'+(q==='webp'?'webp':'jpg'),Buffer.from(data.split(',')[1],'base64'));
+fs.writeFileSync('/tmp/three/titik.json',JSON.stringify(r));console.log('ms',Date.now()-t,r.w,r.h,r.items.length);await b.close();})();
