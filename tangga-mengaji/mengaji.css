@@ -54,9 +54,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .peta-ajak{text-align:center;font:800 1.15rem var(--display);color:var(--ink);margin:.6rem 0 .2rem}
 .peta{position:relative;padding:0 .2rem}
 .puncak{width:92px;height:92px;margin:.4rem auto 1rem;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle,#FFF4C2 0 45%,#FFD54A 46% 70%,#F5A524 71%);box-shadow:0 7px 0 #D98E00,0 0 0 10px rgba(255,213,74,.25),0 0 40px rgba(255,190,40,.55);animation:ayun 3s ease-in-out infinite}
-.peta-3d{position:relative;margin:0 -1rem;padding:0 .3rem;background:linear-gradient(180deg,#BFE6FF 0%,#E3F4FF 55%,#F4FBFF 100%);border-radius:28px 28px 0 0;overflow:hidden}
-.peta-3d .puncak{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;z-index:2}
-.tangga-3d{display:block;margin:70px auto 0;height:auto;max-width:520px}
+.peta-3d{position:relative;margin:0 -1rem;background:#4AA35E;border-radius:28px 28px 0 0;overflow:hidden}
+.peta-3d .puncak{position:absolute;left:50%;top:6px;margin:0 0 0 -46px;z-index:2}
+.tangga-3d{display:block;margin:0 auto;height:auto;max-width:560px}
+.tangga-3d .awan-svg{animation:awan 9s ease-in-out infinite}
 .tangga-3d .anak-3d{cursor:pointer;outline:none}
 .tangga-3d .anak-3d:hover .lencana,.tangga-3d .anak-3d:focus .lencana{transform-box:fill-box}
 .tangga-3d .anak-3d.nanti{filter:saturate(.75)}

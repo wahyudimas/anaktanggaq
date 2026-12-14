@@ -95,6 +95,54 @@
     });
     return "rgb(" + o.join(",") + ")";
   }
+  function latarGunung(X, Y, w, h) { // pemandangan gunung di belakang tangga (koordinat viewBox)
+    var cx = X + w / 2, b = Y + h, f = function (n) { return n.toFixed(1); };
+    function pt(ax, ay) { return f(X + ax * w) + "," + f(Y + ay * h); }
+    function gunung(titik, isi) { return '<polygon points="' + titik.map(function (p) { return pt(p[0], p[1]); }).join(" ") + '" fill="' + isi + '"/>'; }
+    var s = '<defs>' +
+      '<linearGradient id="gLangit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EC8FF"/><stop offset=".55" stop-color="#BFE6FF"/><stop offset="1" stop-color="#FFE9C7"/></linearGradient>' +
+      '<linearGradient id="gGunung" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FB8A6"/><stop offset=".5" stop-color="#5FB27A"/><stop offset="1" stop-color="#4AA35E"/></linearGradient>' +
+      '<linearGradient id="gJauh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9B8F0"/><stop offset="1" stop-color="#C9D6F5"/></linearGradient>' +
+      '<radialGradient id="gMatahari"><stop offset="0" stop-color="#FFF6B0"/><stop offset=".6" stop-color="#FFD54A"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient>' +
+      '</defs>';
+    s += '<rect x="' + f(X) + '" y="' + f(Y) + '" width="' + f(w) + '" height="' + f(h) + '" fill="url(#gLangit)"/>';
+    s += '<circle cx="' + f(X + w * 0.82) + '" cy="' + f(Y + h * 0.06) + '" r="' + f(w * 0.16) + '" fill="url(#gMatahari)"/>';
+    // gunung jauh kiri-kanan
+    s += gunung([[-0.1, 0.62], [0.12, 0.28], [0.3, 0.5], [0.45, 0.4], [0.62, 0.62]], "url(#gJauh)");
+    s += gunung([[0.45, 0.7], [0.72, 0.33], [0.88, 0.45], [1.1, 0.26], [1.1, 0.7]], "url(#gJauh)");
+    s += gunung([[0.08, 0.31], [0.12, 0.28], [0.165, 0.32], [0.14, 0.33], [0.12, 0.315], [0.1, 0.335]], "#fff");
+    s += gunung([[1.03, 0.29], [1.1, 0.26], [1.1, 0.3], [1.07, 0.31]], "#fff");
+    // gunung utama: puncak di tengah atas, kaki selebar layar
+    s += gunung([[-0.1, 1], [-0.1, 0.5], [0.1, 0.33], [0.3, 0.15], [0.44, 0.06], [0.5, 0.02], [0.56, 0.06], [0.72, 0.17], [0.9, 0.31], [1.1, 0.42], [1.1, 1]], "url(#gGunung)");
+    s += gunung([[0.5, 0.02], [0.56, 0.06], [0.72, 0.17], [0.9, 0.31], [1.1, 0.42], [1.1, 1], [0.8, 1]], "rgba(27,42,85,.10)"); // sisi teduh
+    s += gunung([[0.44, 0.08], [0.5, 0.02], [0.56, 0.08], [0.585, 0.11], [0.55, 0.1], [0.52, 0.125], [0.49, 0.1], [0.46, 0.12], [0.43, 0.1]], "#FFFFFF");
+    // awan
+    function awan(ax, ay, sk) {
+      var x = X + ax * w, y = Y + ay * h, r = 16 * sk;
+      return '<g class="awan-svg" opacity=".92"><ellipse cx="' + f(x) + '" cy="' + f(y) + '" rx="' + f(r * 2.4) + '" ry="' + f(r * 0.9) + '" fill="#fff"/>' +
+        '<circle cx="' + f(x - r * 0.8) + '" cy="' + f(y - r * 0.5) + '" r="' + f(r) + '" fill="#fff"/><circle cx="' + f(x + r * 0.5) + '" cy="' + f(y - r * 0.8) + '" r="' + f(r * 1.25) + '" fill="#fff"/></g>';
+    }
+    s += awan(0.15, 0.12, 1.3) + awan(0.86, 0.2, 1) + awan(0.1, 0.45, 0.9) + awan(0.9, 0.58, 1.2) + awan(0.2, 0.78, 0.8);
+    // burung
+    [[0.25, 0.07], [0.3, 0.09], [0.7, 0.15]].forEach(function (p) {
+      var x = X + p[0] * w, y = Y + p[1] * h;
+      s += '<path d="M' + f(x - 9) + ' ' + f(y) + ' q4.5 -6 9 0 q4.5 -6 9 0" fill="none" stroke="#33405F" stroke-width="2.2" stroke-linecap="round"/>';
+    });
+    // pohon cemara di lereng
+    function pohon(ax, ay, sk) {
+      var x = X + ax * w, y = Y + ay * h, t = 26 * sk;
+      return '<rect x="' + f(x - 2.5 * sk) + '" y="' + f(y - 4) + '" width="' + f(5 * sk) + '" height="' + f(8 * sk) + '" fill="#8A5A2B"/>' +
+        '<polygon points="' + f(x) + ',' + f(y - t) + ' ' + f(x - t * 0.42) + ',' + f(y) + ' ' + f(x + t * 0.42) + ',' + f(y) + '" fill="#2E8B57"/>' +
+        '<polygon points="' + f(x) + ',' + f(y - t * 1.3) + ' ' + f(x - t * 0.32) + ',' + f(y - t * 0.45) + ' ' + f(x + t * 0.32) + ',' + f(y - t * 0.45) + '" fill="#3CA566"/>';
+    }
+    [[0.06, 0.7, 1], [0.92, 0.74, 1.1], [0.05, 0.55, 0.9], [0.93, 0.6, 1], [0.08, 0.42, 0.8], [0.9, 0.45, 0.8], [0.04, 0.86, 1.3], [0.95, 0.9, 1.4], [0.13, 0.95, 1.1], [0.86, 0.97, 1.2], [0.25, 0.6, 0.8], [0.78, 0.5, 0.8], [0.3, 0.36, 0.6], [0.7, 0.3, 0.6]].forEach(function (p) { s += pohon(p[0], p[1], p[2]); });
+    // bunga di kaki gunung
+    ["#FF5A5F", "#FFC233", "#D35CC8", "#FF8A3D", "#3F8CF5"].forEach(function (c, i) {
+      var x = X + (0.05 + i * 0.21) * w, y = b - 14 - (i % 2) * 10;
+      s += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="5" fill="' + c + '"/><circle cx="' + f(x) + '" cy="' + f(y) + '" r="2" fill="#FFF6B0"/>';
+    });
+    return s;
+  }
   function petaTangga(next) {
     var C = 0.866, Sn = 0.5, D = 44, W = 92, H = 30, PER = 6;
     function P(x, y, z) { return [(x - y) * C, -(x + y) * Sn - z]; }
@@ -183,7 +231,10 @@
       if (kini) svg += '<image class="kiko-3d" href="../lembar-kiko/img/kiko.webp" width="62" height="62" x="' + (m[0] + (e.arah === 0 ? -98 : 36)).toFixed(1) + '" y="' + (m[1] - 56).toFixed(1) + '"/>';
       svg += '</g>';
     }
-    var vw = mxX - mnX + pad * 2, vh = mxY - mnY + pad * 2;
+    var atas = 150; // ruang langit & puncak gunung di atas tangga
+    var vw = mxX - mnX + pad * 2, vh = mxY - mnY + pad * 2 + atas;
+    mnY -= atas;
+    svg = latarGunung(mnX - pad, mnY - pad, vw, vh) + svg;
     return '<div class="peta-3d"><div class="puncak" aria-hidden="true">🏆</div>' +
       '<svg class="tangga-3d" viewBox="' + (mnX - pad).toFixed(0) + ' ' + (mnY - pad).toFixed(0) + ' ' + vw.toFixed(0) + ' ' + vh.toFixed(0) + '" width="100%" style="aspect-ratio:' + vw.toFixed(0) + '/' + vh.toFixed(0) + '">' + svg + '</svg></div>';
   }
