@@ -90,8 +90,37 @@
   // ---------- peta tangga di gunung 3D ----------
   // Gambar dirender dengan three.js (tools/peta-gunung). TITIK = posisi tiap bordes/anak tangga di gambar (persen).
   // Urutan: bordes di awal tiap bagian + bordes belok tiap 6 anak tangga, sama dengan items.json saat render.
-  var GUNUNG = {"w":1080,"h":6696,"puncak":{"x":59.08,"y":7.642},"titik":[[32.28,94.622],[37.82,93.033],[48.89,90.982],[59.97,88.931],[71.04,86.88],[77.02,84.829],[77.46,82.778],[77.46,80.809],[71.93,79.22],[60.85,77.169],[49.78,75.118],[38.7,73.067],[27.85,71.016],[22.54,68.965],[22.54,66.995],[28.07,65.406],[39.15,63.355],[50.22,61.304],[61.3,59.253],[72.15,57.202],[77.46,55.152],[77.46,53.182],[71.93,51.593],[60.85,49.542],[49.78,47.491],[38.7,45.44],[27.88,43.389],[22.58,41.419],[28.12,39.83],[39.19,37.779],[50.27,35.729],[61.34,33.678],[71.03,31.627],[75.18,29.657],[69.65,28.068],[58.57,26.017],[53.04,24.047],[58.57,22.458],[67.76,20.407],[71.08,18.357],[70.46,16.306],[70.15,14.336],[64.62,12.747]]};
+  var GUNUNG = {"w":1440,"h":8928,"puncak":{"x":59.08,"y":7.642},"titik":[[32.28,94.622],[37.82,93.033],[48.89,90.982],[59.97,88.931],[71.04,86.88],[77.02,84.829],[77.46,82.778],[77.46,80.809],[71.93,79.22],[60.85,77.169],[49.78,75.118],[38.7,73.067],[27.85,71.016],[22.54,68.965],[22.54,66.995],[28.07,65.406],[39.15,63.355],[50.22,61.304],[61.3,59.253],[72.15,57.202],[77.46,55.152],[77.46,53.182],[71.93,51.593],[60.85,49.542],[49.78,47.491],[38.7,45.44],[27.88,43.389],[22.58,41.419],[28.12,39.83],[39.19,37.779],[50.27,35.729],[61.34,33.678],[71.03,31.627],[75.18,29.657],[69.65,28.068],[58.57,26.017],[53.04,24.047],[58.57,22.458],[67.76,20.407],[71.08,18.357],[70.46,16.306],[70.15,14.336],[64.62,12.747]],"anak":[[78.79,96.893],[12.35,98.006],[58.86,98.788],[10.36,79.777],[89.64,65.425],[10.36,55.045],[89.2,41.867],[49.5,12.9]]};
   var PELANGI = ["#FF5A5F", "#FF8A3D", "#F5B700", "#7CC23A", "#2FB57C", "#1FB0C8", "#3F8CF5", "#7A6BF2", "#D35CC8"];
+  // ---------- yang bergerak di gunung: anak-anak, awan, burung, kupu-kupu, layang-layang ----------
+  function hiasanGunung() {
+    var A = GUNUNG.anak, h = "";
+    var sprite = ["a1", "a2", "a5", "a4", "a6", "a3", "a2", "a3"];
+    A.forEach(function (p, i) {
+      h += '<i class="anak-g' + (sprite[i] === "a5" ? " mondar" : "") + (i % 2 ? " cermin" : "") + '" style="left:' + p[0] + '%;top:' + p[1] + '%;background-image:url(img/anak/' + sprite[i] + '.webp);animation-delay:-' + (i * 0.37).toFixed(2) + 's"></i>';
+    });
+    // layang-layang dipegang anak kedua (di padang rumput kiri)
+    var k = A[1];
+    h += '<svg class="layang" style="left:' + k[0] + '%;top:' + (k[1] - 9) + '%" viewBox="0 0 100 160" aria-hidden="true">' +
+      '<path d="M8 150 Q40 110 62 38" stroke="#fff" stroke-width="1.6" fill="none" opacity=".9"/>' +
+      '<g class="layang-k"><polygon points="62,4 80,34 62,62 44,34" fill="#FF5A5F" stroke="#fff" stroke-width="2"/><polygon points="62,4 80,34 62,34" fill="#FFC233"/><polygon points="44,34 62,34 62,62" fill="#3F8CF5"/>' +
+      '<path d="M62 62 q-6 10 2 18 q8 8 0 18" stroke="#FF8A3D" stroke-width="2.5" fill="none"/></g></svg>';
+    // awan
+    [[4, 6, 1.2], [60, 14, 0.9], [-6, 33, 1], [70, 47, 1.1], [-4, 62, 0.9], [72, 76, 1], [6, 88, 0.8]].forEach(function (c, i) {
+      h += '<i class="awan-g" style="left:' + c[0] + '%;top:' + c[1] + '%;--s:' + c[2] + ';animation-duration:' + (26 + i * 5) + 's;animation-delay:-' + i * 4 + 's"></i>';
+    });
+    // burung
+    [[2, 0], [9, 3], [5, 18]].forEach(function (b, i) {
+      h += '<svg class="burung" style="top:' + b[0] + '%;animation-delay:-' + (b[1] + i * 3) + 's" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8 Q11 0 20 8 Q29 0 38 8" stroke="#2B3550" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+    });
+    // kupu-kupu di padang bunga
+    [[16, 91, "#FF6FA8"], [64, 95.5, "#FFC233"], [46, 98.6, "#9B6BF2"], [90, 92.5, "#45C6DB"]].forEach(function (k, i) {
+      h += '<svg class="kupu-g" style="left:' + k[0] + '%;top:' + k[1] + '%;animation-delay:-' + i * 1.3 + 's" viewBox="0 0 30 24" aria-hidden="true"><g class="sayap"><ellipse cx="9" cy="9" rx="8" ry="7" fill="' + k[2] + '"/><ellipse cx="21" cy="9" rx="8" ry="7" fill="' + k[2] + '"/><ellipse cx="10" cy="18" rx="5" ry="4.5" fill="' + k[2] + '" opacity=".85"/><ellipse cx="20" cy="18" rx="5" ry="4.5" fill="' + k[2] + '" opacity=".85"/></g><rect x="14" y="5" width="2" height="15" rx="1" fill="#333"/></svg>';
+    });
+    // kilau di puncak
+    for (var s = 0; s < 4; s++) h += '<i class="kilau-g" style="left:' + (GUNUNG.puncak.x + [-9, 8, -5, 10][s]) + '%;top:' + (GUNUNG.puncak.y + [-1.6, -1.2, 0.4, 0.6][s]) + '%;animation-delay:-' + s * 0.45 + 's">✦</i>';
+    return h;
+  }
   function petaTangga(next) {
     var urut = [], no = 0;
     J1.bagian.forEach(function (bg) {
@@ -120,7 +149,7 @@
         '</button>' +
         (kini ? '<img class="kiko-g' + ((GUNUNG.titik[i + 1] || p)[0] < p[0] ? ' kanan' : '') + '" style="' + pos + '" src="../lembar-kiko/img/kiko.webp" alt="">' : '');
     });
-    return '<div class="gunung" style="aspect-ratio:' + GUNUNG.w + '/' + GUNUNG.h + '">' +
+    return '<div class="gunung" style="aspect-ratio:' + GUNUNG.w + '/' + GUNUNG.h + '">' + hiasanGunung() +
       '<div class="puncak" style="left:' + GUNUNG.puncak.x + '%;top:' + GUNUNG.puncak.y + '%" aria-hidden="true">🏆</div>' + h + '</div>';
   }
 

@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .peta-ajak{text-align:center;font:800 1.15rem var(--display);color:var(--ink);margin:.6rem 0 .2rem}
 .peta{position:relative;padding:0 .2rem}
 .puncak{width:92px;height:92px;margin:.4rem auto 1rem;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle,#FFF4C2 0 45%,#FFD54A 46% 70%,#F5A524 71%);box-shadow:0 7px 0 #D98E00,0 0 0 10px rgba(255,213,74,.25),0 0 40px rgba(255,190,40,.55);animation:ayun 3s ease-in-out infinite}
-.gunung{position:relative;margin:0 -1rem;background:#7CCB5E url(img/gunung-tangga.webp) center top/100% auto no-repeat;border-radius:28px 28px 0 0;overflow:hidden;--m:clamp(46px,12.5vw,64px)}
+.gunung{position:relative;margin:0 -1rem;background:#7CCB5E url(img/gunung-tangga.webp) center top/100% 100% no-repeat;border-radius:28px 28px 0 0;overflow:hidden;--m:clamp(46px,12.5vw,64px)}
 @media (min-width:600px){.gunung{max-width:560px;margin:0 auto;--m:62px}}
 .gunung .puncak{position:absolute;width:var(--m);height:var(--m);font-size:calc(var(--m) * .5);margin:0;margin:calc(var(--m) * -.85) 0 0 calc(var(--m) * -.5);animation:none;z-index:2}
 .lencana-g{position:absolute;width:var(--m);height:var(--m);transform:translate(-50%,-72%);border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 60%);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 8px 14px rgba(0,0,0,.28);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer;z-index:2;transition:transform .12s}
@@ -69,6 +69,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes denyut-g{0%,100%{box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 0 rgba(255,224,102,.9)}50%{box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 12px rgba(255,224,102,0)}}
 .kiko-g{position:absolute;width:calc(var(--m) * 1.05);margin:calc(var(--m) * -1.1) 0 0 calc(var(--m) * -1.35);z-index:3;pointer-events:none;animation:ayun 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
 .kiko-g.kanan{margin-left:calc(var(--m) * .35)}
+.anak-g{position:absolute;width:16%;aspect-ratio:1;margin:0;transform:translate(-50%,-88%);background:0 0/800% 100% no-repeat;animation:sprite-g .85s steps(8,jump-none) infinite;z-index:1;pointer-events:none}
+.anak-g.cermin{transform:translate(-50%,-88%) scaleX(-1)}
+@keyframes sprite-g{from{background-position-x:0%}to{background-position-x:100%}}
+.anak-g.mondar{animation:sprite-g .7s steps(8,jump-none) infinite,mondar 9s ease-in-out infinite}
+@keyframes mondar{0%,100%{translate:-30px 0}50%{translate:30px 0}}
+.layang{position:absolute;width:22%;transform:translate(-8%,-100%);pointer-events:none;z-index:1;overflow:visible}
+.layang-k{transform-origin:62px 34px;animation:layang 3.2s ease-in-out infinite}
+@keyframes layang{0%,100%{transform:rotate(-8deg) translate(0,0)}50%{transform:rotate(9deg) translate(6px,-6px)}}
+.awan-g{position:absolute;width:calc(34% * var(--s));aspect-ratio:2.6;pointer-events:none;z-index:1;opacity:.92;
+  background:radial-gradient(circle at 30% 62%,#fff 0 24%,transparent 25%),radial-gradient(circle at 52% 42%,#fff 0 30%,transparent 31%),radial-gradient(circle at 74% 60%,#fff 0 22%,transparent 23%),radial-gradient(ellipse at 50% 72%,#fff 0 46%,transparent 47%);
+  filter:drop-shadow(0 6px 6px rgba(60,90,140,.18));animation:awan-g 30s ease-in-out infinite alternate}
+@keyframes awan-g{from{translate:-12% 0}to{translate:40% 0}}
+.burung{position:absolute;left:-12%;width:7%;pointer-events:none;z-index:1;animation:terbang 22s linear infinite}
+.burung path{animation:kepak .5s ease-in-out infinite alternate;transform-origin:20px 8px}
+@keyframes terbang{from{translate:0 0}50%{translate:60vw 18px}to{translate:130vw -10px}}
+@keyframes kepak{from{transform:scaleY(1)}to{transform:scaleY(-.6)}}
+.kupu-g{position:absolute;width:5%;pointer-events:none;z-index:2;animation:kupu 7s ease-in-out infinite}
+.kupu-g .sayap{transform-origin:15px 12px;animation:kepak-k .22s ease-in-out infinite alternate}
+@keyframes kepak-k{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+@keyframes kupu{0%,100%{translate:0 0}25%{translate:18px -22px}50%{translate:-10px -34px}75%{translate:-22px -10px}}
+.kilau-g{position:absolute;color:#FFF6B0;font-size:1.1rem;font-style:normal;text-shadow:0 0 6px #FFD54A;pointer-events:none;z-index:3;animation:kilau-g 1.8s ease-in-out infinite}
+@keyframes kilau-g{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.anak-g,.layang-k,.awan-g,.burung,.burung path,.kupu-g,.kupu-g .sayap,.kilau-g{animation:none}}
 .papan-g{position:absolute;transform:translate(-50%,-30%);display:flex;gap:.35rem;align-items:center;background:#fff;border:3px solid var(--c);color:#1B2A55;border-radius:999px;padding:.15rem .6rem;font:800 .8rem/1.2 var(--display);box-shadow:0 3px 8px rgba(0,0,0,.25);white-space:nowrap;z-index:1;pointer-events:none}
 .papan-g small{font:800 .7rem var(--body);color:var(--c)}
 .tanah{margin:-10px -1rem 0;position:relative;z-index:0;height:84px;border-radius:50% 50% 0 0/40px 40px 0 0;background:linear-gradient(#7DDA8E,#4FBF73);display:grid;place-items:center;box-shadow:inset 0 6px 0 rgba(255,255,255,.35)}
