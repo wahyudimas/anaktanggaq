@@ -207,7 +207,7 @@
     audioCtx(); // dibuat saat anak/ortu mengetuk, supaya browser mengizinkan
     if (mic.stream) return Promise.resolve(true);
     if (mic.ditolak || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } })
       .then(function (s) { mic.stream = s; return true; })
       .catch(function () { mic.ditolak = true; return false; });
   }
@@ -303,7 +303,7 @@
     setTimeout(selesai, 6000); // jaga-jaga bila audio macet
   }
   function puji() { var k = "puji-" + (1 + Math.floor(Math.random() * 5)); return { lulus: true, suara: k, teks: UCAPAN[k] }; }
-  function belumLulus(k) { k = UCAPAN[k] ? k : "hampir"; return { lulus: false, suara: k, teks: UCAPAN[k] }; }
+  function belumLulus(k, pesan) { k = UCAPAN[k] ? k : "hampir"; return { lulus: false, suara: k, teks: pesan || UCAPAN[k] }; }
   function nilaiOtomatis(h, baris) {
     var n = jumlahBunyi(baris.ar), adaModel = typeof window.PENILAI_MODEL === "function";
     if (!h.adaSuara) return Promise.resolve(belumLulus("belum-dengar"));
@@ -316,7 +316,7 @@
     return pcm16k(h.url).then(function (pcm) {
       if (!pcm) return puji();
       return Promise.resolve(window.PENILAI_MODEL(pcm, baris)).then(function (r) {
-        return r && r.skor >= AMBANG_MODEL ? puji() : belumLulus(r && r.suara);
+        return r && r.skor >= AMBANG_MODEL ? puji() : belumLulus(r && r.suara, r && r.pesan);
       });
     }).catch(function () { return puji(); });
   }

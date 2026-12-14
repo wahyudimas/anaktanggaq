@@ -52,3 +52,27 @@ Ambang lain (suara asli): 0,15 → tolak benar 6,7%, terima mirip 8,7% ·
 3. `3-ekspor-onnx.py` (latih dengan semua data, ekspor ONNX + int8)
 4. `4-cek-int8.py` (bandingkan int8 vs asli, simpan filter mel)
 Model dan dataset diunduh dari huggingface.co ke `/tmp/m` dan `/tmp/ds/x`.
+
+## Versi 2 (14 Des 2026): lebih ramah suara perempuan & anak
+
+Masalah: bacaan benar sering ditolak. Penyebab utama: data latih berisi suara santri (kebanyakan laki-laki),
+sedangkan suara ibu dan anak jauh lebih tinggi. Dengan suara dinaikkan 4 semitone, model v1 hanya benar 7 dari 15 kasus uji.
+
+Perbaikan:
+- Kepala model dilatih ulang dengan suara asli + dinaikkan 1,15×, 1,3×, dan 1,45× (meniru suara perempuan/anak).
+  Skrip: `2b-latih-suara-tinggi.py` (FAKTOR=1.0,1.15,1.3,1.45). Fitur 1,3 dan 1,45 dibuat dengan `1-ekstrak-fitur.py 1.3`.
+- Ambang diturunkan ke 0,10, dan bacaan juga diterima bila tebakan teratas = huruf yang benar.
+- Seluruh ucapan didengar: suku kata dicari berurutan di semua potongan bunyi (potongan panjang dibelah di titik paling pelan),
+  jadi mengulang, "eee…", atau salah lalu membetulkan tetap lolos. Baris ≥3 suku kata boleh satu suku kata "hampir" (≥0,03).
+
+Uji silang per penutur (5 lipatan, penutur uji tidak ikut dilatih), per suku kata, aturan baru (≥0,10 atau tebakan teratas):
+
+| Suara | Bacaan benar ditolak | Huruf mirip diterima |
+|---|---|---|
+| asli | 5,2% | 13,5% |
+| dinaikkan 1,15× | 5,5% | 14,5% |
+| dinaikkan 1,3× | 6,9% | 15,8% |
+| dinaikkan 1,45× | 9,0% | 16,7% |
+
+Bandingkan v1 (ambang 0,25): 9,8% bacaan benar ditolak pada suara asli dan 12,5% pada 1,15×.
+Gantinya, huruf mirip (mis. ث/س, ذ/ظ) lebih sering lolos. Belum diuji dengan rekaman anak sungguhan.
