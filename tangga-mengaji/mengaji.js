@@ -159,7 +159,7 @@
     var h = '<div class="beranda">' +
       '<header class="atas"><div class="logo">Tangga <b>Mengaji</b></div>' +
       '<div class="atas-k"><span class="pill-bintang" title="Bintang terkumpul">⭐ ' + totalBintang() + '</span>' +
-      '<button class="ik" data-a="prestasi" aria-label="Kartu prestasi">📋</button><button class="ik" data-a="panduan" aria-label="Cara pakai">?</button></div></header>' +
+      (window.SAHABAT ? '<button class="ik" data-a="kebun" aria-label="Kebun Sahabat">🦕</button>' : '') + '<button class="ik" data-a="prestasi" aria-label="Kartu prestasi">📋</button><button class="ik" data-a="panduan" aria-label="Cara pakai">?</button></div></header>' +
       '<section class="sambut">' + LATAR +
       '<div class="sambut-isi"><p class="salam">Assalamu\'alaikum!</p>' +
       '<h1>' + (lulusN ? "Yuk lanjut setoran hari ini" : "Yuk mulai mengaji bersama Kiko") + '</h1>' +
@@ -167,6 +167,7 @@
       '<div class="meter"><b style="width:' + Math.round(lulusN / SEMUA.length * 100) + '%"></b></div>' +
       (next ? '<button class="btn besar" data-t="' + next.id + '">▶ Tangga ' + (SEMUA.indexOf(next) + 1) + '</button>' : '<button class="btn besar" data-a="prestasi">🏆 Jilid 1 tamat!</button>') +
       '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
+      (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
       '<nav class="jilid-tab">' + M.jilid.map(function (j) {
         return '<span class="jt' + (j.segera ? ' kunci' : ' aktif') + '">Jilid ' + j.n + (j.segera ? ' <small>segera</small>' : '') + '</span>';
       }).join("") + '</nav>' +
@@ -179,6 +180,7 @@
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
     app.querySelectorAll('[data-a="prestasi"]').forEach(function (b) { b.onclick = prestasi; });
     app.querySelector('[data-a="panduan"]').onclick = function () { panduan(); };
+    app.querySelectorAll('[data-a="kebun"]').forEach(function (b) { b.onclick = function () { window.SAHABAT.kebun(beranda); }; });
     var kini = app.querySelector(".lencana-g.kini");
     if (kini && lulusN) setTimeout(function () { kini.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);
     else window.scrollTo(0, 0);
@@ -496,10 +498,12 @@
       (belumL.length ? '<p class="small">Dilatih lagi besok: ' + belumL.map(function (b) { return '<span class="chip U"><span class="ar">' + esc(b.ar) + '</span></span>'; }).join(" ") + '</p>' : '') +
       '<div class="tombol">' + (next ? '<button class="btn besar" data-t="' + next.id + '">Tangga ' + (SEMUA.indexOf(next) + 1) + ' ▶</button>' : '') +
       (!st.lulus ? '<button class="btn" data-t="' + t.id + '">↺ Ulangi tangga ini</button>' : '') +
-      '<button class="btn" data-a="home">🗺️ Peta tangga</button></div></div></div>';
+      '<button class="btn" data-a="home">🗺️ Peta tangga</button>' + (window.SAHABAT ? '<button class="btn" data-a="kebun">🦕 Kebun Sahabat</button>' : '') + '</div></div></div>';
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
     app.querySelector('[data-a="home"]').onclick = beranda;
+    var kb = app.querySelector('[data-a="kebun"]'); if (kb) kb.onclick = function () { window.SAHABAT.kebun(beranda); };
     window.scrollTo(0, 0);
+    if (window.SAHABAT) window.SAHABAT.setelahSetoran();
   }
 
   // ---------- kartu prestasi ----------
