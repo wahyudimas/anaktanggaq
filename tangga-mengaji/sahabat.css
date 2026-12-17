@@ -96,3 +96,8 @@
 .la-huruf .ar{font-size:1.8rem;background:#E7FAF1;border-radius:12px;padding:0 .5rem;line-height:1.5}
 /* header muat 4 ikon tanpa logo patah baris */
 @media (max-width:420px){.logo{font-size:1.25rem;white-space:nowrap}}
+/* tautan ke Tangga Hafizh di beranda mengaji */
+.kartu-hafizh{display:flex;align-items:center;gap:.7rem;margin-top:1rem;border-radius:24px;padding:.75rem .9rem;text-decoration:none;color:#fff;
+  background:linear-gradient(100deg,#3B3392,#7A6BF2);box-shadow:0 7px 0 #241F66,0 12px 20px rgba(43,39,112,.25)}
+.kartu-hafizh:active{transform:translateY(5px);box-shadow:0 2px 0 #241F66}
+.kh-ikon{font-size:2rem;line-height:1}

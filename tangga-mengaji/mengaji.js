@@ -168,6 +168,7 @@
       (next ? '<button class="btn besar" data-t="' + next.id + '">▶ Tangga ' + (SEMUA.indexOf(next) + 1) + '</button>' : '<button class="btn besar" data-a="prestasi">🏆 Jilid 1 tamat!</button>') +
       '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
       (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
+      '<a class="kartu-hafizh" href="hafizh.html"><span class="kh-ikon">🌙</span><span class="kk-teks"><b>Tangga Hafizh</b><small>Hafalan Juz \'Amma: dengar, tirukan, setor</small></span><span class="kk-panah">▶</span></a>' +
       '<nav class="jilid-tab">' + M.jilid.map(function (j) {
         return '<span class="jt' + (j.segera ? ' kunci' : ' aktif') + '">Jilid ' + j.n + (j.segera ? ' <small>segera</small>' : '') + '</span>';
       }).join("") + '</nav>' +
@@ -535,6 +536,12 @@
     };
     window.scrollTo(0, 0);
   }
+
+  // jeda otomatis bila aplikasi ditinggal (tab disembunyikan / layar dikunci), supaya mikrofon tidak terus menyala
+  document.addEventListener("visibilitychange", function () {
+    var s = SESI;
+    if (document.hidden && s && s.el && !s.manual && !s.jeda) { s.jeda = true; berhentiDengar(); status("jeda", "Kiko istirahat sebentar. Ketuk 🎤 kalau sudah siap."); }
+  });
 
   if (test) window.__mengaji = { S: function () { return S; }, beranda: beranda, mulai: mulai };
   if (document.fonts) document.fonts.load('700 40px "Naskh ATQ"', "بَ");

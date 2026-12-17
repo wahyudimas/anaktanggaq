@@ -34,7 +34,10 @@
   var D = muat();
   function simpan() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
   function ngaji() { try { return JSON.parse(localStorage.getItem(KEY_NGAJI)) || {}; } catch (e) { return {}; } }
-  function jumlahLulus() { var t = ngaji().tangga || {}; return Object.keys(t).filter(function (k) { return t[k].lulus; }).length; }
+  function lulusNgaji() { var t = ngaji().tangga || {}; return Object.keys(t).filter(function (k) { return t[k].lulus; }).length; }
+  // tiap surat yang selesai dihafal di Tangga Hafizh dihitung seperti 1 tangga
+  function suratHafal() { try { var d = JSON.parse(localStorage.getItem("atq-hafizh-v1")); return (d && d.selesai && d.selesai.length) || 0; } catch (e) { return 0; } }
+  function jumlahLulus() { return lulusNgaji() + suratHafal(); }
   function semuaTangga() { return (window.MENGAJI && window.MENGAJI.jilid[0].tangga) || []; }
   function terbuka() { return DAFTAR.slice(0, Math.min(DAFTAR.length, Math.floor(jumlahLulus() / 2))); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -67,7 +70,7 @@
   function setelahSetoran() {
     D.tiket = Math.min(3, (D.tiket || 0) + 1);
     var baru = terbuka().filter(function (h) { return D.dilihat.indexOf(h.id) < 0; });
-    var tamat = jumlahLulus() >= semuaTangga().length && semuaTangga().length > 0 && !D.mahkota;
+    var tamat = lulusNgaji() >= semuaTangga().length && semuaTangga().length > 0 && !D.mahkota;
     simpan();
     var urut = baru.slice();
     var lanjut = function () {
@@ -79,7 +82,7 @@
   }
   function tiketToast() {
     var sisa = jumlahLulus() % 2;
-    var t = el('<div class="toast-s">🎟️ Dapat tiket main! <b>' + D.tiket + '</b>' + (terbuka().length < DAFTAR.length ? '<br><small>🥚 ' + (sisa ? "1 tangga lagi, telurnya menetas!" : "Selesaikan 2 tangga untuk menetaskan telur") + '</small>' : '') + '</div>');
+    var t = el('<div class="toast-s">🎟️ Dapat tiket main! <b>' + D.tiket + '</b>' + (terbuka().length < DAFTAR.length ? '<br><small>🥚 ' + (sisa ? "1 tangga lagi, telurnya menetas!" : "Selesaikan 2 tangga atau 2 surat hafalan untuk menetaskan telur") + '</small>' : '') + '</div>');
     document.body.appendChild(t); setTimeout(function () { t.classList.add("hilang"); }, 3200); setTimeout(function () { t.remove(); }, 3800);
   }
   function menetas(h, lalu) {
@@ -119,7 +122,7 @@
     var punya = terbuka(), sisa = jumlahLulus() % 2;
     var h = '<div class="kebun"><header class="atas"><button class="ik" data-a="kembali" aria-label="Kembali">←</button><div class="logo">Kebun <b>Sahabat</b></div><span class="pill-bintang">🎟️ ' + (D.tiket || 0) + '</span></header>' +
       '<section class="taman" aria-label="Taman sahabat"><i class="matahari"></i><i class="awan a1"></i><i class="awan a2"></i><i class="bukit-b"></i><i class="bukit-d"></i><i class="kolam"></i>' +
-      (punya.length ? '' : '<p class="taman-kosong">Selesaikan 2 tangga mengaji untuk menetaskan telur pertama!</p>') +
+      (punya.length ? '' : '<p class="taman-kosong">Selesaikan 2 tangga mengaji atau 2 surat hafalan untuk menetaskan telur pertama!</p>') +
       '<div class="taman-isi"></div></section>' +
       '<div class="kebun-aksi"><button class="btn besar" data-a="main">🏃 Main Lari Sahabat <span class="tiket">🎟️ ' + (D.tiket || 0) + '</span></button></div>' +
       '<div class="info-sahabat" hidden></div>' +
