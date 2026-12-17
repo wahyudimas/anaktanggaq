@@ -168,7 +168,7 @@
       (next ? '<button class="btn besar" data-t="' + next.id + '">▶ Tangga ' + (SEMUA.indexOf(next) + 1) + '</button>' : '<button class="btn besar" data-a="prestasi">🏆 Jilid 1 tamat!</button>') +
       '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
       (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
-      '<a class="kartu-hafizh" href="hafizh.html"><span class="kh-ikon">🌙</span><span class="kk-teks"><b>Tangga Hafizh</b><small>Hafalan Juz \'Amma: dengar, tirukan, setor</small></span><span class="kk-panah">▶</span></a>' +
+      '<a class="kartu-hafizh" href="hafizh.html"><span class="kh-ikon">🌙</span><span class="kk-teks"><b>Tangga Hafizh</b><small>Hafalan 114 surat: dengar, tirukan, setor</small></span><span class="kk-panah">▶</span></a>' +
       '<nav class="jilid-tab">' + M.jilid.map(function (j) {
         return '<span class="jt' + (j.segera ? ' kunci' : ' aktif') + '">Jilid ' + j.n + (j.segera ? ' <small>segera</small>' : '') + '</span>';
       }).join("") + '</nav>' +

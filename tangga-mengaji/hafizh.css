@@ -81,3 +81,25 @@
   .langkah-pil small{display:none}
 }
 @media print{.atas-k,.sambut,.kartu-kebun,.langkah-info{display:none}}
+
+/* grup juz */
+.judul-daftar small{font:700 .85rem var(--body);color:var(--soft);margin-left:.4rem}
+.grup{margin-bottom:.7rem}
+.grup>summary{display:flex;justify-content:space-between;align-items:center;gap:.6rem;background:linear-gradient(100deg,#3B3392,#7A6BF2);color:#fff;border-radius:18px;padding:.7rem .9rem;cursor:pointer;list-style:none;box-shadow:0 5px 0 #241F66;margin-bottom:.7rem}
+.grup>summary::-webkit-details-marker{display:none}
+.grup>summary b{font:800 1.02rem var(--display)}
+.grup>summary span{font-size:.82rem;font-weight:800;background:rgba(255,255,255,.2);border-radius:999px;padding:.15rem .6rem;white-space:nowrap}
+.grup>summary span::after{content:" ▾"}.grup[open]>summary span::after{content:" ▴"}
+
+/* pilihan suara */
+.kartu-qari{width:100%;display:flex;align-items:center;gap:.7rem;margin:.9rem 0 .2rem;background:#fff;border:0;border-radius:22px;padding:.6rem .8rem;text-align:left;box-shadow:0 5px 0 #E8DCC6}
+.kartu-qari:active{transform:translateY(3px);box-shadow:0 2px 0 #E8DCC6}
+.kq-ikon{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;background:#EEF0FF}
+.kq-teks{flex:1;display:grid}.kq-teks small{color:var(--soft);font-size:.8rem}.kq-teks b{font:800 1.05rem var(--display)}
+.kq-ganti{font-weight:800;font-size:.85rem;color:#fff;background:var(--ungu);border-radius:999px;padding:.3rem .8rem}
+.qari-list li{padding:.35rem .5rem;border:3px solid transparent}
+.qari-list li.pilih{border-color:var(--mint);background:#E7FAF1}
+.q-pilih{flex:1;display:flex;align-items:center;gap:.6rem;background:none;border:0;text-align:left;padding:.2rem;min-width:0}
+.q-pilih>span:last-child{display:grid}.q-pilih b{font:800 1rem var(--display)}
+.bulat.kecil{width:2.8rem;height:2.8rem;font-size:1.1rem;flex:none}
+.bulat.main{background:#FFE066;animation:gema 1.2s infinite}

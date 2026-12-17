@@ -1,6 +1,6 @@
-/* Tangga Hafizh — program hafalan Juz 'Amma untuk anak, di dalam Tangga Mengaji.
+/* Tangga Hafizh — program hafalan Al-Qur'an 30 juz (114 surat) untuk anak, di dalam Tangga Mengaji.
    Metode (gabungan yang dipakai banyak rumah tahfizh):
-   1. Talaqqi / sima'  : dengar bacaan guru (murattal Syaikh Al-Husary) berulang kali.
+   1. Talaqqi / sima'  : dengar bacaan guru (qari bisa dipilih, ada yang bersama anak-anak) berulang kali.
    2. Talqin + tikrar  : tirukan per ayat, diulang 3 kali sampai lancar.
    3. Rabth (sambung)  : baca ayat-ayat potongan itu bersambung.
    4. Tasmi' (setor)   : baca tanpa melihat; tulisan disembunyikan, ada bantuan kata pertama.
@@ -15,7 +15,17 @@
   var app = document.getElementById("app");
   var KEY = "atq-hafizh-v1";
   var test = /[?&]test=1/.test(location.search);
-  var AUDIO = "https://everyayah.com/data/Husary_128kbps/";
+  var EA = "https://everyayah.com/data/";
+  // Pilihan suara. `kali`: perkiraan panjang rekaman dibanding satu bacaan (rekaman "anak" berisi guru + anak menirukan).
+  var QARI = [
+    { id: "husary", ikon: "🧔", nama: "Syaikh Al-Husary", ket: "Pelan dan sangat jelas. Cocok untuk mulai.", url: function (k) { return EA + "Husary_128kbps/" + k + ".mp3"; } },
+    { id: "anak", ikon: "🧒", nama: "Bersama anak-anak", ket: "Syaikh Al-Minshawi membaca, lalu anak-anak menirukan.", kali: 2,
+      url: function (k) { return "https://archive.org/download/32kb----mp3---quran-6236-ayah--verse-by-verse----___by_____alminshawy-----teac/" + k.slice(0, 3) + ".zip/" + k + ".mp3"; } },
+    { id: "minshawi", ikon: "🌙", nama: "Syaikh Al-Minshawi", ket: "Lembut dan tenang.", url: function (k) { return EA + "Minshawy_Murattal_128kbps/" + k + ".mp3"; } },
+    { id: "alafasy", ikon: "🎵", nama: "Syaikh Mishary Alafasy", ket: "Merdu, nada yang sering didengar anak.", url: function (k) { return EA + "Alafasy_128kbps/" + k + ".mp3"; } },
+    { id: "basit", ikon: "⭐", nama: "Syaikh Abdul Basit", ket: "Suara kuat dan mantap.", url: function (k) { return EA + "Abdul_Basit_Murattal_192kbps/" + k + ".mp3"; } }
+  ];
+  function qari() { return QARI.filter(function (q) { return q.id === S.qari; })[0] || QARI[0]; }
   var JEDA = [1, 2, 4, 7, 15, 30]; // hari sampai muraja'ah berikutnya, menurut level (1..6)
   var MAKS_ULANG = 3;              // muraja'ah per hari paling banyak
   var TUNGGU = test ? 4000 : 9000; // berhenti menunggu bila anak diam selama ini
@@ -46,7 +56,24 @@
     var lancar = ps.filter(function (p) { return st(p) && st(p).lv >= 3; }).length;
     return { n: ps.length, hafal: hafal, lancar: lancar, selesai: hafal === ps.length, mutqin: lancar === ps.length };
   }
+  function suratNo(no) { return H.surat.filter(function (x) { return x.no === no; })[0]; }
+  // ayat tiap surat diunduh saat diperlukan (quran/NNN.json), supaya halaman tetap ringan
+  var tungguSurat = {};
+  function muatSurat(s) {
+    if (s.ayat) return Promise.resolve(s);
+    if (!tungguSurat[s.no]) tungguSurat[s.no] = fetch("quran/" + ("00" + s.no).slice(-3) + ".json")
+      .then(function (r) { if (!r.ok) throw new Error("gagal"); return r.json(); })
+      .then(function (a) { s.ayat = a; return s; })
+      .catch(function (e) { delete tungguSurat[s.no]; throw e; });
+    return tungguSurat[s.no];
+  }
   function suratHafal() { return H.surat.filter(function (s) { return statusSurat(s).selesai; }).length; }
+  function beruntun() { // jumlah hari berturut-turut ada setoran (hari ini belum setor tidak memutus)
+    var n = 0, d = new Date();
+    if (!S.hari[tgl(d)]) d.setDate(d.getDate() - 1);
+    while (S.hari[tgl(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
   function potongBaru() { var n = null; POTONG.some(function (p) { if (!st(p)) { n = p; return true; } }); return n; }
   function jatuhTempo() {
     var hari = tgl();
@@ -83,24 +110,27 @@
   // murattal per ayat. Lama bacaan dipakai sebagai patokan panjang bacaan anak.
   var lamaAyat = {};
   function kunci(s, a) { return ("00" + s).slice(-3) + ("00" + a).slice(-3); }
-  function kiraLama(s, a) { return Math.max(1.6, H.surat.filter(function (x) { return x.no === s; })[0].ayat[a - 1][0].split(/\s+/).length * 0.75); }
+  function kiraLama(s, a) { var x = suratNo(s); return Math.max(1.6, (x.ayat ? x.ayat[a - 1][0].split(/\s+/).length : 6) * 0.75); }
   var putaran = null;
-  function putar(s, a) {
+  function putar(s, a, q) {
+    q = q || qari();
     return new Promise(function (ok) {
-      var k = kunci(s, a), selesai = false;
+      var k = kunci(s, a), kq = q.id + k, selesai = false;
       var akhir = function () { if (selesai) return; selesai = true; putaran = null; ok(); };
-      if (test || !window.Audio) { lamaAyat[k] = lamaAyat[k] || kiraLama(s, a); setTimeout(akhir, 120); return; }
-      var au = new Audio(AUDIO + k + ".mp3");
+      if (test || !window.Audio) { setTimeout(akhir, 120); return; }
+      var au = new Audio(q.url(k));
       putaran = au;
-      au.onloadedmetadata = function () { if (isFinite(au.duration)) lamaAyat[k] = au.duration; };
+      au.onloadedmetadata = function () { if (isFinite(au.duration)) lamaAyat[kq] = au.duration / (q.kali || 1); };
       au.onended = akhir;
-      au.onerror = function () { lamaAyat[k] = lamaAyat[k] || kiraLama(s, a); akhir(); };
-      var p = au.play(); if (p && p.catch) p.catch(function () { lamaAyat[k] = lamaAyat[k] || kiraLama(s, a); akhir(); });
-      setTimeout(akhir, 60000);
+      // suara pilihan gagal dimuat: pakai Syaikh Al-Husary supaya setoran tetap jalan
+      var gagal = function () { if (selesai) return; if (q !== QARI[0]) { selesai = true; putaran = null; putar(s, a, QARI[0]).then(ok); } else akhir(); };
+      au.onerror = gagal;
+      var p = au.play(); if (p && p.catch) p.catch(gagal);
+      setTimeout(akhir, 90000);
     });
   }
   function hentikanPutar() { if (putaran) { try { putaran.pause(); } catch (e) {} if (putaran.onended) putaran.onended(); } }
-  function patokan(s, a) { return lamaAyat[kunci(s, a)] || kiraLama(s, a); }
+  function patokan(s, a) { return lamaAyat[qari().id + kunci(s, a)] || kiraLama(s, a); }
 
   // ---------- mikrofon (hanya mengukur kerasnya suara, tidak merekam) ----------
   var mic = { stream: null, ditolak: false };
@@ -154,7 +184,7 @@
     var adaRencana = r.ulang.length || r.baru;
     var h = '<div class="beranda hafizh">' +
       '<header class="atas"><a class="ik" href="./" aria-label="Kembali ke Tangga Mengaji">←</a><div class="logo">Tangga <b>Hafizh</b></div>' +
-      '<div class="atas-k"><span class="pill-bintang" title="Surat yang sudah hafal">📖 ' + nHafal + '</span>' +
+      '<div class="atas-k">' + (beruntun() > 1 ? '<span class="pill-bintang" title="Hari berturut-turut setoran">🔥 ' + beruntun() + '</span>' : '<span class="pill-bintang" title="Surat yang sudah hafal">📖 ' + nHafal + '</span>') +
       (window.SAHABAT ? '<button class="ik" data-a="kebun" aria-label="Kebun Sahabat">🦕</button>' : '') +
       '<button class="ik" data-a="panduan" aria-label="Cara pakai">?</button></div></header>' +
       '<section class="sambut malam">' + LANGIT +
@@ -163,28 +193,37 @@
         r.ulang.map(function (p) { return '<li><span class="tag ulang">🔁 Ulang</span> ' + esc(label(p)) + '</li>'; }).join("") +
         (r.baru ? '<li><span class="tag baru">✨ Baru</span> ' + esc(label(r.baru)) + '</li>' : '') + '</ul>' +
         '<button class="btn besar" data-a="mulai">▶ Mulai setoran</button>'
-        : '<h1>' + (r.berikut ? "Setoran hari ini selesai! 🎉" : "Juz 'Amma khatam! 🏆") + '</h1>' +
+        : '<h1>' + (r.berikut ? "Setoran hari ini selesai! 🎉" : "Al-Qur'an 30 juz khatam! 🏆") + '</h1>' +
           (r.berikut ? '<p class="sub">Besok Kiko siapkan ayat berikutnya. Mau tambah sekarang?</p><button class="btn" data-a="tambah">✨ Tambah ' + esc(label(r.berikut)) + '</button>' : '')) +
       '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
       (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
       '<div class="langkah-info"><b>5 langkah Kiko:</b> <span>👂 Dengar</span><span>🗣️ Tirukan 3×</span><span>🔗 Sambung</span><span>🙈 Tanpa lihat</span><span>🔁 Ulang terjadwal</span></div>' +
-      '<p class="catatan">Juz \'Amma, mulai dari Al-Fatihah lalu An-Nas mundur ke An-Naba\'. Latihan pendamping, bukan pengganti guru tahfizh.</p>' +
-      '<h2 class="judul-daftar">Tangga surat</h2><ol class="daftar-surat">';
+      '<button class="kartu-qari" data-a="qari"><span class="kq-ikon">' + qari().ikon + '</span><span class="kq-teks"><small>Suara yang ditirukan</small><b>' + esc(qari().nama) + '</b></span><span class="kq-ganti">Ganti</span></button>' +
+      '<p class="catatan">Semua 114 surat. Mulai dari Al-Fatihah dan Juz \'Amma (An-Nas mundur ke An-Naba\'), lalu Juz 29, Juz 28, dan Al-Baqarah sampai Al-Hadid. Latihan pendamping, bukan pengganti guru tahfizh.</p>' +
+      '<h2 class="judul-daftar">Tangga surat <small>' + nHafal + ' dari 114 hafal</small></h2>';
+    var gKini = r.berikut ? r.berikut.s.g : 0, gBuka = -1;
     H.surat.forEach(function (s, si) {
       var t = statusSurat(s);
+      if (s.g !== gBuka) {
+        if (gBuka >= 0) h += '</ol></details>';
+        gBuka = s.g;
+        var ang = H.surat.filter(function (x) { return x.g === s.g; }), hf = ang.filter(function (x) { return statusSurat(x).selesai; }).length;
+        h += '<details class="grup"' + (s.g === gKini ? " open" : "") + '><summary><b>' + esc(H.grup[s.g]) + '</b><span>' + hf + '/' + ang.length + ' surat</span></summary><ol class="daftar-surat">';
+      }
       var berikutnya = r.berikut && r.berikut.s === s;
       h += '<li><button class="surat' + (t.selesai ? " hafal" : "") + (t.mutqin ? " mutqin" : "") + (berikutnya ? " kini" : "") + '" data-s="' + s.no + '" style="--c:' + warnaSurat(si) + '">' +
         '<span class="no">' + (t.mutqin ? "👑" : t.selesai ? "✓" : si + 1) + '</span>' +
-        '<span class="nm"><b>' + esc(s.nama) + '</b><small>' + esc(s.arti) + ' · ' + s.ayat.length + ' ayat</small>' +
+        '<span class="nm"><b>' + esc(s.nama) + '</b><small>' + esc(s.arti) + ' · ' + s.n + ' ayat</small>' +
         '<span class="meter-s"><i style="width:' + Math.round(t.hafal / t.n * 100) + '%"></i></span></span>' +
         '<span class="ar nm-ar" lang="ar">' + esc(s.ar) + '</span></button></li>';
     });
-    h += '</ol><p class="sumber small">Teks Al-Qur\'an: Tanzil Uthmani (tanzil.net). Terjemah: quran-json (CC BY-SA 4.0). Murattal: Syaikh Mahmud Khalil Al-Husary (everyayah.com). Suara si kecil tidak direkam dan tidak dikirim ke mana pun.</p></div>';
+    h += '</ol></details><p class="sumber small">Teks Al-Qur\'an: Tanzil Uthmani (tanzil.net). Terjemah: quran-json (CC BY-SA 4.0). Murattal: everyayah.com dan archive.org (Al-Minshawi bersama anak-anak). Suara si kecil tidak direkam dan tidak dikirim ke mana pun.</p></div>';
     app.innerHTML = h;
     var q = function (x) { return app.querySelector(x); };
     if (q('[data-a="mulai"]')) q('[data-a="mulai"]').onclick = function () { jalankan(antrianHariIni()); };
     if (q('[data-a="tambah"]')) q('[data-a="tambah"]').onclick = function () { jalankan([{ p: r.berikut, jenis: "baru" }]); };
     q('[data-a="panduan"]').onclick = function () { panduan(); };
+    app.querySelectorAll('[data-a="qari"]').forEach(function (b) { b.onclick = function () { pilihQari(beranda); }; });
     app.querySelectorAll('[data-a="kebun"]').forEach(function (b) { b.onclick = function () { window.SAHABAT.kebun(beranda); }; });
     app.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { lembarSurat(+b.getAttribute("data-s")); }; });
     window.scrollTo(0, 0);
@@ -197,11 +236,11 @@
   }
 
   function lembarSurat(no) {
-    var s = H.surat.filter(function (x) { return x.no === no; })[0];
+    var s = suratNo(no);
     var ps = POTONG.filter(function (p) { return p.s === s; });
     var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi lembar">' +
       '<button class="tutup-m" aria-label="Tutup">✕</button>' +
-      '<h2>' + esc(s.nama) + ' <span class="ar" lang="ar">' + esc(s.ar) + '</span></h2><p class="small">' + esc(s.arti) + ' · ' + s.ayat.length + ' ayat · ' + ps.length + ' bagian</p>' +
+      '<h2>' + esc(s.nama) + ' <span class="ar" lang="ar">' + esc(s.ar) + '</span></h2><p class="small">' + esc(s.arti) + ' · ' + s.n + ' ayat · ' + ps.length + ' bagian</p>' +
       '<ul class="bagian">' + ps.map(function (p) {
         var x = st(p);
         return '<li><span><b>Ayat ' + (p.dari === p.sampai ? p.dari : p.dari + "–" + p.sampai) + '</b><small>' +
@@ -216,11 +255,29 @@
     document.body.appendChild(m);
   }
 
+  function pilihQari(lalu) {
+    var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi lembar">' +
+      '<button class="tutup-m" aria-label="Tutup">✕</button><h2>Pilih suara</h2>' +
+      '<p class="small">Si kecil akan menirukan suara ini. Ketuk 🔊 untuk mencoba (Al-Ikhlas ayat 1).</p><ul class="bagian qari-list">' +
+      QARI.map(function (q) {
+        return '<li class="' + (q.id === qari().id ? "pilih" : "") + '"><button class="q-pilih" data-q="' + q.id + '"><span class="kq-ikon">' + q.ikon + '</span><span><b>' + esc(q.nama) + '</b><small>' + esc(q.ket) + '</small></span></button>' +
+          '<button class="bulat kecil" data-coba="' + q.id + '" aria-label="Coba dengar ' + esc(q.nama) + '">🔊</button></li>';
+      }).join("") + '</ul></div></div>');
+    var tutup = function () { hentikanPutar(); m.remove(); if (lalu) lalu(); };
+    m.querySelector(".tutup-m").onclick = tutup;
+    m.onclick = function (e) { if (e.target === m) tutup(); };
+    m.querySelectorAll("[data-q]").forEach(function (b) { b.onclick = function () { S.qari = b.getAttribute("data-q"); simpan(); tutup(); }; });
+    m.querySelectorAll("[data-coba]").forEach(function (b) {
+      b.onclick = function () { hentikanPutar(); var q = QARI.filter(function (x) { return x.id === b.getAttribute("data-coba"); })[0]; b.classList.add("main"); putar(112, 1, q).then(function () { b.classList.remove("main"); }); };
+    });
+    document.body.appendChild(m);
+  }
+
   function panduan(lalu) {
     var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi">' +
       '<img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
       '<h2>Cara menghafal bersama Kiko</h2><ol>' +
-      '<li><b>Dengar</b> bacaan Syaikh Al-Husary beberapa kali sambil melihat ayatnya.</li>' +
+      '<li><b>Dengar</b> bacaan qari beberapa kali sambil melihat ayatnya. Suaranya bisa dipilih lewat tombol 🎙️, ada juga yang bersama anak-anak.</li>' +
       '<li><b>Tirukan</b> tiap ayat 3 kali. Kiko langsung mendengarkan, tidak perlu tekan tombol.</li>' +
       '<li><b>Sambung</b> ayat-ayatnya jadi satu bacaan.</li>' +
       '<li><b>Tanpa lihat:</b> tulisan disembunyikan. Kalau lupa, Kiko kasih bantuan kata pertama.</li>' +
@@ -243,7 +300,13 @@
 
   function jalankan(antrian) {
     if (!antrian.length) return beranda();
-    siapkanMic().then(function (ok) {
+    audioCtx();
+    var perlu = antrian.map(function (x) { return x.p.s; }).filter(function (x, k, a) { return a.indexOf(x) === k; });
+    Promise.all(perlu.map(muatSurat)).then(siapkanMic, function () {
+      var t = el('<div class="toast-s">Ayatnya belum bisa dimuat. Cek internet, lalu coba lagi, ya.</div>'); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3500);
+      return null;
+    }).then(function (ok) {
+      if (ok === null) return;
       SESI = { antrian: antrian, idx: 0, token: 0, manual: !ok, nJeda: 0 };
       mulaiPotong();
     });
@@ -255,7 +318,7 @@
     s.langkah = it.jenis === "baru" ? ["dengar", "tiru", "sambung", "tutup"] : ["tutup"];
     s.ayat = []; for (var a = p.dari; a <= p.sampai; a++) s.ayat.push(a);
     var si = p.si, c = warnaSurat(si);
-    var tampilBasmalah = p.dari === 1 && p.s.no !== 1;
+    var tampilBasmalah = p.dari === 1 && p.s.no !== 1 && p.s.no !== 9; // At-Taubah tanpa basmalah
     app.innerHTML = '<div class="sesi hafizh-sesi" style="--w:' + c + '">' +
       '<div class="bar"><button class="x" aria-label="Keluar">✕</button>' +
       '<div class="langkah-pil">' + s.langkah.map(function (l) { var L = LANGKAH.filter(function (x) { return x[0] === l; })[0]; return '<span data-l="' + l + '">' + L[1] + '<small>' + L[2] + '</small></span>'; }).join("") + '</div>' +
@@ -390,7 +453,7 @@
     var s = SESI; semuaAyat("lihat");
     return urut(s.ayat, function (a) {
       tampilAyat(a, "lihat", true);
-      return putarAyat(a, tk, "Dengarkan sambil lihat ayatnya…").then(function () { return putarAyat(a, tk, "Sekali lagi, dengarkan baik-baik…"); })
+      return putarAyat(a, tk, "Dengarkan sambil lihat ayatnya…").then(function () { return qari().kali ? null : putarAyat(a, tk, "Sekali lagi, dengarkan baik-baik…"); })
         .then(function () { tampilAyat(a, "lihat", false); });
     }).then(function () {
       return urut(s.ayat, function (a) { tampilAyat(a, "lihat", true); return putarAyat(a, tk, "Sekarang semuanya bersambung…").then(function () { tampilAyat(a, "lihat", false); }); });
@@ -469,10 +532,10 @@
     var hh = S.hari[hari] || (S.hari[hari] = {});
     if (s.jenis === "baru") hh.baru = (hh.baru || 0) + 1; else hh.ulang = (hh.ulang || 0) + 1;
     S.selesai = H.surat.filter(function (x) { return statusSurat(x).selesai; }).map(function (x) { return x.no; }); // dibaca Kebun Sahabat
-    // simpan hanya 14 hari terakhir
-    Object.keys(S.hari).sort().slice(0, -14).forEach(function (k) { delete S.hari[k]; });
+    // simpan hanya 60 hari terakhir
+    Object.keys(S.hari).sort()  .slice(0, -60).forEach(function (k) { delete S.hari[k]; });
     simpan();
-    var suratTamat = s.jenis === "baru" && statusSurat(p.s).selesai && p.k === p.s.potong.length - 1;
+    var suratTamat = s.jenis === "baru" && statusSurat(p.s).selesai;
     var ada = s.idx + 1 < s.antrian.length;
     var c = warnaSurat(p.si);
     bunyiLulus(); konfeti(suratTamat ? 90 : 50);
