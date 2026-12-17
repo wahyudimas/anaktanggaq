@@ -364,7 +364,7 @@
             return;
           }
           if (!h.ada) return ok("diam");
-          ok(h.lama >= Math.max(0.5, ref * 0.3) ? "ok" : "kurang");
+          ok(h.lama >= Math.max(0.5, ref * 0.2) ? "ok" : "kurang"); // murattal Al-Husary lambat; anak biasanya jauh lebih cepat
         });
       });
     }).then(function (r) { s.aktif = false; return bolehLanjut(tk).then(function () { return r; }); });
