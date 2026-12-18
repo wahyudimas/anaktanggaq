@@ -210,7 +210,7 @@
     audioCtx(); // dibuat saat anak/ortu mengetuk, supaya browser mengizinkan
     if (mic.stream) return Promise.resolve(true);
     if (mic.ditolak || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } })
+    return navigator.mediaDevices.getUserMedia(window.TELINGA.KENDALA)
       .then(function (s) { mic.stream = s; return true; })
       .catch(function () { mic.ditolak = true; return false; });
   }
@@ -222,23 +222,19 @@
   function rekam(onLevel) {
     return new Promise(function (resolve) {
       var ctx = audioCtx();
-      var src = ctx.createMediaStreamSource(mic.stream), an = ctx.createAnalyser();
-      an.fftSize = 1024; src.connect(an);
-      var buf = new Float32Array(an.fftSize), chunks = [], mr = null;
+      // Telinga Kiko: bising selain suara orang disaring sebelum direkam dan dinilai
+      var tel = window.TELINGA.buat(ctx, mic.stream, { rekam: true });
+      var chunks = [], mr = null;
       if (window.MediaRecorder) {
-        try { mr = new MediaRecorder(mic.stream); mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); }; mr.start(); } catch (e) { mr = null; }
+        try { mr = new MediaRecorder(tel.stream); mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); }; mr.start(); } catch (e) { mr = null; }
       }
       var r = rek = { batal: false };
-      var t0 = performance.now(), last = t0, lantai = 0.004, nL = 0;
+      var t0 = performance.now(), last = t0;
       var ada = false, akhirS = 0, lama = 0, potong = 0, dalam = false, diamSejak = 0, segM = 0;
       (function langkah() {
         var now = performance.now(), dt = now - last; last = now;
-        an.getFloatTimeDomainData(buf);
-        var sum = 0; for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-        var rms = Math.sqrt(sum / buf.length);
-        if (now - t0 < 300) lantai = (lantai * nL + rms) / (++nL);
-        var bersuara = now - t0 >= 300 && rms > Math.max(0.012, Math.min(lantai, 0.012) * 3.2);
-        if (onLevel) onLevel(Math.min(1, rms / 0.1), bersuara);
+        var u = tel.baca(now), bersuara = u.bersuara;
+        if (onLevel) onLevel(u.level, bersuara);
         if (bersuara) {
           ada = true;
           if (!dalam) { dalam = true; segM = now; }
@@ -250,13 +246,14 @@
         var selesai = r.batal || (ada && !dalam && now - akhirS > DIAM_SELESAI) || (!ada && now - t0 > TUNGGU_SUARA) || now - t0 > TUNGGU_SUARA + 12000;
         if (!selesai) { requestAnimationFrame(langkah); return; }
         if (dalam && akhirS - segM > 70) potong++;
-        src.disconnect(); if (rek === r) rek = null;
+        if (rek === r) rek = null;
+        var lepas = function () { setTimeout(tel.lepas, 50); };
         var hasil = { batal: r.batal, adaSuara: ada && lama > 120, lamaSuara: lama, potong: potong, url: null };
         if (onLevel) onLevel(0, false);
         if (mr && mr.state !== "inactive") {
-          mr.onstop = function () { if (chunks.length && !r.batal) hasil.url = URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || "audio/webm" })); resolve(hasil); };
+          mr.onstop = function () { if (chunks.length && !r.batal) hasil.url = URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || "audio/webm" })); lepas(); resolve(hasil); };
           mr.stop();
-        } else resolve(hasil);
+        } else { lepas(); resolve(hasil); }
       })();
     });
   }

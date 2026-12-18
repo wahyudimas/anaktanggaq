@@ -152,7 +152,7 @@
     audioCtx();
     if (mic.stream) return Promise.resolve(true);
     if (mic.ditolak || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } })
+    return navigator.mediaDevices.getUserMedia(window.TELINGA.KENDALA)
       .then(function (s) { mic.stream = s; return true; })
       .catch(function () { mic.ditolak = true; return false; });
   }
@@ -160,22 +160,16 @@
   var rek = null;
   function dengarkan(batasDetik, onLevel) {
     return new Promise(function (ok) {
-      var ctx = audioCtx(), src = ctx.createMediaStreamSource(mic.stream), an = ctx.createAnalyser();
-      an.fftSize = 1024; src.connect(an);
-      var buf = new Float32Array(an.fftSize), r = rek = { batal: false };
-      var t0 = performance.now(), last = t0, lantai = 0.004, nL = 0, ada = false, akhir = 0, lama = 0;
+      var tel = window.TELINGA.buat(audioCtx(), mic.stream), r = rek = { batal: false }; // bising selain suara orang disaring
+      var t0 = performance.now(), last = t0, ada = false, akhir = 0, lama = 0;
       (function langkah() {
         var now = performance.now(), dt = now - last; last = now;
-        an.getFloatTimeDomainData(buf);
-        var sum = 0; for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-        var rms = Math.sqrt(sum / buf.length);
-        if (now - t0 < 300) lantai = (lantai * nL + rms) / (++nL);
-        var bunyi = now - t0 >= 300 && rms > Math.max(0.012, Math.min(lantai, 0.012) * 3.2);
-        if (onLevel) onLevel(Math.min(1, rms / 0.1), bunyi);
+        var u = tel.baca(now), bunyi = u.bersuara;
+        if (onLevel) onLevel(u.level, bunyi);
         if (bunyi) { ada = true; lama += dt; akhir = now; }
         var stop = r.batal || (ada && now - akhir > DIAM) || (!ada && now - t0 > TUNGGU) || now - t0 > batasDetik * 1000;
         if (!stop) { requestAnimationFrame(langkah); return; }
-        src.disconnect(); if (rek === r) rek = null; if (onLevel) onLevel(0, false);
+        tel.lepas(); if (rek === r) rek = null; if (onLevel) onLevel(0, false);
         ok({ batal: r.batal, ada: ada && lama > 150, lama: lama / 1000 });
       })();
     });
