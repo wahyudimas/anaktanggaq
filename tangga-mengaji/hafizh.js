@@ -19,6 +19,9 @@
   // Pilihan suara. `kali`: perkiraan panjang rekaman dibanding satu bacaan (rekaman "anak" berisi guru + anak menirukan).
   var QARI = [
     { id: "husary", ikon: "🧔", nama: "Syaikh Al-Husary", ket: "Pelan dan sangat jelas. Cocok untuk mulai.", url: function (k) { return EA + "Husary_128kbps/" + k + ".mp3"; } },
+    // Qari anak: rekaman per surat (mp3quran.net) + waktu tiap ayat di suara-anak.js. Baru tersedia untuk surat 85–114.
+    { id: "saud", ikon: "👦", nama: "Ahmad Saud (qari anak)", ket: "Suara anak, khusus Juz 'Amma (Al-Buruj sampai An-Nas). Surat lain memakai Syaikh Al-Husary.",
+      waktu: (window.HAFIZH_WAKTU || {}).saud || {}, url: function (k) { return "https://cdn.mp3quran.net/audio/ahmad-saud/r1/" + k.slice(0, 3) + ".mp3"; } },
     { id: "anak", ikon: "🧒", nama: "Bersama anak-anak", ket: "Syaikh Al-Minshawi membaca, lalu anak-anak menirukan.", kali: 2,
       url: function (k) { return "https://archive.org/download/32kb----mp3---quran-6236-ayah--verse-by-verse----___by_____alminshawy-----teac/" + k.slice(0, 3) + ".zip/" + k + ".mp3"; } },
     { id: "minshawi", ikon: "🌙", nama: "Syaikh Al-Minshawi", ket: "Lembut dan tenang.", url: function (k) { return EA + "Minshawy_Murattal_128kbps/" + k + ".mp3"; } },
@@ -118,13 +121,24 @@
       var k = kunci(s, a), kq = q.id + k, selesai = false;
       var akhir = function () { if (selesai) return; selesai = true; putaran = null; ok(); };
       if (test || !window.Audio) { setTimeout(akhir, 120); return; }
-      var au = new Audio(q.url(k));
+      // suara pilihan gagal dimuat atau tidak punya surat ini: pakai Syaikh Al-Husary supaya setoran tetap jalan
+      var gagal = function () { if (selesai) return; if (q !== QARI[0]) { selesai = true; if (putaran) { try { putaran.pause(); } catch (e) {} } putaran = null; putar(s, a, QARI[0]).then(ok); } else akhir(); };
+      var seg = null;
+      if (q.waktu) { seg = q.waktu[s] && q.waktu[s][a]; if (!seg) { gagal(); return; } }
+      var au = new Audio(q.url(k) + (seg ? "#t=" + (seg[0] / 1000).toFixed(2) : ""));
       putaran = au;
-      au.onloadedmetadata = function () { if (isFinite(au.duration)) lamaAyat[kq] = au.duration / (q.kali || 1); };
       au.onended = akhir;
-      // suara pilihan gagal dimuat: pakai Syaikh Al-Husary supaya setoran tetap jalan
-      var gagal = function () { if (selesai) return; if (q !== QARI[0]) { selesai = true; putaran = null; putar(s, a, QARI[0]).then(ok); } else akhir(); };
       au.onerror = gagal;
+      if (seg) { // potong satu ayat dari rekaman satu surat
+        var dari = seg[0] / 1000, sampai = seg[1] / 1000 + 0.12;
+        lamaAyat[kq] = sampai - dari;
+        au.preload = "auto";
+        au.onloadedmetadata = function () { try { au.currentTime = dari; } catch (e) {} };
+        var jaga = setInterval(function () {
+          if (selesai) { clearInterval(jaga); return; }
+          if (au.currentTime >= sampai) { clearInterval(jaga); try { au.pause(); } catch (e) {} akhir(); }
+        }, 30);
+      } else au.onloadedmetadata = function () { if (isFinite(au.duration)) lamaAyat[kq] = au.duration / (q.kali || 1); };
       var p = au.play(); if (p && p.catch) p.catch(gagal);
       setTimeout(akhir, 90000);
     });
@@ -217,7 +231,7 @@
         '<span class="meter-s"><i style="width:' + Math.round(t.hafal / t.n * 100) + '%"></i></span></span>' +
         '<span class="ar nm-ar" lang="ar">' + esc(s.ar) + '</span></button></li>';
     });
-    h += '</ol></details><p class="sumber small">Teks Al-Qur\'an: Tanzil Uthmani (tanzil.net). Terjemah: quran-json (CC BY-SA 4.0). Murattal: everyayah.com dan archive.org (Al-Minshawi bersama anak-anak). Suara si kecil tidak direkam dan tidak dikirim ke mana pun.</p></div>';
+    h += '</ol></details><p class="sumber small">Teks Al-Qur\'an: Tanzil Uthmani (tanzil.net). Terjemah: quran-json (CC BY-SA 4.0). Murattal: everyayah.com, mp3quran.net (Ahmad Saud), dan archive.org (Al-Minshawi bersama anak-anak). Suara si kecil tidak direkam dan tidak dikirim ke mana pun.</p></div>';
     app.innerHTML = h;
     var q = function (x) { return app.querySelector(x); };
     if (q('[data-a="mulai"]')) q('[data-a="mulai"]').onclick = function () { jalankan(antrianHariIni()); };
