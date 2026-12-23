@@ -95,3 +95,13 @@ Latihan setoran huruf hijaiyah bertahap Jilid 1–6 (isi buatan sendiri, urutan 
 - Suara anak tidak dikirim atau disimpan. Catatan setoran dan bintang di `localStorage` (`atq-mengaji-v1`), Kartu prestasi bisa dicetak.
 - Isi: `isi-jilid1.js` dibuat oleh `python3 tools/buat-isi-mengaji.py tangga-mengaji/isi-jilid1.js`; tips makhraj dan file suara contoh di `isi.js`. Semua teks Arab, latin, dan tips wajib dicek ustadz/ustadzah sebelum dijual.
 - `?test=1` untuk uji otomatis.
+
+## Dompet (`dompet/`)
+
+Catatan pengeluaran keluarga di `https://anaktanggaq.pages.dev/dompet/`. Statis, tanpa server dan tanpa akun. Bisa dibuka offline setelah dibuka sekali.
+
+- `dompet/dompet.js`: data, hitungan, layar, dan aksi. Kategori dan kata kuncinya ada di `CATS`, pembagian bujet awal di `SHARE`.
+- `dompet/alat.js`: ikon, format rupiah, pembaca nominal ("15rb", "2,5jt") dan tanggal ("kemarin", "tgl 12").
+- `dompet/sw.js`: cache offline. Naikkan `V` kalau daftar berkasnya berubah.
+- Catatan tersimpan di `localStorage` (`atq-dompet-v1`) di browser pemakai. Tidak ada data yang dikirim, dan halaman ini sengaja tidak memasang Meta Pixel.
+- Font Plus Jakarta Sans (OFL), ikon Lucide (ISC), gambar Fluent Emoji dari Microsoft (MIT).
