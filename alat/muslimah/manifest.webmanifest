@@ -1,0 +1,31 @@
+{
+  "name": "Jurnal Muslimah · Anak Tangga Q",
+  "short_name": "Jurnal",
+  "description": "Tandai ibadah harian, tulis doa dan rasa syukur, catat puasa Ramadan dan hutang puasa. Catatan pribadi yang tersimpan di HP sendiri.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F5F3",
+  "theme_color": "#F6F5F3",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
