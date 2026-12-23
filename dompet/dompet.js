@@ -136,9 +136,22 @@
     return `<svg viewBox="0 0 310 90" role="img" aria-label="Terpakai ${rp(run)} dari bujet ${rp(limit)}"><line x1="${X(from)}" y1="${Y(0)}" x2="${X(days)}" y2="${Y(limit)}" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><polygon points="${X(from)},86 ${path} ${X(date)},86" fill="#fff" fill-opacity=".16"/><polyline points="${path}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(date)}" cy="${Y(run)}" r="6" fill="#FFD84D"/></svg><div class="herofoot"><span>${short(run)} dari ${short(limit)}${from ? ` sejak ${from + 1} ${toDate(dayKey()).toLocaleDateString("id-ID", { month: "short" })}` : ""}</span><span class="pill">${!run ? "Siap diisi" : gap >= 0 ? short(gap) + " di bawah jalur" : short(-gap) + " di atas jalur"}</span></div>`;
   }
 
+  /* ---------- Layar penuh ---------- */
+  // Bawaannya layar penuh. Browser baru mengizinkannya setelah ada ketukan, jadi dimulai pada ketukan pertama.
+  const SCREEN_KEY = "atq-dompet-layar", root = document.documentElement;
+  const enterFull = root.requestFullscreen || root.webkitRequestFullscreen, leaveFull = document.exitFullscreen || document.webkitExitFullscreen;
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const wantFull = () => { try { return localStorage.getItem(SCREEN_KEY) !== "biasa"; } catch { return true; } };
+  const keepFull = (on) => { try { on ? localStorage.removeItem(SCREEN_KEY) : localStorage.setItem(SCREEN_KEY, "biasa"); } catch {} };
+  const goFull = async () => { try { await enterFull.call(root, { navigationUI: "hide" }); return true; } catch { return false; } };
+  const homeApp = () => navigator.standalone === true; // sudah dibuka dari Layar Utama iPhone, sudah tanpa kolom alamat
+  const fullLabel = () => (isFull() ? "Keluar dari layar penuh" : "Layar penuh");
+  const fullButton = () => (homeApp() ? "" : `<button type="button" class="gear" data-a="full" data-v="" data-full aria-label="${fullLabel()}" title="${fullLabel()}">${I(isFull() ? "minimize" : "maximize")}</button>`);
+  const paintFull = () => document.querySelectorAll("[data-full]").forEach((b) => { b.innerHTML = I(isFull() ? "minimize" : "maximize"); b.title = fullLabel(); b.setAttribute("aria-label", fullLabel()); });
+
   /* ---------- Layar ---------- */
   const VIEW = {
-    mulai: () => `<div class="welcome">${art("dompet", 112)}<h1>Dompet</h1><p>Catat pengeluaran semudah mengirim chat, lalu lihat berapa yang masih aman dipakai hari ini.</p>
+    mulai: () => `<div class="welcome"><div class="corner">${fullButton()}</div>${art("dompet", 112)}<h1>Dompet</h1><p>Catat pengeluaran semudah mengirim chat, lalu lihat berapa yang masih aman dipakai hari ini.</p>
       <form data-f="mulai"><label>Uang belanja sebulan<input id="wb" name="total" inputmode="text" autocomplete="off" placeholder="3jt"><small>Di luar tagihan seperti listrik dan cicilan. Boleh dikosongkan dulu.</small></label><label>Siapa yang mencatat?<input id="wn" name="names" autocomplete="off" value="${esc(D.names.join(", "))}"></label><button class="btn p">Mulai mencatat</button></form>
       ${act("contoh", "", "Lihat contohnya dulu", "btn w")}
       ${open("pulih", "", "Punya cadangan? Pulihkan", "btn w")}
@@ -148,7 +161,7 @@
       recent.forEach((t) => (groups[t.date] ??= []).push(t));
       const hero = has ? `<div class="hero ${bad ? "over" : ""}"><span>${over ? "Lewat dari jatah hari ini" : "Aman dipakai hari ini"}</span><strong class="huge">${rp(Math.abs(safe))}</strong>${pace()}</div>`
         : `<div class="hero"><span>Keluar hari ini</span><strong class="huge">${rp(outgo(now))}</strong><div class="herofoot"><span>Bulan ini ${rp(outgo(monthTx()))}</span></div>${open("bujet", "", "Atur uang belanja", "btn s")}</div>`;
-      return `<div class="hello"><h2>Halo, ${esc(D.who)}</h2><div class="right">${D.names.length > 1 ? `<div class="faces">${D.names.map((w) => `<button type="button" class="${whoArt(w) ? "" : "txt"}" data-a="who" data-v="${esc(w)}" aria-pressed="${D.who === w}" aria-label="Mencatat sebagai ${esc(w)}">${whoArt(w) ? art(whoArt(w), 34) : esc(w)}</button>`).join("")}</div>` : ""}${`<button type="button" class="gear" data-s="atur" data-v="" aria-label="Pengaturan">${I("settings")}</button>`}</div></div>
+      return `<div class="hello"><h2><small>Halo,</small> ${esc(D.who)}</h2><div class="right">${D.names.length > 1 ? `<div class="faces">${D.names.map((w) => `<button type="button" class="${whoArt(w) ? "" : "txt"}" data-a="who" data-v="${esc(w)}" aria-pressed="${D.who === w}" aria-label="Mencatat sebagai ${esc(w)}">${whoArt(w) ? art(whoArt(w), 34) : esc(w)}</button>`).join("")}</div>` : ""}${`<button type="button" class="gear" data-s="atur" data-v="" aria-label="Pengaturan">${I("settings")}</button>`}${fullButton()}</div></div>
         ${D.sample ? `<div class="sample"><span>Ini data contoh.</span>${act("mulaiSendiri", "", "Mulai punyaku", "btn s dark")}</div>` : ""}${hero}
         ${Object.entries(groups).map(([date, items]) => `<section><div class="h">${niceDate(date)}<span>${rp(outgo(items.length < 16 ? D.tx.filter((t) => t.date === date) : items))}</span></div><div class="card rows">${items.map(txRow).join("")}</div></section>`).join("") || emptyBox("catat", "Belum ada catatan", "Tulis pengeluaran pertama di kolom bawah, misalnya bakso 15rb.")}
         ${D.tx.length > 16 ? open("semua", "", `Lihat dan cari ${D.tx.length} catatan`, "btn w") : ""}`;
@@ -206,6 +219,7 @@
       ${installer ? act("install", "", I("plus") + "Pasang Dompet di HP ini", "btn w") : `<p class="mute">Buka menu browser, lalu pilih “Tambahkan ke Layar Utama”. Setelah itu Dompet bisa dibuka tanpa internet.</p>`}
       <div class="menu"><a class="btn" href="/">${I("house")}Ke web Anak Tangga Q</a>${open("hapus", "", I("trash-2") + "Hapus semua data", "btn danger")}</div>`,
     pulih: () => `<h3>Pulihkan dari cadangan</h3><p class="mute">Pilih berkas dompet-cadangan yang pernah diunduh.${D.ready && !D.sample && D.tx.length ? " Catatan yang ada sekarang akan diganti." : ""}</p><label>Berkas cadangan<input id="bf" type="file" accept=".json,application/json" data-file="restore"></label>`,
+    penuh: () => `<h3>Layar penuh</h3><p>Browser ini belum bisa layar penuh langsung. Supaya Dompet tampil tanpa kolom alamat, pasang di Layar Utama:</p><ol><li>Ketuk tombol Bagikan di Safari, atau menu di browser lain.</li><li>Pilih “Tambahkan ke Layar Utama”.</li><li>Buka Dompet dari ikonnya.</li></ol><p class="mute">Di iPhone, Dompet dari Layar Utama menyimpan catatannya terpisah. Kalau sudah punya catatan, unduh cadangan lewat Pengaturan, lalu pulihkan di sana.</p>`,
     hapus: () => `<h3>Hapus semua data?</h3><p>${D.tx.length} catatan, ${D.goals.length} target, dan ${D.bills.length} tagihan akan hilang dari HP ini. Unduh cadangan dulu kalau masih dibutuhkan.</p>${act("backup", "", I("download") + "Unduh cadangan", "btn w")}${act("wipe", "", I("trash-2") + "Ya, hapus semua", "btn w danger")}`,
     copy: (value) => `<h3>Salin dari sini</h3><textarea id="cp" rows="9" readonly aria-label="Teks untuk disalin">${esc(value)}</textarea><p class="mute">Browser menolak menyalin otomatis. Tekan lama teksnya, lalu pilih Salin.</p>`,
   };
@@ -261,6 +275,11 @@
       D = { ...tidy(raw), ready: true }; tab = "catat"; return { fresh: true, toast: `${D.tx.length} catatan dipulihkan`, undo: true };
     },
     wipe() { D = emptyData(); localStorage.removeItem(KEY); tab = "catat"; return { fresh: true, toast: "Semua data dihapus", undo: true }; },
+    async full() {
+      if (isFull()) { keepFull(false); await leaveFull.call(document); return; }
+      if (enterFull && await goFull()) { keepFull(true); return; }
+      return { keep: true, sheet: "penuh" };
+    },
     async install() { const p = installer; installer = null; await p.prompt(); },
   };
 
@@ -302,6 +321,7 @@
     if (res.copy) { try { await navigator.clipboard.writeText(res.copy); toast("Tersalin, tinggal tempel di WhatsApp"); } catch { showSheet("copy", res.copy); $("cp").select(); } return; }
     if (res.undo) before = state; else if (JSON.stringify(D) !== state) { before = null; $("toast").classList.remove("on"); }
     if (!res.keep) { if (name === "add" && $("say")) $("say").value = ""; if (!res.stay) hideSheet(); render(res.fresh); }
+    if (res.sheet) showSheet(res.sheet, "");
     if (res.toast) toast(res.toast, res.undo);
     if (res.focus) $(res.focus)?.focus({ preventScroll: true });
   }
@@ -324,6 +344,15 @@
   // Dompet dibuka di dua tab, atau ganti hari saat masih terbuka
   addEventListener("storage", (e) => { if (e.key === KEY) { before = null; hideSheet(); load(); render(false); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && today !== dayKey()) { today = dayKey(); month = nowMonth(); if (!sheet) render(false); } });
+
+  for (const name of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(name, paintFull);
+  // Ketukan pada kolom isian, tautan, dan berkas dilewati supaya papan ketik, unduhan, dan pemilih berkas tidak terganggu
+  const firstTap = (e) => {
+    if (e.target.closest("input,textarea,label,a,[data-full],[data-a=copy],[data-a=backup],[data-a=csv],[data-a=install]")) return;
+    removeEventListener("click", firstTap, true);
+    if (wantFull() && !isFull()) goFull();
+  };
+  if (enterFull && !homeApp()) addEventListener("click", firstTap, true);
 
   load(); render(true);
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
