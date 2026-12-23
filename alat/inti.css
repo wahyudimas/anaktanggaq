@@ -122,6 +122,7 @@ a.gear{color:inherit}.sheet input[type=file]{display:block;width:100%;min-height
 .welcome h1{font-size:36px;text-align:center}
 .welcome>p{text-align:center;max-width:34ch;justify-self:center}
 .welcome form{background:#fff;border-radius:30px;padding:20px;display:grid;gap:16px}
+.welcome fieldset{border:0;padding:0;margin:0}.welcome legend{font-weight:700;font-size:15px;padding:0}
 .welcome label{font-weight:700;font-size:15px}
 .welcome small,.sheet small{display:block;font-weight:500;color:var(--mute);font-size:14px;margin-top:6px;line-height:1.4}
 .welcome input{display:block;width:100%;min-height:54px;border:0;border-radius:18px;background:var(--app);padding:12px 16px;margin-top:6px;font-size:16px;font-weight:500}
@@ -173,6 +174,8 @@ a.btn{text-decoration:none;color:inherit}a.btn.p{color:var(--on)}
 .qr{width:100%;max-width:300px;height:auto;display:block}
 .inlineform{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.inlineform label{font-weight:700;font-size:15px}.inlineform input{display:block;width:100%;min-height:52px;border:0;border-radius:18px;background:var(--app);padding:12px 16px;margin-top:6px;font-size:16px;font-weight:500}
 .draf{display:grid;gap:4px;justify-items:start;line-height:1.4;overflow-wrap:anywhere}.btn.abu{background:var(--app)}.bulan{border-radius:50%}.bulan.on{background:var(--pt);color:var(--p)}button.line.g{width:auto}
+.huge small{letter-spacing:-.01em;margin-left:4px}[aria-pressed=true]>.tick .i{opacity:1}.opts:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
+.huge,.mid{overflow-wrap:anywhere}.line>b.g{white-space:normal}@media(max-width:350px){.hero .huge{font-size:32px}.duo .mid{font-size:15px}}
 /* Cetak */
 #cetak{display:none}
 @media print{html,body{height:auto;overflow:visible;background:#fff}.app{display:none!important}#cetak{display:block;color:#111;font-size:11pt;line-height:1.45}

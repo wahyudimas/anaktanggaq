@@ -107,3 +107,20 @@ Catatan pengeluaran keluarga di `https://anaktanggaq.pages.dev/dompet/`. Statis,
 - Font Plus Jakarta Sans (OFL), ikon Lucide (ISC), gambar Fluent Emoji dari Microsoft (MIT).
 - Tombol pasang di kanan atas dan di Pengaturan membuka jendela pasang browser, atau petunjuk sesuai browsernya (iPhone tidak punya jendela pasang). Keduanya hilang kalau Dompet sudah terpasang.
 - Halaman dikunci supaya tidak bergeser. Hanya `.screen`, `.sheet`, dan deretan kartu yang bergulir (lihat "Scroll dan papan ketik di HP" di `dompet.js`).
+
+## Alat Harian (`alat/`)
+
+Dua belas aplikasi untuk orang dewasa, sengaja dipisah dari produk anak: halaman kumpulannya sendiri di `/alat/`, tanpa Kiko, dan dari beranda hanya ada satu tautan di bagian bawah.
+
+| Folder | Aplikasi |
+| --- | --- |
+| `laundry` `kos` `barbershop` `invoice` `gaji` `menu-qr` | Kasir Laundry, Pengelola Kos, Kasir Barbershop, Invoice & Kuitansi, Absensi & Gaji, Menu QR |
+| `harga-jual` `kue` `bangun` | Harga Jual, Kue Kering, Biaya Bangun |
+| `muslimah` `makan` `affiliate` | Jurnal Muslimah, Rencana Makan, Asisten Affiliate |
+
+- `inti.js` dan `inti.css` adalah mesin bersama (diturunkan dari Dompet): layar, panel, formulir, urungkan, cadangan, unduh Excel, cetak, WhatsApp, pasang aplikasi, dan perbaikan scroll di HP. Tiap `app.js` hanya berisi skema data, layar, panel, dan aksinya.
+- Tanpa akun dan tanpa server. Data tiap aplikasi ada di `localStorage` dengan kunci `atq-alat-<folder>-v1`, dan selalu dirapikan lewat skema saat dibaca atau dipulihkan.
+- Menu QR menyimpan seluruh menu di dalam alamat QR (`menu-qr/kode.js`), dibaca pelanggan di `menu-qr/lihat/`. Karena alamat itu bisa dibuat siapa saja, isinya diperiksa dan di-escape. Menu berubah berarti QR dicetak ulang.
+- Kebutuhan bahan di Biaya Bangun dan takaran di Kue Kering adalah angka umum. Biaya Bangun perlu dicek ke AHSP terbaru, resep belum diuji di dapur, dan menu Rencana Makan belum diperiksa ahli gizi. Jurnal Muslimah tidak memuat ayat, hadis, atau hukum.
+- `sw.js` membuat semuanya bisa dibuka tanpa internet. Kalau menambah berkas, masukkan ke daftarnya dan naikkan `V`.
+- Pihak ketiga: qrcode-generator (MIT), fflate (MIT), ikon Lucide (ISC), Fluent Emoji (MIT), Plus Jakarta Sans (OFL).

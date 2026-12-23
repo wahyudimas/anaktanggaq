@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alat Harian · Aplikasi kecil untuk usaha dan rumah</title>
+<meta name="description" content="Kumpulan aplikasi sederhana untuk usaha kecil dan rumah: kasir laundry, pengelola kos, invoice, absensi dan gaji, menu QR, harga jual, biaya bangun, dan lainnya. Tanpa akun.">
+<meta property="og:title" content="Alat Harian">
+<meta property="og:description" content="Aplikasi kecil untuk usaha dan rumah. Dibuka langsung di HP, tanpa akun.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anaktanggaq.pages.dev/alat/">
+<meta property="og:image" content="https://anaktanggaq.pages.dev/alat/laundry/icon-512.png">
+<meta property="og:locale" content="id_ID">
+<link rel="canonical" href="https://anaktanggaq.pages.dev/alat/">
+<meta name="theme-color" content="#F6F5F3">
+<link rel="icon" type="image/png" href="harga-jual/icon-192.png">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/plus-jakarta-sans.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--ink:#14152A;--mute:#62647A;--app:#F6F5F3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--app);color:var(--ink);font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main,footer{max-width:1040px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left))}
+main{padding-block:44px 24px}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.035em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,64px);max-width:13ch}
+.merek{font-weight:800;letter-spacing:-.02em;margin:0 0 22px}
+.awal{font-size:clamp(16px,2.2vw,19px);color:var(--mute);max-width:46ch;margin:16px 0 0}
+section{margin-top:44px}h2{font-size:24px;margin-bottom:14px}
+.daftar{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.kartu{display:flex;align-items:center;gap:16px;background:#fff;border-radius:26px;padding:14px;color:inherit;text-decoration:none;transition:transform .14s}
+.gbr{width:92px;height:92px;border-radius:20px;background:var(--p);display:grid;place-items:center;flex:none}.gbr img{display:block}
+.isi{display:grid;gap:3px;min-width:0;line-height:1.35}.isi b{font-size:18px;font-weight:800;letter-spacing:-.02em}.isi span{color:var(--mute);font-size:14px}
+.kartu:active{transform:scale(.98)}@media(hover:hover){.kartu:hover b{color:var(--p)}}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.catatan{background:#fff;border-radius:26px;padding:22px;margin-top:44px;display:grid;gap:6px;max-width:680px}.catatan p{margin:0;color:var(--mute);font-size:15px}
+footer{padding-block:20px 40px;color:var(--mute);font-size:14px}footer a{color:inherit;display:inline-block;padding:10px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="merek">Alat Harian</p>
+<h1>Alat kecil untuk usaha dan rumah.</h1>
+<p class="awal">Buka, isi, langsung dipakai dari HP. Tanpa akun, dan bisa dipasang seperti aplikasi.</p>
+<section id="punyaku" hidden><h2>Yang kamu pakai</h2><div class="daftar"></div></section>
+<section><h2>Menjalankan usaha</h2><div class="daftar"><a class="kartu" href="laundry/" data-id="laundry" style="--p:#0A6EB4"><span class="gbr"><img src="art/busa.webp" alt="" width="60" height="60"></span><span class="isi"><b>Kasir Laundry</b><span>Order, status cucian, nota, dan laporan</span></span></a><a class="kartu" href="kos/" data-id="kos" style="--p:#6B47C9"><span class="gbr"><img src="art/kunci.webp" alt="" width="60" height="60"></span><span class="isi"><b>Pengelola Kos</b><span>Kamar, tagihan bulanan, dan pengingat</span></span></a><a class="kartu" href="barbershop/" data-id="barbershop" style="--p:#2F3A56"><span class="gbr"><img src="art/barber.webp" alt="" width="60" height="60"></span><span class="isi"><b>Kasir Barbershop</b><span>Antrean, booking, dan komisi barber</span></span></a><a class="kartu" href="invoice/" data-id="invoice" style="--p:#1D4FD7"><span class="gbr"><img src="art/struk.webp" alt="" width="60" height="60"></span><span class="isi"><b>Invoice &amp; Kuitansi</b><span>Tagihan dan kuitansi siap kirim</span></span></a><a class="kartu" href="gaji/" data-id="gaji" style="--p:#4A4FC4"><span class="gbr"><img src="art/papan.webp" alt="" width="60" height="60"></span><span class="isi"><b>Absensi &amp; Gaji</b><span>Absen, kasbon, dan slip gaji</span></span></a><a class="kartu" href="menu-qr/" data-id="menu-qr" style="--p:#BE2F20"><span class="gbr"><img src="art/piring.webp" alt="" width="60" height="60"></span><span class="isi"><b>Menu QR</b><span>Menu digital, pesanan lewat WhatsApp</span></span></a></div></section>
+<section><h2>Menghitung modal dan biaya</h2><div class="daftar"><a class="kartu" href="harga-jual/" data-id="harga-jual" style="--p:#B24A08"><span class="gbr"><img src="art/sempoa.webp" alt="" width="60" height="60" loading=lazy></span><span class="isi"><b>Harga Jual</b><span>Modal per porsi dan harga jual</span></span></a><a class="kartu" href="kue/" data-id="kue" style="--p:#A83A6B"><span class="gbr"><img src="art/kue.webp" alt="" width="60" height="60" loading=lazy></span><span class="isi"><b>Kue Kering</b><span>Resep per toples, modal, dan pesanan</span></span></a><a class="kartu" href="bangun/" data-id="bangun" style="--p:#8A5A0B"><span class="gbr"><img src="art/bangun.webp" alt="" width="60" height="60" loading=lazy></span><span class="isi"><b>Biaya Bangun</b><span>Perkiraan bahan dan biaya renovasi</span></span></a></div></section>
+<section><h2>Diri sendiri dan rumah</h2><div class="daftar"><a class="kartu" href="muslimah/" data-id="muslimah" style="--p:#0E7468"><span class="gbr"><img src="art/bunga.webp" alt="" width="60" height="60" loading=lazy></span><span class="isi"><b>Jurnal Muslimah</b><span>Ibadah harian, doa, syukur, dan puasa</span></span></a><a class="kartu" href="makan/" data-id="makan" style="--p:#2C7A34"><span class="gbr"><img src="art/salad.webp" alt="" width="60" height="60" loading=lazy></span><span class="isi"><b>Rencana Makan</b><span>Menu 30 hari dan daftar belanja</span></span></a><a class="kartu" href="affiliate/" data-id="affiliate" style="--p:#C9184A"><span class="gbr"><img src="art/video.webp" alt="" width="60" height="60" loading=lazy></span><span class="isi"><b>Asisten Affiliate</b><span>Ide konten, jadwal, dan komisi</span></span></a><a class="kartu" href="../dompet/" data-id="dompet" style="--p:#2B50F0"><span class="gbr"><img src="../dompet/art/dompet.webp" alt="" width="60" height="60" loading="lazy"></span><span class="isi"><b>Dompet</b><span>Catatan pengeluaran keluarga</span></span></a></div></section>
+<div class="catatan"><b>Datamu ada di HP-mu sendiri</b><p>Catatan tersimpan di browser yang kamu pakai dan tidak dikirim ke server kami. Artinya data tidak otomatis pindah ke HP lain, dan bisa hilang kalau data browser dihapus. Unduh cadangan secara berkala lewat menu Pengaturan di tiap aplikasi.</p></div>
+</main>
+<footer>Dibuat oleh <a href="../">Anak Tangga Q</a></footer>
+<script>
+// Alat yang sudah punya data di browser ini naik ke atas
+const punya = [...document.querySelectorAll(".kartu")].filter((x) => { try { const d = JSON.parse(localStorage.getItem(x.dataset.id === "dompet" ? "atq-dompet-v1" : "atq-alat-" + x.dataset.id + "-v1")); return d && d.ready && !d.sample; } catch { return false; } });
+if (punya.length) { const s = document.getElementById("punyaku"); punya.forEach((x) => s.lastElementChild.append(x.cloneNode(true))); s.hidden = false; }
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
