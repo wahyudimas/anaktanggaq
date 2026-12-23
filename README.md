@@ -105,3 +105,4 @@ Catatan pengeluaran keluarga di `https://anaktanggaq.pages.dev/dompet/`. Statis,
 - `dompet/sw.js`: cache offline. Naikkan `V` kalau daftar berkasnya berubah.
 - Catatan tersimpan di `localStorage` (`atq-dompet-v1`) di browser pemakai. Tidak ada data yang dikirim, dan halaman ini sengaja tidak memasang Meta Pixel.
 - Font Plus Jakarta Sans (OFL), ikon Lucide (ISC), gambar Fluent Emoji dari Microsoft (MIT).
+- Layar penuh aktif sendiri pada ketukan pertama (aturan browser: harus ada ketukan). Tombol di kanan atas mematikan atau menyalakannya, dan pilihannya diingat di `atq-dompet-layar`.
