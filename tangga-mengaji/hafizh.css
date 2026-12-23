@@ -1,0 +1,105 @@
+/* Tangga Hafizh — gaya tambahan di atas mengaji.css */
+@font-face{font-family:"Amiri Quran ATQ";src:url(font/amiri-quran-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+:root{--quran:"Amiri Quran ATQ","Amiri Quran","Amiri",serif;--malam:#2B2770;--malam2:#4B3FA8}
+
+/* beranda */
+.hafizh a.ik{display:grid;place-items:center;text-decoration:none;color:var(--ink)}
+.logo{white-space:nowrap}
+.sambut.malam{background:linear-gradient(180deg,#221E5C 0%,#3B3392 55%,#6A5BD6 100%);box-shadow:0 10px 0 #1B1748,0 18px 30px rgba(43,39,112,.35);min-height:270px}
+.langit-malam{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bulan{position:absolute;left:8%;top:14%;width:54px;height:54px;border-radius:50%;box-shadow:14px -6px 0 0 #FFE38A;transform:rotate(-20deg);filter:drop-shadow(0 0 10px rgba(255,227,138,.6))}
+.kerlip{position:absolute;width:7px;height:7px;background:#FFF5C2;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:kerlip 2.4s ease-in-out infinite}
+@keyframes kerlip{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+.sambut.malam .sambut-isi{max-width:66%}
+.sambut.malam h1{font-size:clamp(1.4rem,4.8vw,2rem)}
+.rencana{list-style:none;margin:.2rem 0 .9rem;padding:0;display:grid;gap:.35rem;font-weight:800}
+.rencana li{background:rgba(255,255,255,.14);border-radius:14px;padding:.35rem .6rem;font-size:.95rem}
+.tag{display:inline-block;border-radius:999px;padding:.05rem .5rem;font-size:.78rem;margin-right:.2rem;color:var(--ink)}
+.tag.ulang{background:#BDEBFF}.tag.baru{background:#FFE066}
+.langkah-info{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:1rem 0 .4rem;font-size:.88rem}
+.langkah-info span{background:#fff;border-radius:999px;padding:.2rem .6rem;font-weight:800;box-shadow:0 3px 0 #E8DCC6}
+.judul-daftar{font-size:1.35rem;margin:1rem 0 .6rem}
+.daftar-surat{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.surat{width:100%;display:flex;align-items:center;gap:.7rem;text-align:left;background:#fff;border:0;border-radius:22px;padding:.65rem .8rem;box-shadow:0 5px 0 #E8DCC6;border-left:8px solid var(--c)}
+.surat:active{transform:translateY(3px);box-shadow:0 2px 0 #E8DCC6}
+.surat .no{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,#fff);color:var(--c);font:800 1rem var(--body)}
+.surat.hafal .no{background:var(--mint);color:#fff}
+.surat.mutqin .no{background:#FFE066}
+.surat.kini{outline:3px solid var(--c);animation:denyut-s 1.6s ease-in-out infinite}
+@keyframes denyut-s{50%{box-shadow:0 5px 0 #E8DCC6,0 0 0 8px color-mix(in srgb,var(--c) 22%,transparent)}}
+.surat .nm{flex:1;display:grid;gap:.1rem;min-width:0}
+.surat .nm b{font:800 1.08rem var(--display)}
+.surat .nm small{color:var(--soft);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter-s{height:.45rem;background:#F1EADC;border-radius:999px;overflow:hidden;margin-top:.15rem}
+.meter-s i{display:block;height:100%;background:var(--c);border-radius:999px}
+.nm-ar{font-family:var(--quran);font-weight:400;font-size:1.5rem;color:var(--c);flex:none}
+.sumber{margin-top:1.4rem}
+
+/* lembar surat */
+.lembar{width:min(100%,440px)}
+.lembar h2 .ar{font-family:var(--quran);font-weight:400}
+.tutup-m{position:absolute;right:12px;top:12px;width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:#F5F0E6;font-weight:800}
+.bagian{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.bagian li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:#FBF7EF;border-radius:16px;padding:.55rem .7rem}
+.bagian li span{display:grid}.bagian small{color:var(--soft)}
+
+/* sesi */
+.hafizh-sesi{background:linear-gradient(180deg,#EDEBFF 0%,#FFF8EC 70%)}
+.langkah-pil{flex:1;display:flex;gap:4px;justify-content:center}
+.langkah-pil span{flex:1;max-width:5.2rem;display:grid;justify-items:center;background:#fff;border-radius:14px;padding:.2rem .1rem;font-size:1.05rem;box-shadow:0 3px 0 #E2D7C3;opacity:.55}
+.langkah-pil small{font:800 .62rem var(--body);white-space:nowrap}
+.langkah-pil .kini{opacity:1;background:var(--w);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--w) 70%,#000)}
+.langkah-pil .sudah{opacity:1;background:#D7F5E6}
+.hafizh-sesi .no-t:empty{display:none}
+.mushaf{position:relative;width:100%;background:#FFFDF6;border-radius:30px;border:6px solid var(--w);box-shadow:0 10px 0 color-mix(in srgb,var(--w) 70%,#000),0 18px 30px rgba(27,42,85,.15);padding:2rem 1rem 1rem;display:grid;gap:.5rem;max-height:46svh;overflow:auto}
+.mushaf .pita{position:sticky;top:-1.6rem;left:auto;transform:none;justify-self:center;margin-top:-1.4rem;font-size:.85rem;white-space:normal;text-align:center}
+.basmalah{font-family:var(--quran);font-weight:400;text-align:center;font-size:1.5rem;color:var(--soft);margin:0}
+.ayat{font-family:var(--quran);font-weight:400;font-size:clamp(1.65rem,6.4vw,2.3rem);line-height:2.1;text-align:center;margin:0;padding:.1rem .5rem;border-radius:18px;transition:background .25s,opacity .25s}
+.ayat.aktif{background:color-mix(in srgb,var(--w) 14%,#fff);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--w) 45%,#fff)}
+.ayat .nomor{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;font-size:.62em;line-height:1;border:2px solid color-mix(in srgb,var(--w) 60%,#fff);border-radius:50%;color:var(--w);vertical-align:middle}
+.ayat .kt{transition:opacity .3s,filter .3s}
+.ayat.samar .kt{opacity:.18}
+.ayat.tutup .kt{opacity:0}
+.ayat.tutup,.ayat.petunjuk{background-image:repeating-linear-gradient(90deg,#EFE8DA 0 38px,transparent 38px 48px);background-size:100% 10px;background-repeat:no-repeat;background-position:center 62%}
+.ayat.tutup.aktif,.ayat.petunjuk.aktif{background-color:color-mix(in srgb,var(--w) 14%,#fff)}
+.ayat.petunjuk .kt{opacity:0}.ayat.petunjuk .kt.k1{opacity:1;color:var(--w)}
+.ulangan{display:flex;gap:6px}
+.ulangan:empty{display:none}
+.ulangan i{width:16px;height:16px;border-radius:50%;background:#EDE6D6}
+.ulangan i.isi{background:var(--mint);animation:muncul .35s both}
+.gelembung.contoh{background:#EEF0FF}.gelembung.contoh::before{border-right-color:#EEF0FF}
+.gelembung.jeda{background:#fff}
+.arti-aktif{font-style:italic}
+
+/* selesai */
+.hafizh-selesai{background:linear-gradient(180deg,#221E5C,#4B3FA8 55%,#8F7FF0)}
+.hafizh-selesai .hasil{box-shadow:0 4px 0 #2B2770}
+
+@media (max-width:420px){
+  .sambut.malam .sambut-isi{max-width:72%}
+  .sambut.malam .kiko-sambut{width:30%}
+  .langkah-pil small{display:none}
+}
+@media print{.atas-k,.sambut,.kartu-kebun,.langkah-info{display:none}}
+
+/* grup juz */
+.judul-daftar small{font:700 .85rem var(--body);color:var(--soft);margin-left:.4rem}
+.grup{margin-bottom:.7rem}
+.grup>summary{display:flex;justify-content:space-between;align-items:center;gap:.6rem;background:linear-gradient(100deg,#3B3392,#7A6BF2);color:#fff;border-radius:18px;padding:.7rem .9rem;cursor:pointer;list-style:none;box-shadow:0 5px 0 #241F66;margin-bottom:.7rem}
+.grup>summary::-webkit-details-marker{display:none}
+.grup>summary b{font:800 1.02rem var(--display)}
+.grup>summary span{font-size:.82rem;font-weight:800;background:rgba(255,255,255,.2);border-radius:999px;padding:.15rem .6rem;white-space:nowrap}
+.grup>summary span::after{content:" ▾"}.grup[open]>summary span::after{content:" ▴"}
+
+/* pilihan suara */
+.kartu-qari{width:100%;display:flex;align-items:center;gap:.7rem;margin:.9rem 0 .2rem;background:#fff;border:0;border-radius:22px;padding:.6rem .8rem;text-align:left;box-shadow:0 5px 0 #E8DCC6}
+.kartu-qari:active{transform:translateY(3px);box-shadow:0 2px 0 #E8DCC6}
+.kq-ikon{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;background:#EEF0FF}
+.kq-teks{flex:1;display:grid}.kq-teks small{color:var(--soft);font-size:.8rem}.kq-teks b{font:800 1.05rem var(--display)}
+.kq-ganti{font-weight:800;font-size:.85rem;color:#fff;background:var(--ungu);border-radius:999px;padding:.3rem .8rem}
+.qari-list li{padding:.35rem .5rem;border:3px solid transparent}
+.qari-list li.pilih{border-color:var(--mint);background:#E7FAF1}
+.q-pilih{flex:1;display:flex;align-items:center;gap:.6rem;background:none;border:0;text-align:left;padding:.2rem;min-width:0}
+.q-pilih>span:last-child{display:grid}.q-pilih b{font:800 1rem var(--display)}
+.bulat.kecil{width:2.8rem;height:2.8rem;font-size:1.1rem;flex:none}
+.bulat.main{background:#FFE066;animation:gema 1.2s infinite}
