@@ -1,0 +1,31 @@
+{
+  "name": "Biaya Bangun · Anak Tangga Q",
+  "short_name": "Biaya Bangun",
+  "description": "Masukkan ukuran dinding, lantai, atau pondasi, lalu lihat perkiraan bata, semen, pasir, dan biayanya. Catat belanja supaya anggaran terpantau.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F5F3",
+  "theme_color": "#F6F5F3",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

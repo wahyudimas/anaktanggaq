@@ -1,0 +1,31 @@
+{
+  "name": "Asisten Affiliate · Anak Tangga Q",
+  "short_name": "Affiliate",
+  "description": "Susun naskah video affiliate dari contoh pembuka, atur jadwal konten, catat produk dan sampel, lalu pantau komisi yang benar-benar masuk. Tanpa akun.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F5F3",
+  "theme_color": "#F6F5F3",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

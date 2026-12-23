@@ -1,0 +1,31 @@
+{
+  "name": "Kasir Laundry · Anak Tangga Q",
+  "short_name": "Laundry",
+  "description": "Catat order kiloan dan satuan, pantau status cucian, kirim nota lewat WhatsApp, cetak struk, dan lihat pemasukan laundry. Tanpa akun.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F5F3",
+  "theme_color": "#F6F5F3",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
