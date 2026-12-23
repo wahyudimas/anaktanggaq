@@ -141,7 +141,8 @@ function tidy(s, x) {
 }
 
 /* ---------- Potongan tampilan ---------- */
-const art = (name, size = 44) => `<img class="art" src="../art/${name}.webp" alt="" width="${size}" height="${size}">`;
+const ART = new URL("art/", document.currentScript.src).href;
+const art = (name, size = 44) => `<img class="art" src="${ART}${name}.webp" alt="" width="${size}" height="${size}">`;
 const chip = (name) => `<span class="chip3d">${art(name, 30)}</span>`;
 const initial = (name) => `<span class="chip3d ini">${esc((String(name).match(/[\p{L}\d]/u) || ["?"])[0].toUpperCase())}</span>`;
 const act = (name, value, label, cls = "btn") => `<button type="button" class="${cls}" data-a="${name}" data-v="${esc(value)}">${label}</button>`;
