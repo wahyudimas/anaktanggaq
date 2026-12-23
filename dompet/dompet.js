@@ -51,7 +51,7 @@
     add(5, "Kopi susu", 18000, "jajan", "Ayah"); add(6, "Cilok", 10000, "jajan"); add(6, "Vitamin", 52000, "sehat"); add(8, "Susu", 148000, "anak"); add(10, "Ayam geprek", 54000, "makan");
     add(11, "Beras 10 kg", 155000, "dapur"); add(12, "Bensin", 50000, "jalan", "Ayah"); add(14, "Belanja pasar", 210000, "dapur"); add(17, "Buku mewarnai", 35000, "anak"); add(18, "Wifi", 275000, "tagihan", "Ayah"); add(20, "Belanja bulanan", 420000, "dapur"); add(21, "Gajian", 6500000, "masuk", "Ayah");
     return { ...d, ready: true, sample: true, budget: { dapur: 1500000, makan: 400000, anak: 700000, jajan: 150000, jalan: 350000, tagihan: 0, sehat: 200000, lain: 100000 },
-      goals: [{ id: "g1", name: "Dana darurat", now: 2400000, goal: 6000000 }, { id: "g2", name: "Mudik Lebaran", now: 1250000, goal: 3000000 }, { id: "g3", name: "Celengan si kecil", now: 185000, goal: 300000 }],
+      goals: [{ id: "g1", name: "Dana darurat", now: 2400000, goal: 6000000 }, { id: "g2", name: "Mudik Lebaran", now: 1250000, goal: 3000000 }, { id: "g3", name: "Tabungan si kecil", now: 185000, goal: 300000 }],
       bills: [{ id: "b1", name: "Listrik", amount: 250000, day: 25, paid: "" }, { id: "b2", name: "BPJS", amount: 105000, day: 10, paid: dayKey().slice(0, 7) }, { id: "b3", name: "Arisan", amount: 200000, day: 28, paid: "" }] };
   }
 
@@ -117,7 +117,7 @@
   const wordArt = (name) => name.toLowerCase().split(/[^a-z]+/).map((w) => WORD_ART.get(w)).find(Boolean);
   const txArt = (t) => (t.cat === "masuk" ? "gaji" : wordArt(t.note) || LOOK[t.cat][0]);
   const billArt = (name) => wordArt(name) || "struk";
-  const goalArt = (name) => /mudik|mobil|liburan/i.test(name) ? "mudik" : /darurat/i.test(name) ? "perisai" : /celeng|kecil|anak/i.test(name) ? "celengan" : /sepeda/i.test(name) ? "sepeda" : "target";
+  const goalArt = (name) => /mudik|mobil|liburan/i.test(name) ? "mudik" : /darurat/i.test(name) ? "perisai" : /celeng|kecil|anak|tabung/i.test(name) ? "koin" : /sepeda/i.test(name) ? "sepeda" : "target";
   const whoArt = (n) => (/^(bunda|ibu|mama|umi|mami)$/i.test(n) ? "bunda" : /^(ayah|bapak|papa|abi|papi)$/i.test(n) ? "ayah" : "");
   const txRow = (t, dated) => `<button type="button" class="line" data-s="tx" data-v="${t.id}">${chip3d(txArt(t), t.cat === "masuk" ? "#DDF3E4" : LOOK[t.cat][1])}<span class="g"><b>${esc(t.note)}</b><br><span class="mute">${CATS[t.cat][0]}${dated === true ? ", " + softDate(t.date) : ""}</span></span><b class="${t.cat === "masuk" ? "ok" : ""}">${t.cat === "masuk" ? "+" : ""}${rp(t.amount)}</b></button>`;
   // Yang paling sering dicatat menjadi tombol sekali ketuk
@@ -174,7 +174,7 @@
     },
     target: () => `<div class="hello"><h2>Target</h2>${open("goal", "", I("plus") + "Target", "btn s")}</div>
       ${D.goals.length ? `<div class="hero"><span>Sudah terkumpul</span><strong class="huge">${rp(sum(D.goals, (g) => g.now))}</strong></div>` : ""}
-      ${D.goals.map((g, i) => `<button type="button" class="goal" data-s="save" data-v="${g.id}" style="background:${PASTEL[i % 7]}"><span class="ringbox">${ring(g.now / g.goal, 84, "#12142B")}${art(goalArt(g.name), 42)}</span><span class="g"><b>${esc(g.name)}</b><span>${rp(g.now)}</span><small>${g.now >= g.goal ? "Target tercapai" : `Kurang ${rp(g.goal - g.now)}`}</small></span><strong>${Math.min(100, Math.floor(g.now / g.goal * 100))}%</strong></button>`).join("") || emptyBox("celengan", "Mau menabung untuk apa?", "Buat target pertama, sekecil apa pun.", open("goal", "", "Buat target", "btn p"))}`,
+      ${D.goals.map((g, i) => `<button type="button" class="goal" data-s="save" data-v="${g.id}" style="background:${PASTEL[i % 7]}"><span class="ringbox">${ring(g.now / g.goal, 84, "#12142B")}${art(goalArt(g.name), 42)}</span><span class="g"><b>${esc(g.name)}</b><span>${rp(g.now)}</span><small>${g.now >= g.goal ? "Target tercapai" : `Kurang ${rp(g.goal - g.now)}`}</small></span><strong>${Math.min(100, Math.floor(g.now / g.goal * 100))}%</strong></button>`).join("") || emptyBox("koin", "Mau menabung untuk apa?", "Buat target pertama, sekecil apa pun.", open("goal", "", "Buat target", "btn p"))}`,
     laporan() {
       const items = monthTx(month), inn = sum(items.filter((t) => t.cat === "masuk"), (t) => t.amount), out = outgo(items), leak = leaks(month), now = new Date(), current = month === nowMonth();
       const fixed = spent("tagihan", month), guessEnd = (out - fixed) / now.getDate() * daysIn(month) + fixed + sum(D.bills.filter((b) => b.paid !== month), (b) => b.amount);
@@ -219,7 +219,13 @@
       ${installer ? act("install", "", I("plus") + "Pasang Dompet di HP ini", "btn w") : `<p class="mute">Buka menu browser, lalu pilih “Tambahkan ke Layar Utama”. Setelah itu Dompet bisa dibuka tanpa internet.</p>`}
       <div class="menu"><a class="btn" href="/">${I("house")}Ke web Anak Tangga Q</a>${open("hapus", "", I("trash-2") + "Hapus semua data", "btn danger")}</div>`,
     pulih: () => `<h3>Pulihkan dari cadangan</h3><p class="mute">Pilih berkas dompet-cadangan yang pernah diunduh.${D.ready && !D.sample && D.tx.length ? " Catatan yang ada sekarang akan diganti." : ""}</p><label>Berkas cadangan<input id="bf" type="file" accept=".json,application/json" data-file="restore"></label>`,
-    penuh: () => `<h3>Layar penuh</h3><p>Browser ini belum bisa layar penuh langsung. Supaya Dompet tampil tanpa kolom alamat, pasang di Layar Utama:</p><ol><li>Ketuk tombol Bagikan di Safari, atau menu di browser lain.</li><li>Pilih “Tambahkan ke Layar Utama”.</li><li>Buka Dompet dari ikonnya.</li></ol><p class="mute">Di iPhone, Dompet dari Layar Utama menyimpan catatannya terpisah. Kalau sudah punya catatan, unduh cadangan lewat Pengaturan, lalu pulihkan di sana.</p>`,
+    penuh() {
+      const ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua), inApp = /Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Threads/i.test(ua), chrome = /CriOS/.test(ua);
+      const [why, steps] = inApp ? ["Halaman ini terbuka di dalam aplikasi lain, jadi belum bisa layar penuh.", ["Ketuk menu titik tiga di pojok layar.", `Pilih “Buka di ${apple ? "Safari" : "Chrome"}” atau “Buka di browser”.`, "Ketuk lagi tombol layar penuh di sana."]]
+        : apple ? [`${chrome ? "Chrome" : "Browser"} di iPhone tidak mengizinkan web tampil layar penuh. Pasang di Layar Utama supaya Dompet terbuka tanpa kolom alamat.`, [chrome ? "Ketuk ikon Bagikan di ujung kanan kolom alamat Chrome." : "Ketuk tombol Bagikan di browser.", "Gulir, lalu pilih “Tambahkan ke Layar Utama”.", "Buka Dompet dari ikon barunya."]]
+        : ["Browser ini belum mengizinkan layar penuh. Pasang di Layar Utama supaya Dompet terbuka tanpa kolom alamat.", ["Buka menu browser.", "Pilih “Tambahkan ke Layar Utama” atau “Instal aplikasi”.", "Buka Dompet dari ikon barunya."]];
+      return `<h3>Layar penuh</h3><p>${why}</p><ol>${steps.map((x) => `<li>${x}</li>`).join("")}</ol>${apple && !inApp ? `<p class="mute">Dompet di Layar Utama menyimpan catatannya terpisah. Kalau sudah punya catatan, unduh cadangan lewat Pengaturan, lalu pulihkan di sana.</p>` : ""}`;
+    },
     hapus: () => `<h3>Hapus semua data?</h3><p>${D.tx.length} catatan, ${D.goals.length} target, dan ${D.bills.length} tagihan akan hilang dari HP ini. Unduh cadangan dulu kalau masih dibutuhkan.</p>${act("backup", "", I("download") + "Unduh cadangan", "btn w")}${act("wipe", "", I("trash-2") + "Ya, hapus semua", "btn w danger")}`,
     copy: (value) => `<h3>Salin dari sini</h3><textarea id="cp" rows="9" readonly aria-label="Teks untuk disalin">${esc(value)}</textarea><p class="mute">Browser menolak menyalin otomatis. Tekan lama teksnya, lalu pilih Salin.</p>`,
   };
@@ -345,7 +351,19 @@
   addEventListener("storage", (e) => { if (e.key === KEY) { before = null; hideSheet(); load(); render(false); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && today !== dayKey()) { today = dayKey(); month = nowMonth(); if (!sheet) render(false); } });
 
-  for (const name of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(name, paintFull);
+  // Tinggi aplikasi mengikuti bagian layar yang benar-benar terlihat, juga saat layar penuh dan papan ketik terbuka di HP
+  let tallest = 0, wide = 0;
+  function fit() {
+    const v = window.visualViewport, h = v ? v.height : innerHeight;
+    if (v && v.scale > 1.01) return; // sedang dicubit untuk memperbesar
+    if (innerWidth !== wide) { wide = innerWidth; tallest = 0; }
+    tallest = Math.max(tallest, h);
+    $("app").style.height = h + "px"; $("app").style.top = (v ? v.offsetTop : 0) + "px";
+    $("app").classList.toggle("typing", h < tallest * .75 && !!document.activeElement?.matches("input,textarea"));
+  }
+  for (const [target, name] of [[window, "resize"], [window, "orientationchange"], [window.visualViewport, "resize"], [window.visualViewport, "scroll"]]) target?.addEventListener(name, fit);
+  for (const name of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(name, () => { paintFull(); fit(); setTimeout(fit, 150); setTimeout(fit, 500); }); // Chrome HP memperbarui ukurannya sedikit terlambat
+  fit();
   // Ketukan pada kolom isian, tautan, dan berkas dilewati supaya papan ketik, unduhan, dan pemilih berkas tidak terganggu
   const firstTap = (e) => {
     if (e.target.closest("input,textarea,label,a,[data-full],[data-a=copy],[data-a=backup],[data-a=csv],[data-a=install]")) return;
