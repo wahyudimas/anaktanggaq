@@ -1,5 +1,5 @@
 // Dompet tetap bisa dibuka tanpa internet setelah dibuka sekali.
-const V = "atq-dompet-v2", ART = "arisan ayah ayam bakso bensin bocor bolu buku bunda catat celengan dompet eskopi gaji grafik hati ikan keranjang kopi kotak listrik mudik nasi obat perisai popok sayur sepeda struk susu target telur tempe wifi".split(" ");
+const V = "atq-dompet-v3", ART = "arisan ayah ayam bakso bensin bocor bolu buku bunda catat dompet eskopi gaji grafik hati ikan keranjang koin kopi kotak listrik mudik nasi obat perisai popok sayur sepeda struk susu target telur tempe wifi".split(" ");
 const FILES = ["./", "dompet.css", "alat.js", "dompet.js", "manifest.webmanifest", "icon-192.png", "fonts/plus-jakarta-sans.woff2", ...ART.map((a) => `art/${a}.webp`)];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 // Hanya membersihkan cache lama milik Dompet, bukan milik game lain di situs yang sama
