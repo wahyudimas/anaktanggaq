@@ -40,8 +40,8 @@ img{max-width:100%;display:block}
 .tile .t{font-weight:800;font-size:.92rem;line-height:1.2}
 .tile .st{position:absolute;top:.45rem;right:.55rem;font-size:1.3rem}
 .tile.done{background:#FFF3C4}
-.tile.locked{background:#F1F1F4;color:#7A8199}
-.tile.locked .n{color:#9AA0B4}
+.tile.locked{background:#F1F1F4;color:#5B6178}
+.tile.locked .n{color:#6B7189}
 .tile.bonus{background:#FFE6F0}
 .tile.bonus.locked{background:#F1F1F4}
 .buybox>*{min-width:0}
