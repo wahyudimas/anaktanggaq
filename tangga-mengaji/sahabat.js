@@ -112,8 +112,16 @@
   function kartuBeranda() {
     var n = terbuka().length, sisa = jumlahLulus() % 2;
     var tampil = terbuka().slice(-3).reverse();
-    return '<button class="kartu-kebun" data-a="kebun"><span class="kk-teks"><b>Kebun Sahabat</b><small>' + n + '/' + DAFTAR.length + ' sahabat · 🎟️ ' + (D.tiket || 0) + ' tiket</small></span>' +
+    return '<button class="kartu-kebun" data-a="kebun"><span class="kk-teks"><b>Kebun Sahabat</b><small>🦕 ' + n + '/' + DAFTAR.length + ' · 🎟️ ' + (D.tiket || 0) + '</small></span>' +
       '<span class="kk-hewan">' + (tampil.length ? tampil.map(function (h) { return sprite(h, 58); }).join("") : '<span class="telur-mini' + (sisa ? " retak" : "") + '"></span>') + '</span><span class="kk-panah">▶</span></button>';
+  }
+
+  // dua ubin tautan ke halaman lain (mengaji / hafizh / tajwid)
+  var PINTU = [["mengaji", "./", "🪜", "Mengaji"], ["hafizh", "hafizh.html", "🌙", "Hafizh"], ["tajwid", "tajwid.html", "📗", "Tajwid"]];
+  function pintu(kini) {
+    return '<nav class="pintu">' + PINTU.filter(function (p) { return p[0] !== kini; }).map(function (p) {
+      return '<a class="pintu-u ' + p[0] + '" href="' + p[1] + '"><span>' + p[2] + '</span><b>' + p[3] + '</b></a>';
+    }).join("") + '</nav>';
   }
 
   // ---------- kebun ----------
@@ -317,5 +325,5 @@
     }
   }
 
-  window.SAHABAT = { setelahSetoran: setelahSetoran, kartuBeranda: kartuBeranda, kebun: kebun, hentikan: hentikanKebun, daftar: DAFTAR, _data: function () { return D; } };
+  window.SAHABAT = { setelahSetoran: setelahSetoran, kartuBeranda: kartuBeranda, pintu: pintu, kebun: kebun, hentikan: hentikanKebun, daftar: DAFTAR, _data: function () { return D; } };
 })();

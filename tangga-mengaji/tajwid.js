@@ -79,21 +79,20 @@
       '<div class="atas-k"><span class="pill-bintang" title="Pelajaran selesai">⭐ ' + n + '</span>' +
       (window.SAHABAT ? '<button class="ik" data-a="kebun" aria-label="Kebun Sahabat">🦕</button>' : '') +
       '<button class="ik" data-a="panduan" aria-label="Cara pakai">?</button></div></header>' +
-      '<section class="sambut tj-sambut"><div class="sambut-isi"><p class="salam">Membaca Al-Qur\'an dengan indah</p>' +
-      (brk ? '<h1>' + (n ? "Lanjut: " : "Mulai dari: ") + esc(brk.nama) + '</h1><p class="sub">' + esc(GRUP[brk.g].nama) + '</p><button class="btn besar" data-p="' + brk.id + '">▶ ' + (n ? "Lanjut belajar" : "Mulai belajar") + '</button>'
-           : '<h1>Semua pelajaran selesai! 🏆</h1><p class="sub">Ulangi kuis campur supaya makin lancar.</p>') +
+      '<section class="sambut tj-sambut"><div class="sambut-isi"><p class="salam">Yuk belajar tajwid</p>' +
+      (brk ? '<h1>' + esc(brk.nama) + '</h1><p class="sub">⭐ ' + n + ' / ' + ISI.pelajaran.length + '</p><button class="btn besar" data-p="' + brk.id + '">▶ ' + (n ? "Lanjut" : "Mulai") + '</button>'
+           : '<h1>Semua selesai! 🏆</h1><p class="sub">⭐ ' + n + ' / ' + ISI.pelajaran.length + '</p><button class="btn besar" data-a="campur">🎲 Kuis campur</button>') +
       '<div class="meter"><i style="width:' + Math.round(n / ISI.pelajaran.length * 100) + '%"></i></div></div>' +
       '<img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
-      (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
-      '<div class="langkah-info"><b>Cara belajar:</b> <span>📖 Baca aturannya</span><span>🔊 Dengar contohnya</span><span>🗣️ Tirukan</span><span>🧩 Kuis</span></div>' +
-      (n >= 3 ? '<button class="kartu-qari" data-a="campur"><span class="kq-ikon">🎲</span><span class="kq-teks"><small>Dari pelajaran yang sudah selesai</small><b>Kuis campur</b></span><span class="kq-ganti">Main</span></button>' : '') +
-      '<p class="catatan">' + ISI.pelajaran.length + ' pelajaran tajwid riwayat Hafs, dari tempat keluar huruf sampai tanda waqaf. Latihan pendamping, bukan pengganti guru mengaji.</p>';
+      (window.SAHABAT ? window.SAHABAT.kartuBeranda() + window.SAHABAT.pintu("tajwid") : '') +
+      '<div class="langkah-info"><span>📖 Baca</span><span>🔊 Dengar</span><span>🗣️ Tirukan</span><span>🧩 Kuis</span></div>' +
+      (n >= 3 ? '<button class="kartu-qari" data-a="campur"><span class="kq-ikon">🎲</span><span class="kq-teks"><b>Kuis campur</b></span><span class="kq-ganti">Main</span></button>' : '');
     ISI.grup.forEach(function (g) {
       var pel = ISI.pelajaran.filter(function (p) { return p.g === g.id; });
-      h += '<section class="tj-grup" style="--c:' + g.warna + '"><h2 class="judul-daftar">' + g.ikon + ' ' + esc(g.nama) + '</h2><p class="tj-ket">' + esc(g.ket) + '</p><ol class="daftar-surat">';
+      h += '<section class="tj-grup" style="--c:' + g.warna + '"><h2 class="judul-daftar">' + g.ikon + ' ' + esc(g.nama) + '</h2><ol class="daftar-surat">';
       pel.forEach(function (p) {
         var d = S.p[p.id];
-        h += '<li><button class="surat" data-p="' + p.id + '"><span class="no">' + p.no + '</span><span class="tj-nama"><b>' + esc(p.nama) + '</b><small>' + esc(p.inti) + '</small></span>' +
+        h += '<li><button class="surat" data-p="' + p.id + '"><span class="no">' + p.no + '</span><span class="tj-nama"><b>' + esc(p.nama) + '</b>' + (p.huruf && !/[a-z]{3}/i.test(p.huruf) ? '<small dir="rtl" lang="ar" class="tj-hk">' + esc(p.huruf) + '</small>' : '') + '</span>' +
           '<span class="tj-b' + (d ? " ada" : "") + '">' + (d ? bintang(d.b) : "▶") + '</span></button></li>';
       });
       h += '</ol></section>';
@@ -104,23 +103,19 @@
         return '<li style="--c:' + GRUP[p.g].warna + '"><b>' + esc(p.nama) + '</b>' + (p.huruf ? '<span' + (arab ? ' dir="rtl" lang="ar" class="ar-sel"' : ' class="tj-rh"') + '>' + esc(p.huruf) + '</span>' : '') +
           '<small>' + esc(p.cara.split(". ")[0].replace(/\.$/, "")) + (p.panjang && !/harakat/.test(p.cara.split(". ")[0]) ? " (" + esc(p.panjang) + ")" : "") + '.</small></li>';
       }).join("") + '</ul></details>' +
-      '<p class="sumber small">Teks Al-Qur\'an: Tanzil Uthmani (tanzil.net). Bacaan contoh: Syaikh Mahmud Khalil Al-Husary (everyayah.com). Susunan materi mengikuti matan Tuhfatul Athfal (Al-Jamzuri) dan ringkasan tajwid riwayat Hafs yang umum diajarkan. Halaman ini tidak memakai mikrofon.</p></div>';
+      '<p class="catatan ringkas">Pendamping, bukan pengganti guru mengaji.</p><details class="ortu sumber"><summary>Sumber</summary><p>Teks Al-Qur\'an: Tanzil Uthmani (tanzil.net). Bacaan: Syaikh Al-Husary (everyayah.com). Susunan materi mengikuti Tuhfatul Athfal (Al-Jamzuri) dan ringkasan tajwid riwayat Hafs.</p></details></div>';
     app.innerHTML = h; window.scrollTo(0, 0);
     app.querySelectorAll("[data-p]").forEach(function (b) { b.onclick = function () { pelajaran(PEL[b.dataset.p]); }; });
     var k = app.querySelector('[data-a="kebun"]'); if (k) k.onclick = function () { window.SAHABAT.kebun(beranda); };
     app.querySelector('[data-a="panduan"]').onclick = function () { panduan(); };
-    var c = app.querySelector('[data-a="campur"]'); if (c) c.onclick = function () { kuis(null); };
+    app.querySelectorAll('[data-a="campur"]').forEach(function (c) { c.onclick = function () { kuis(null); }; });
     if (!S.panduan && !test) panduan();
   }
 
   function panduan() {
     var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi"><img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
-      '<h2>Belajar tajwid bersama Kiko</h2><ol>' +
-      '<li><b>Baca aturannya.</b> Tiap pelajaran cuma satu hukum, dengan kalimat pendek.</li>' +
-      '<li><b>Dengar contohnya.</b> Ketuk 🔊 untuk mendengar ayatnya dibaca qari. Perhatikan kata yang diberi warna.</li>' +
-      '<li><b>Tirukan</b> pelan-pelan sampai bunyinya mirip.</li>' +
-      '<li><b>Kuis.</b> Tebak hukum dari kata yang disorot. Jawaban salah tidak apa-apa, Kiko jelaskan lagi.</li></ol>' +
-      '<p class="small">Untuk Ayah Bunda: tajwid paling baik dipelajari dengan mendengar dan dikoreksi guru. Halaman ini membantu anak mengenali hukumnya, bukan menilai bacaannya.</p>' +
+      '<h2>Cara belajar</h2><ul class="cara"><li><span>📖</span>Baca aturannya</li><li><span>🔊</span>Dengar contohnya</li><li><span>🗣️</span>Tirukan</li><li><span>🧩</span>Jawab kuis</li></ul>' +
+      '<details class="ortu"><summary>Untuk Ayah Bunda</summary><p>Halaman ini membantu anak mengenali hukum tajwid, bukan menilai bacaannya. Bacaan tetap dikoreksi guru.</p></details>' +
       '<button class="btn besar">Siap!</button></div></div>');
     m.querySelector("button").onclick = function () { S.panduan = true; simpan(); m.remove(); };
     document.body.appendChild(m);
@@ -129,20 +124,20 @@
   // ---------- pelajaran ----------
   function pelajaran(p) {
     diam();
-    var g = GRUP[p.g];
+    var g = GRUP[p.g], t = p.cara.indexOf(". "), kal = t < 0 ? [p.cara, ""] : [p.cara.slice(0, t + 1), p.cara.slice(t + 2)];
     var h = '<div class="beranda tajwid tj-pel" style="--c:' + g.warna + '">' + kepala(esc(g.nama)) +
       '<section class="tj-kartu utama"><span class="tj-pita">' + g.ikon + ' Pelajaran ' + p.no + '</span><h1>' + esc(p.nama) + '</h1><p class="tj-inti">' + esc(p.inti) + '</p>' + hurufHtml(p.huruf) + '</section>' +
-      '<section class="tj-kartu"><h2>🗣️ Cara membacanya</h2><p>' + esc(p.cara) + '</p>' +
+      '<section class="tj-kartu"><h2>🗣️ Cara baca</h2><p>' + esc(kal[0]) + '</p>' +
       (p.panjang ? '<div class="tj-panjang"><b>Panjang: ' + esc(p.panjang) + '</b>' + ketukan(p) + '</div>' : '') +
-      (p.ingat ? '<p class="tj-ingat">💡 ' + esc(p.ingat) + '</p>' : '') + '</section>';
+      (kal[1] || p.ingat ? '<details class="ortu"><summary>💡 Lebih lanjut</summary><p>' + esc((kal[1] ? kal[1] + " " : "") + (p.ingat || "")) + '</p></details>' : '') + '</section>';
     if (p.tabel) {
-      h += '<section class="tj-kartu"><h2>📋 Daftarnya</h2><ul class="tj-tabel">' + p.tabel.map(function (r) {
+      h += '<section class="tj-kartu"><h2>📋 Daftar</h2><ul class="tj-tabel">' + p.tabel.map(function (r) {
         var arab = /[\u0600-\u06FF]/.test(r[0]);
         return '<li><span class="tj-tanda' + (arab ? " ar-sel" : "") + '"' + (arab ? ' dir="rtl" lang="ar"' : '') + '>' + esc(r[0]) + '</span><span><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span></li>';
       }).join("") + '</ul></section>';
     }
     if (p.contoh.length) {
-      h += '<h2 class="judul-daftar">Contoh di Al-Qur\'an</h2><p class="tj-ket">Ketuk 🔊, dengarkan kata yang berwarna, lalu tirukan.</p><p class="tj-info small" aria-live="polite"></p>';
+      h += '<h2 class="judul-daftar">🔊 Dengar dan tirukan</h2><p class="tj-info small" aria-live="polite"></p>';
       p.contoh.forEach(function (c, i) {
         h += '<section class="tj-contoh">' + ayatHtml(c) + '<div class="tj-bawah"><button class="bulat tj-dengar" data-c="' + i + '" aria-label="Dengar ' + esc(rujuk(c)) + '">🔊</button><span><b>' + esc(c.ket) + '</b><small>' + esc(rujuk(c)) + '</small></span></div></section>';
       });
@@ -160,7 +155,7 @@
   function soalContoh(p, c) {
     var lain = acak(ISI.pelajaran.filter(function (x) { return x.g === p.g && x.id !== p.id && !x.tabel; }));
     if (lain.length < 2) lain = lain.concat(acak(ISI.pelajaran.filter(function (x) { return x.g !== p.g && !x.tabel; })));
-    return { c: c, tanya: "Kata yang berwarna ini contoh hukum apa?", benar: p.nama, pilihan: acak([p.nama, lain[0].nama, lain[1].nama]), jelas: p.nama + ": " + p.inti + " Di sini " + c.ket + "." };
+    return { c: c, tanya: "Hukum apa ini?", benar: p.nama, pilihan: acak([p.nama, lain[0].nama, lain[1].nama]), jelas: p.nama + ": " + c.ket + "." };
   }
   function soalTabel(p, r) {
     var lain = acak(p.tabel.filter(function (x) { return x !== r; }));
@@ -205,7 +200,7 @@
           var ok = b.textContent === q.benar; if (ok) benar++; bunyi(ok);
           app.querySelectorAll(".tj-opsi").forEach(function (x) { x.disabled = true; if (x.textContent === q.benar) x.classList.add("betul"); });
           if (!ok) b.classList.add("salah");
-          kotak.innerHTML = '<div class="tj-umpan ' + (ok ? "ok" : "no") + '"><b>' + (ok ? "Betul! 🎉" : "Belum tepat, tidak apa-apa.") + '</b><p>' + esc(q.jelas) + '</p><button class="btn besar" data-a="lanjut">' + (i + 1 < soal.length ? "Lanjut ▶" : "Lihat hasil ▶") + '</button></div>';
+          kotak.innerHTML = '<div class="tj-umpan ' + (ok ? "ok" : "no") + '"><b>' + (ok ? "Betul! 🎉" : "Belum tepat") + '</b><p>' + esc(q.jelas) + '</p><button class="btn besar" data-a="lanjut">' + (i + 1 < soal.length ? "Lanjut ▶" : "Lihat hasil ▶") + '</button></div>';
           kotak.querySelector("button").onclick = function () { diam(); i++; i < soal.length ? tampil() : hasil(); };
           kotak.scrollIntoView({ block: "nearest", behavior: test ? "auto" : "smooth" });
         };
@@ -220,10 +215,10 @@
       var brk = berikutnya();
       app.innerHTML = '<div class="beranda tajwid tj-hasil" style="--c:' + g.warna + '">' + kepala(p ? esc(p.nama) : "Kuis campur") +
         '<section class="tj-kartu utama tengah"><img class="tj-kiko" src="../images/kiko/kiko-wave.webp" alt=""><p class="tj-bintang-besar">' + bintang(b) + '</p>' +
-        '<h1>' + (b === 3 ? "Sempurna!" : b > 0 ? "Bagus!" : "Yuk coba lagi") + '</h1><p>Benar ' + benar + ' dari ' + soal.length + ' soal.</p>' +
-        (b === 0 ? '<p class="small">Baca lagi aturannya pelan-pelan, lalu ulangi kuisnya.</p>' : '') + '</section>' +
+        '<h1>' + (b === 3 ? "Sempurna!" : b > 0 ? "Bagus!" : "Yuk coba lagi") + '</h1><p>✅ ' + benar + ' / ' + soal.length + '</p>' +
+         '</section>' +
         '<div class="tj-aksi">' + (p && b > 0 && brk ? '<button class="btn besar hijau" data-a="next">▶ Lanjut: ' + esc(brk.nama) + '</button>' : '') +
-        '<button class="btn" data-a="ulang">🔁 Ulangi kuis</button>' + (p ? '<button class="btn" data-a="baca">📖 Baca lagi</button>' : '') + '<button class="btn polos" data-a="kembali2">Ke daftar pelajaran</button></div></div>';
+        '<button class="btn" data-a="ulang">🔁 Ulangi kuis</button>' + (p ? '<button class="btn" data-a="baca">📖 Baca lagi</button>' : '') + '<button class="btn polos" data-a="kembali2">Daftar pelajaran</button></div></div>';
       window.scrollTo(0, 0);
       app.querySelector('[data-a="kembali"]').onclick = beranda;
       app.querySelector('[data-a="kembali2"]').onclick = beranda;

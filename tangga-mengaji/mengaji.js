@@ -162,22 +162,20 @@
       (window.SAHABAT ? '<button class="ik" data-a="kebun" aria-label="Kebun Sahabat">🦕</button>' : '') + '<button class="ik" data-a="prestasi" aria-label="Kartu prestasi">📋</button><button class="ik" data-a="panduan" aria-label="Cara pakai">?</button></div></header>' +
       '<section class="sambut">' + LATAR +
       '<div class="sambut-isi"><p class="salam">Assalamu\'alaikum!</p>' +
-      '<h1>' + (lulusN ? "Yuk lanjut setoran hari ini" : "Yuk mulai mengaji bersama Kiko") + '</h1>' +
-      '<p class="sub">' + lulusN + ' dari ' + SEMUA.length + ' tangga Jilid 1 selesai</p>' +
+      '<h1>' + (lulusN ? "Yuk lanjut mengaji" : "Yuk mengaji bersama Kiko") + '</h1>' +
+      '<p class="sub">🪜 ' + lulusN + ' / ' + SEMUA.length + '</p>' +
       '<div class="meter"><b style="width:' + Math.round(lulusN / SEMUA.length * 100) + '%"></b></div>' +
       (next ? '<button class="btn besar" data-t="' + next.id + '">▶ Tangga ' + (SEMUA.indexOf(next) + 1) + '</button>' : '<button class="btn besar" data-a="prestasi">🏆 Jilid 1 tamat!</button>') +
       '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
       (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
-      '<a class="kartu-hafizh" href="hafizh.html"><span class="kh-ikon">🌙</span><span class="kk-teks"><b>Tangga Hafizh</b><small>Hafalan 114 surat: dengar, tirukan, setor</small></span><span class="kk-panah">▶</span></a>' +
-      '<a class="kartu-tajwid" href="tajwid.html"><span class="kh-ikon">📗</span><span class="kk-teks"><b>Tangga Tajwid</b><small>Belajar hukum tajwid dengan contoh ayat dan kuis</small></span><span class="kk-panah">▶</span></a>' +
+      (window.SAHABAT ? window.SAHABAT.pintu("mengaji") : '') +
       '<nav class="jilid-tab">' + M.jilid.map(function (j) {
         return '<span class="jt' + (j.segera ? ' kunci' : ' aktif') + '">Jilid ' + j.n + (j.segera ? ' <small>segera</small>' : '') + '</span>';
       }).join("") + '</nav>' +
-      '<p class="catatan">' + esc(J1.ket) + ' Latihan pendamping, bukan pengganti guru mengaji.</p>' +
-      '<p class="peta-ajak">Naik terus sampai puncak, ya! 🏆</p><div class="peta">';
+      '<p class="peta-ajak">Naik sampai puncak! 🏆</p><div class="peta">';
     // Tangga 3D berbelok (isometrik): Tangga 1 paling bawah, Ujian di puncak.
     h += petaTangga(next) + '<div class="tanah" aria-hidden="true"><span>Mulai di sini</span></div>';
-    h += '</div><p class="kaki">Suara si kecil hanya diproses di perangkat ini dan tidak disimpan.<br>Anak Tangga Q</p></div>';
+    h += '</div><p class="kaki">Pendamping, bukan pengganti guru mengaji. Suara si kecil tidak disimpan.</p></div>';
     app.innerHTML = h;
     app.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { mulai(b.getAttribute("data-t")); }; });
     app.querySelectorAll('[data-a="prestasi"]').forEach(function (b) { b.onclick = prestasi; });
@@ -192,12 +190,8 @@
   function panduan(lalu) {
     var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi">' +
       '<img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
-      '<h2>Cara pakai, Bunda dan Ayah</h2><ol>' +
-      '<li>Dampingi si kecil, cukup 5–10 menit sehari.</li>' +
-      '<li>Saat pertama, izinkan mikrofon. Setelah itu Kiko <b>langsung mendengarkan</b>, si kecil tinggal membaca huruf di layar.</li>' +
-      '<li>Bacaan pas → Kiko lanjut sendiri. Belum pas → coba lagi, maksimal 3 kali, lalu dilatih lagi besok.</li>' +
-      '<li>Petunjuk bacaan dan tips makhraj ada di panel <b>Untuk Bunda/Ayah</b> di bawah huruf.</li></ol>' +
-      '<p class="small">Huruf yang mirip (ح dan ه, ث dan س, ك dan ق) paling baik dicek juga bersama guru mengaji.</p>' +
+      '<h2>Cara main</h2><ul class="cara"><li><span>🎤</span>Izinkan mikrofon</li><li><span>👀</span>Lihat hurufnya</li><li><span>🗣️</span>Baca yang keras</li><li><span>⭐</span>Benar? Lanjut sendiri</li></ul>' +
+      '<details class="ortu"><summary>Untuk Ayah Bunda</summary><p>Dampingi 5 sampai 10 menit sehari. Belum pas dicoba lagi sampai 3 kali, lalu diulang besok. Huruf yang mirip (ح dan ه, ث dan س, ك dan ق) baiknya dicek juga bersama guru mengaji.</p></details>' +
       '<label class="cek"><input type="checkbox"' + (S.efek ? " checked" : "") + '> Efek suara</label>' +
       '<button class="btn besar">Bismillah, mulai</button></div></div>');
     m.querySelector("input").onchange = function (e) { S.efek = e.target.checked; simpan(); };
