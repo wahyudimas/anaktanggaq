@@ -441,3 +441,19 @@ body{background:radial-gradient(circle at 2px 2px,rgba(126,200,242,.22) 2px,tran
 .dompet-art{display:grid;justify-items:center}
 .dompet-art img{width:min(280px,78%);height:auto;border:8px solid var(--ink);border-radius:38px;box-shadow:8px 10px 0 rgba(23,37,74,.85);background:#fff}
 @media(max-width:980px){.dompet-in{grid-template-columns:1fr}}
+
+/* HP: kartu produk ringkas (gambar kecil di kiri) supaya daftar tidak terlalu panjang */
+@media(max-width:520px){
+  .bento{gap:.9rem}
+  .bento .tile:not(.best),.bento .tile.row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:.8rem;align-items:start;padding:.9rem;border-radius:22px}
+  .bento .tile:not(.best) img,.bento .tile.row img{max-width:none;border-radius:12px}
+  .bento .tile:not(.best) .tag{margin-top:0;font-size:.74rem}
+  .bento .tile:not(.best) h3{font-size:1.2rem}
+  .bento .tile:not(.best) .meta{font-size:.85rem}
+  .bento .tile:not(.best) .desc{font-size:.88rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .bento .tile:not(.best) .buy{padding-top:.4rem}
+  .bento .tile:not(.best) .body{gap:.3rem}
+  .tile.best{padding:1.1rem;gap:1rem}
+  .tile.best img{max-width:190px}
+  .tile.best h3{font-size:1.7rem}
+}

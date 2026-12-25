@@ -44,6 +44,7 @@ img{max-width:100%;display:block}
 .tile.locked .n{color:#9AA0B4}
 .tile.bonus{background:#FFE6F0}
 .tile.bonus.locked{background:#F1F1F4}
+.buybox>*{min-width:0}
 .buybox{display:grid;grid-template-columns:1.3fr 1fr;gap:1.4rem;align-items:start;background:var(--sun);border:var(--line);border-radius:28px;box-shadow:var(--pop);padding:1.6rem;margin-top:2rem}
 .buybox h2{font-size:clamp(1.5rem,3.5vw,2.1rem)}
 .buybox p{margin:.6rem 0 1rem}
