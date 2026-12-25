@@ -103,3 +103,19 @@
 .kh-ikon{font-size:2rem;line-height:1}
 .kartu-tajwid{display:flex;align-items:center;gap:.7rem;margin-top:.8rem;border-radius:24px;padding:.75rem .9rem;text-decoration:none;color:#fff;background:linear-gradient(100deg,#12A594,#4CC36B);box-shadow:0 7px 0 #0C7A6D,0 12px 20px rgba(18,120,100,.25)}
 .kartu-tajwid:active{transform:translateY(5px);box-shadow:0 2px 0 #0C7A6D}
+
+/* ubin tautan antarhalaman + panduan bergambar (dipakai di mengaji, hafizh, tajwid) */
+.pintu{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.9rem}
+.pintu-u{display:flex;align-items:center;justify-content:center;gap:.5rem;border-radius:22px;padding:.8rem .6rem;text-decoration:none;color:#fff;font:800 1.2rem/1 var(--display)}
+.pintu-u span{font-size:1.6rem;line-height:1}
+.pintu-u:active{transform:translateY(4px)}
+.pintu-u.mengaji{background:linear-gradient(100deg,#3F8CF5,#6FC3FF);box-shadow:0 6px 0 #2767C4}
+.pintu-u.hafizh{background:linear-gradient(100deg,#3B3392,#7A6BF2);box-shadow:0 6px 0 #241F66}
+.pintu-u.tajwid{background:linear-gradient(100deg,#12A594,#4CC36B);box-shadow:0 6px 0 #0C7A6D}
+.cara{list-style:none;margin:.2rem 0;padding:0;display:grid;gap:.5rem}
+.cara li{display:flex;align-items:center;gap:.7rem;background:#FBF7EE;border-radius:18px;padding:.55rem .7rem;font-weight:800;font-size:1.02rem}
+.cara li>span{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;font-size:1.35rem;background:#fff;box-shadow:0 3px 0 #E8DCC6}
+.ortu{font-size:.88rem;color:var(--soft)}
+.ortu summary{font-weight:800;cursor:pointer;color:var(--ink)}
+.ortu p{margin-top:.4rem}
+.catatan.ringkas{text-align:center;font-size:.82rem;margin:.9rem 0 .6rem}

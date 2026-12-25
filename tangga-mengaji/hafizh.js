@@ -196,19 +196,19 @@
       (window.SAHABAT ? '<button class="ik" data-a="kebun" aria-label="Kebun Sahabat">🦕</button>' : '') +
       '<button class="ik" data-a="panduan" aria-label="Cara pakai">?</button></div></header>' +
       '<section class="sambut malam">' + LANGIT +
-      '<div class="sambut-isi"><p class="salam">Setoran hafalan hari ini</p>' +
+      '<div class="sambut-isi"><p class="salam">Setoran hari ini</p>' +
       (adaRencana ? '<ul class="rencana">' +
         r.ulang.map(function (p) { return '<li><span class="tag ulang">🔁 Ulang</span> ' + esc(label(p)) + '</li>'; }).join("") +
         (r.baru ? '<li><span class="tag baru">✨ Baru</span> ' + esc(label(r.baru)) + '</li>' : '') + '</ul>' +
         '<button class="btn besar" data-a="mulai">▶ Mulai setoran</button>'
         : '<h1>' + (r.berikut ? "Setoran hari ini selesai! 🎉" : "Al-Qur'an 30 juz khatam! 🏆") + '</h1>' +
-          (r.berikut ? '<p class="sub">Besok Kiko siapkan ayat berikutnya. Mau tambah sekarang?</p><button class="btn" data-a="tambah">✨ Tambah ' + esc(label(r.berikut)) + '</button>' : '')) +
+          (r.berikut ? '<p class="sub">Mau tambah lagi?</p><button class="btn" data-a="tambah">✨ Tambah ' + esc(label(r.berikut)) + '</button>' : '')) +
       '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
       (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
-      '<a class="kartu-tajwid" href="tajwid.html"><span class="kh-ikon">📗</span><span class="kk-teks"><b>Tangga Tajwid</b><small>Kenali hukum bacaan sebelum menghafal</small></span><span class="kk-panah">▶</span></a>' +
-      '<div class="langkah-info"><b>5 langkah Kiko:</b> <span>👂 Dengar</span><span>🗣️ Tirukan 3×</span><span>🔗 Sambung</span><span>🙈 Tanpa lihat</span><span>🔁 Ulang terjadwal</span></div>' +
+      (window.SAHABAT ? window.SAHABAT.pintu("hafizh") : '') +
+      '<div class="langkah-info"><span>👂 Dengar</span><span>🗣️ Tirukan</span><span>🔗 Sambung</span><span>🙈 Hafal</span><span>🔁 Ulang</span></div>' +
       '<button class="kartu-qari" data-a="qari"><span class="kq-ikon">' + qari().ikon + '</span><span class="kq-teks"><small>Suara yang ditirukan</small><b>' + esc(qari().nama) + '</b></span><span class="kq-ganti">Ganti</span></button>' +
-      '<p class="catatan">Semua 114 surat. Mulai dari Al-Fatihah dan Juz \'Amma (An-Nas mundur ke An-Naba\'), lalu Juz 29, Juz 28, dan Al-Baqarah sampai Al-Hadid. Latihan pendamping, bukan pengganti guru tahfizh.</p>' +
+
       '<h2 class="judul-daftar">Tangga surat <small>' + nHafal + ' dari 114 hafal</small></h2>';
     var gKini = r.berikut ? r.berikut.s.g : 0, gBuka = -1;
     H.surat.forEach(function (s, si) {
@@ -226,7 +226,7 @@
         '<span class="meter-s"><i style="width:' + Math.round(t.hafal / t.n * 100) + '%"></i></span></span>' +
         '<span class="ar nm-ar" lang="ar">' + esc(s.ar) + '</span></button></li>';
     });
-    h += '</ol></details><p class="sumber small">Teks Al-Qur\'an: Tanzil Uthmani (tanzil.net). Terjemah: quran-json (CC BY-SA 4.0). Murattal: everyayah.com, mp3quran.net (Ahmad Saud), dan archive.org (Al-Minshawi bersama anak-anak). Suara si kecil tidak direkam dan tidak dikirim ke mana pun.</p></div>';
+    h += '</ol></details><p class="catatan ringkas">Pendamping, bukan pengganti guru tahfizh. Suara si kecil tidak disimpan.</p><details class="ortu sumber"><summary>Sumber</summary><p>Teks Al-Qur\'an: Tanzil Uthmani (tanzil.net). Terjemah: quran-json (CC BY-SA 4.0). Murattal: everyayah.com, mp3quran.net (Ahmad Saud), archive.org (Al-Minshawi bersama anak-anak).</p></details></div>';
     app.innerHTML = h;
     var q = function (x) { return app.querySelector(x); };
     if (q('[data-a="mulai"]')) q('[data-a="mulai"]').onclick = function () { jalankan(antrianHariIni()); };
@@ -285,13 +285,8 @@
   function panduan(lalu) {
     var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi">' +
       '<img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
-      '<h2>Cara menghafal bersama Kiko</h2><ol>' +
-      '<li><b>Dengar</b> bacaan qari beberapa kali sambil melihat ayatnya. Suaranya bisa dipilih lewat tombol 🎙️, ada juga yang bersama anak-anak.</li>' +
-      '<li><b>Tirukan</b> tiap ayat 3 kali. Kiko langsung mendengarkan, tidak perlu tekan tombol.</li>' +
-      '<li><b>Sambung</b> ayat-ayatnya jadi satu bacaan.</li>' +
-      '<li><b>Tanpa lihat:</b> tulisan disembunyikan. Kalau lupa, Kiko kasih bantuan kata pertama.</li>' +
-      '<li><b>Ulang terjadwal:</b> hafalan lama diulang besok, lusa, lalu makin jarang supaya tidak lupa.</li></ol>' +
-      '<p class="small">Cukup 10 menit sehari dengan 1 hafalan baru. Kiko hanya mengecek si kecil bersuara sepanjang ayat, belum bisa memastikan setiap kata benar, jadi mohon disimak dan dibantu. Hafalan tetap disetorkan ke guru tahfizh.</p>' +
+      '<h2>Cara menghafal</h2><ul class="cara"><li><span>👂</span>Dengar</li><li><span>🗣️</span>Tirukan 3 kali</li><li><span>🔗</span>Sambung ayatnya</li><li><span>🙈</span>Baca tanpa lihat</li><li><span>🔁</span>Ulang besok</li></ul>' +
+      '<details class="ortu"><summary>Untuk Ayah Bunda</summary><p>Cukup 10 menit sehari. Kiko hanya mengecek si kecil bersuara sepanjang ayat, belum bisa memastikan tiap kata benar, jadi mohon disimak. Hafalan tetap disetorkan ke guru tahfizh.</p></details>' +
       '<label class="cek"><input type="checkbox"' + (S.efek ? " checked" : "") + '> Efek suara</label>' +
       '<button class="btn besar">Bismillah, mulai</button></div></div>');
     m.querySelector("input").onchange = function (e) { S.efek = e.target.checked; simpan(); };
