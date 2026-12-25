@@ -166,8 +166,12 @@
   // ---------- kuis ----------
   // soal: {c: contoh | null, tanda: teks | null, tanya, benar: teks, pilihan: [teks], jelas}
   function soalContoh(p, c) {
-    var lain = acak(ISI.pelajaran.filter(function (x) { return x.g === p.g && x.id !== p.id && !x.tabel; }));
-    if (lain.length < 2) lain = lain.concat(acak(ISI.pelajaran.filter(function (x) { return x.g !== p.g && !x.tabel; })));
+    // pengecoh tidak boleh hukum yang juga berlaku pada kata yang sama (mis. الرحمن: syamsiyah sekaligus ra tebal)
+    var kata = c.kata.slice(c.i, c.i + c.n).join(" ");
+    var aman = function (x) { return x.id !== p.id && !x.tabel && (p.bukan || []).indexOf(x.id) < 0 && !x.contoh.some(function (d) { return d.kata.slice(d.i, d.i + d.n).join(" ") === kata; }); };
+    var lain = acak(ISI.pelajaran.filter(function (x) { return x.g === p.g && aman(x); }));
+    var cadangan = GRUP[p.g].pengecoh;
+    if (lain.length < 2) lain = lain.concat(acak(ISI.pelajaran.filter(function (x) { return x.g !== p.g && (!cadangan || cadangan.indexOf(x.g) >= 0) && aman(x); })));
     return { c: c, tanya: "Hukum apa ini?", benar: p.nama, pilihan: acak([p.nama, lain[0].nama, lain[1].nama]), jelas: p.nama + ": " + c.ket + "." };
   }
   function soalTabel(p, r) {
