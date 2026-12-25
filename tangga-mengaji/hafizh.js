@@ -205,6 +205,7 @@
           (r.berikut ? '<p class="sub">Besok Kiko siapkan ayat berikutnya. Mau tambah sekarang?</p><button class="btn" data-a="tambah">✨ Tambah ' + esc(label(r.berikut)) + '</button>' : '')) +
       '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
       (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
+      '<a class="kartu-tajwid" href="tajwid.html"><span class="kh-ikon">📗</span><span class="kk-teks"><b>Tangga Tajwid</b><small>Kenali hukum bacaan sebelum menghafal</small></span><span class="kk-panah">▶</span></a>' +
       '<div class="langkah-info"><b>5 langkah Kiko:</b> <span>👂 Dengar</span><span>🗣️ Tirukan 3×</span><span>🔗 Sambung</span><span>🙈 Tanpa lihat</span><span>🔁 Ulang terjadwal</span></div>' +
       '<button class="kartu-qari" data-a="qari"><span class="kq-ikon">' + qari().ikon + '</span><span class="kq-teks"><small>Suara yang ditirukan</small><b>' + esc(qari().nama) + '</b></span><span class="kq-ganti">Ganti</span></button>' +
       '<p class="catatan">Semua 114 surat. Mulai dari Al-Fatihah dan Juz \'Amma (An-Nas mundur ke An-Naba\'), lalu Juz 29, Juz 28, dan Al-Baqarah sampai Al-Hadid. Latihan pendamping, bukan pengganti guru tahfizh.</p>' +
