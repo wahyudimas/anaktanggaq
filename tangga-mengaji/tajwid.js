@@ -235,11 +235,12 @@
         '<h1>' + (b === 3 ? "Sempurna!" : b > 0 ? "Bagus!" : "Yuk coba lagi") + '</h1><p>✅ ' + benar + ' / ' + soal.length + '</p>' +
          '</section>' +
         '<div class="tj-aksi">' + (p && b > 0 && brk ? '<button class="btn besar hijau" data-a="next">▶ Lanjut: ' + esc(brk.nama) + '</button>' : '') +
-        '<button class="btn" data-a="ulang">🔁 Ulangi kuis</button>' + (p ? '<button class="btn" data-a="baca">📖 Baca lagi</button>' : '') + '<button class="btn polos" data-a="kembali2">Daftar pelajaran</button></div></div>';
+        (!brk && window.SAHABAT ? '<button class="btn besar hijau" data-a="sertif">🏅 Sertifikat</button>' : '') + '<button class="btn" data-a="ulang">🔁 Ulangi kuis</button>' + (p ? '<button class="btn" data-a="baca">📖 Baca lagi</button>' : '') + '<button class="btn polos" data-a="kembali2">Daftar pelajaran</button></div></div>';
       window.scrollTo(0, 0);
       app.querySelector('[data-a="kembali"]').onclick = beranda;
       app.querySelector('[data-a="kembali2"]').onclick = beranda;
       app.querySelector('[data-a="ulang"]').onclick = function () { kuis(p); };
+      var sf = app.querySelector('[data-a="sertif"]'); if (sf) sf.onclick = function () { window.SAHABAT.sertifikat({ judul: "Lulus " + ISI.pelajaran.length + " pelajaran tajwid", dari: "Tangga Tajwid" }); };
       var nx = app.querySelector('[data-a="next"]'); if (nx) nx.onclick = function () { pelajaran(brk); };
       var bc = app.querySelector('[data-a="baca"]'); if (bc) bc.onclick = function () { pelajaran(p); };
       if (b > 0) konfeti(b * 16);

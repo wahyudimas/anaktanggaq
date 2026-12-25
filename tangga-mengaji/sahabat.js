@@ -124,6 +124,26 @@
     }).join("") + '</nav>';
   }
 
+  // ---------- sertifikat yang bisa dicetak ----------
+  // o = {judul: "Hafal Surat An-Nas", dari: "Tangga Hafizh"}; nama anak disimpan di HP ini saja.
+  function sertifikat(o) {
+    var nama = ""; try { nama = localStorage.getItem("atq-nama") || ""; } catch (e) {}
+    var t = new Date(), bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    var m = el('<div class="modal sertif-layar" role="dialog" aria-modal="true" aria-label="Sertifikat"><div class="isi sertif-isi">' +
+      '<div class="sertif"><span class="sertif-pita">🏅 Sertifikat</span><img src="../lembar-kiko/img/kiko.webp" alt="">' +
+      '<p class="sertif-untuk">diberikan kepada</p><p class="sertif-nama"></p>' +
+      '<p class="sertif-judul">' + esc(o.judul) + '</p>' +
+      '<p class="sertif-kaki">' + esc(o.dari) + ' · ' + t.getDate() + ' ' + bulan[t.getMonth()] + ' ' + t.getFullYear() + '<br>Anak Tangga Q</p></div>' +
+      '<input class="sertif-input" type="text" maxlength="30" placeholder="Nama si kecil" aria-label="Nama si kecil" value="' + esc(nama) + '">' +
+      '<div class="sertif-aksi"><button class="btn besar" data-a="cetak">🖨️ Cetak</button><button class="btn" data-a="tutup">Tutup</button></div></div></div>');
+    var inp = m.querySelector("input"), out = m.querySelector(".sertif-nama");
+    var isi = function () { out.textContent = inp.value.trim() || "…………"; try { localStorage.setItem("atq-nama", inp.value.trim()); } catch (e) {} };
+    inp.oninput = isi; isi();
+    m.querySelector('[data-a="cetak"]').onclick = function () { window.print(); };
+    m.querySelector('[data-a="tutup"]').onclick = function () { m.remove(); };
+    document.body.appendChild(m);
+  }
+
   // ---------- kebun ----------
   var jalan = [];
   function hentikanKebun() { jalan.forEach(clearInterval); jalan = []; }
@@ -325,5 +345,5 @@
     }
   }
 
-  window.SAHABAT = { setelahSetoran: setelahSetoran, kartuBeranda: kartuBeranda, pintu: pintu, kebun: kebun, hentikan: hentikanKebun, daftar: DAFTAR, _data: function () { return D; } };
+  window.SAHABAT = { setelahSetoran: setelahSetoran, kartuBeranda: kartuBeranda, pintu: pintu, sertifikat: sertifikat, kebun: kebun, hentikan: hentikanKebun, daftar: DAFTAR, _data: function () { return D; } };
 })();

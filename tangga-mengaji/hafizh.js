@@ -343,11 +343,14 @@
       '<button class="bulat" data-a="bantu" aria-label="Bantuan">💡</button></div>' +
       '<details class="pendamping"' + (s.manual ? " open" : "") + '><summary>Untuk Bunda / Ayah</summary>' +
       '<p class="arti-aktif small"></p>' +
+      '<div class="ukuran-huruf"><span>Ukuran huruf</span><button class="btn kecil" data-a="kecil" aria-label="Perkecil huruf">A−</button><button class="btn kecil" data-a="besar" aria-label="Perbesar huruf">A+</button></div>' +
       '<p class="small">' + (s.manual ? 'Mikrofon tidak bisa dipakai, jadi Bunda/Ayah yang menyimak dan menekan tombol di bawah.' :
         'Kiko mendengarkan otomatis dan mengecek si kecil bersuara kira-kira sepanjang ayat. Ketepatan kata belum dicek, jadi mohon disimak. Suara tidak direkam.') + '</p>' +
       '<div class="nilai-ortu"><button class="btn kecil" data-a="ulang">↺ Belum pas</button><button class="btn kecil hijau" data-a="tandai">✓ Sudah pas</button></div>' +
       '</details></div></div>';
     var q = function (x) { return app.querySelector(x); };
+    var skala = function (d) { S.huruf = Math.max(0.8, Math.min(1.4, (S.huruf || 1) + d)); simpan(); app.firstChild.style.setProperty("--skala", S.huruf); };
+    skala(0); q('[data-a="kecil"]').onclick = function () { skala(-0.1); }; q('[data-a="besar"]').onclick = function () { skala(0.1); };
     s.el = { kata: q(".kata"), gel: q(".gelembung"), bars: app.querySelectorAll(".gelombang i"), mic: q(".mic"), kiko: q(".kiko-s"), ulangan: q(".ulangan"), arti: q(".arti-aktif") };
     q(".x").onclick = beranda;
     q('[data-a="contoh"]').onclick = function () { if (s.aktif) { s.mintaContoh = true; berhentiDengar(); if (s.tunggu) s.tunggu(); } };
@@ -554,7 +557,9 @@
       '<p class="small">' + (s.bantuan ? "Dibantu " + s.bantuan + " kali. " : "Tanpa bantuan, masyaAllah! ") + 'Diulang lagi ' + (S.p[p.id].next === tambahHari(1) ? "besok" : tglIndo(S.p[p.id].next)) + '.</p>' +
       '<div class="tombol">' + (ada ? '<button class="btn besar" data-a="lanjut">Lanjut ' + (s.idx + 2) + '/' + s.antrian.length + ' ▶</button>' : '') +
       '<button class="btn' + (ada ? '' : ' besar') + '" data-a="home">📖 Tangga Hafizh</button>' +
+      (suratTamat && window.SAHABAT ? '<button class="btn" data-a="sertif">🏅 Sertifikat</button>' : '') +
       (window.SAHABAT ? '<button class="btn" data-a="kebun">🦕 Kebun Sahabat</button>' : '') + '</div></div></div>';
+    var sf = app.querySelector('[data-a="sertif"]'); if (sf) sf.onclick = function () { window.SAHABAT.sertifikat({ judul: "Hafal Surat " + p.s.nama, dari: "Tangga Hafizh" }); };
     var lanjut = app.querySelector('[data-a="lanjut"]');
     if (lanjut) lanjut.onclick = function () { s.idx++; SESI = s; mulaiPotong(); };
     app.querySelector('[data-a="home"]').onclick = beranda;

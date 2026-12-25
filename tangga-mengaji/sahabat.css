@@ -119,3 +119,23 @@
 .ortu summary{font-weight:800;cursor:pointer;color:var(--ink)}
 .ortu p{margin-top:.4rem}
 .catatan.ringkas{text-align:center;font-size:.82rem;margin:.9rem 0 .6rem}
+
+/* sertifikat */
+.sertif-isi{width:min(100%,420px)}
+.sertif{position:relative;border:4px solid #E0A100;border-radius:22px;padding:1.6rem 1rem 1rem;text-align:center;background:#FFFBEF radial-gradient(circle at 10% 10%,#FFE9A8 0 12%,transparent 13%),radial-gradient(circle at 92% 88%,#CFF1E0 0 14%,transparent 15%);display:grid;gap:.25rem;justify-items:center}
+.sertif img{width:92px}
+.sertif-pita{font:800 1.3rem/1 var(--display);color:#B77900}
+.sertif-untuk{font-size:.85rem;color:var(--soft)}
+.sertif-nama{font:800 1.9rem/1.15 var(--display);color:var(--ink);overflow-wrap:anywhere}
+.sertif-judul{font:800 1.15rem/1.3 var(--display);color:#1E9E6A;background:#fff;border-radius:999px;padding:.3rem .9rem;box-shadow:0 3px 0 #E8DCC6}
+.sertif-kaki{font-size:.8rem;color:var(--soft);margin-top:.4rem}
+.sertif-input{width:100%;font:800 1.05rem var(--body);padding:.7rem .9rem;border-radius:16px;border:3px solid #E8DCC6;text-align:center}
+.sertif-aksi{display:grid;gap:.5rem}
+@media print{
+  body>*:not(.sertif-layar){display:none!important}
+  .sertif-layar{position:static;background:none;padding:0;display:block}
+  .sertif-layar .isi{box-shadow:none;max-width:none;width:100%;padding:0;max-height:none}
+  .sertif-input,.sertif-aksi{display:none!important}
+  .sertif{padding:3rem 2rem;border-width:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sertif img{width:180px}.sertif-nama{font-size:3rem}.sertif-judul{font-size:1.8rem}.sertif-pita{font-size:2rem}
+}
