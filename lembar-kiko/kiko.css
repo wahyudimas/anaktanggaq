@@ -331,3 +331,5 @@ body.fokus .colorcv{max-height:calc(100dvh - 150px)}
   body.fokus .foot{position:fixed;left:.6rem;bottom:.6rem;width:230px;flex-direction:column;align-items:stretch;margin:0;z-index:15}
   body.fokus .foot>span{display:none}
 }
+.lvcard .badge{right:-.2rem}
+html,body{overflow-x:clip}
