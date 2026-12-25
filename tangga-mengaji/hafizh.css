@@ -106,3 +106,6 @@
 
 .ukuran-huruf{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:.9rem;margin:.3rem 0}
 .ukuran-huruf span{flex:1}
+/* kontras teks (WCAG AA) */
+.surat .no{color:var(--ink)}
+.kq-ganti{background:#6D45D9!important}

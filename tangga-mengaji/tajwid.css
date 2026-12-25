@@ -77,7 +77,7 @@
 .tj-daftar-ringkas .ar-sel{font-size:1.25rem;line-height:1.8;text-align:left}
 .tj-daftar-ringkas .tj-rh{font-weight:800;color:var(--c);font-size:.9rem}
 .tj-daftar-ringkas small{color:var(--soft);font-size:.88rem;line-height:1.35}
-.tj-hk{font:400 1.15rem/1.6 var(--quran)!important;color:var(--c)!important;text-align:left;-webkit-line-clamp:1!important}
+.tj-hk{font:400 1.15rem/1.6 var(--quran)!important;color:var(--ink)!important;text-align:left;-webkit-line-clamp:1!important}
 .tajwid .surat{min-height:4rem}
 .sumber{margin:.2rem 0 2rem;text-align:center}
 .tj-bawah span{flex:1;overflow-wrap:anywhere}
