@@ -101,3 +101,5 @@
   background:linear-gradient(100deg,#3B3392,#7A6BF2);box-shadow:0 7px 0 #241F66,0 12px 20px rgba(43,39,112,.25)}
 .kartu-hafizh:active{transform:translateY(5px);box-shadow:0 2px 0 #241F66}
 .kh-ikon{font-size:2rem;line-height:1}
+.kartu-tajwid{display:flex;align-items:center;gap:.7rem;margin-top:.8rem;border-radius:24px;padding:.75rem .9rem;text-decoration:none;color:#fff;background:linear-gradient(100deg,#12A594,#4CC36B);box-shadow:0 7px 0 #0C7A6D,0 12px 20px rgba(18,120,100,.25)}
+.kartu-tajwid:active{transform:translateY(5px);box-shadow:0 2px 0 #0C7A6D}

@@ -169,6 +169,7 @@
       '</div><img class="kiko-sambut" src="../images/kiko/kiko-wave.webp" alt="Kiko melambai"></section>' +
       (window.SAHABAT ? window.SAHABAT.kartuBeranda() : '') +
       '<a class="kartu-hafizh" href="hafizh.html"><span class="kh-ikon">🌙</span><span class="kk-teks"><b>Tangga Hafizh</b><small>Hafalan 114 surat: dengar, tirukan, setor</small></span><span class="kk-panah">▶</span></a>' +
+      '<a class="kartu-tajwid" href="tajwid.html"><span class="kh-ikon">📗</span><span class="kk-teks"><b>Tangga Tajwid</b><small>Belajar hukum tajwid dengan contoh ayat dan kuis</small></span><span class="kk-panah">▶</span></a>' +
       '<nav class="jilid-tab">' + M.jilid.map(function (j) {
         return '<span class="jt' + (j.segera ? ' kunci' : ' aktif') + '">Jilid ' + j.n + (j.segera ? ' <small>segera</small>' : '') + '</span>';
       }).join("") + '</nav>' +

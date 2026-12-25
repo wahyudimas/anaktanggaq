@@ -37,7 +37,9 @@
   function lulusNgaji() { var t = ngaji().tangga || {}; return Object.keys(t).filter(function (k) { return t[k].lulus; }).length; }
   // tiap surat yang selesai dihafal di Tangga Hafizh dihitung seperti 1 tangga
   function suratHafal() { try { var d = JSON.parse(localStorage.getItem("atq-hafizh-v1")); return (d && d.selesai && d.selesai.length) || 0; } catch (e) { return 0; } }
-  function jumlahLulus() { return lulusNgaji() + suratHafal(); }
+  // tiap pelajaran tajwid yang lulus kuis juga dihitung seperti 1 tangga
+  function tajwidLulus() { try { var d = JSON.parse(localStorage.getItem("atq-tajwid-v1")); return (d && d.p && Object.keys(d.p).length) || 0; } catch (e) { return 0; } }
+  function jumlahLulus() { return lulusNgaji() + suratHafal() + tajwidLulus(); }
   function semuaTangga() { return (window.MENGAJI && window.MENGAJI.jilid[0].tangga) || []; }
   function terbuka() { return DAFTAR.slice(0, Math.min(DAFTAR.length, Math.floor(jumlahLulus() / 2))); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
