@@ -364,7 +364,7 @@
       '<p>Dibaca: <b>' + esc(b.lat) + '</b>' + (audioContoh ? '' : ' · contohkan dulu bila si kecil ragu') + '</p>' +
       (tips ? '<ul class="tips">' + tips + '</ul>' : '') +
       '<p class="small">' + (s.manual ? 'Mikrofon tidak bisa dipakai, jadi Bunda/Ayah yang menilai.' :
-        (typeof window.PENILAI_MODEL === "function" ? 'Kiko menilai otomatis: mengenali huruf dan harakat tiap bunyi, langsung di perangkat ini (suara tidak dikirim ke mana pun). Kiko masih bisa keliru, terutama ث/س dan ذ/ز/ظ, jadi Bunda/Ayah tetap boleh menilai sendiri.' : 'Kiko menilai otomatis. <b>Versi uji:</b> baru mengecek suara, jumlah bunyi, dan panjang bunyi, belum ketepatan huruf.')) + '</p>' +
+        (typeof window.PENILAI_MODEL === "function" ? 'Kiko menilai di HP ini, suara tidak dikirim ke mana pun. Kiko bisa keliru (terutama ث/س dan ذ/ز/ظ), jadi Bunda/Ayah boleh menilai sendiri.' : 'Kiko menilai otomatis. <b>Versi uji:</b> baru mengecek suara, jumlah bunyi, dan panjang bunyi, belum ketepatan huruf.')) + '</p>' +
       '<div class="nilai-ortu"><button class="btn kecil" data-a="ulang">↺ Belum pas</button><button class="btn kecil hijau" data-a="tandai">✓ Sudah pas</button></div>' +
       '</details></div></div>';
     var q = function (x) { return app.querySelector(x); };

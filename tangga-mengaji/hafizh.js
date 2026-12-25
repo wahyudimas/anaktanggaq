@@ -18,15 +18,15 @@
   var EA = "https://everyayah.com/data/";
   // Pilihan suara. `kali`: perkiraan panjang rekaman dibanding satu bacaan (rekaman "anak" berisi guru + anak menirukan).
   var QARI = [
-    { id: "husary", ikon: "🧔", nama: "Syaikh Al-Husary", ket: "Pelan dan sangat jelas. Cocok untuk mulai.", url: function (k) { return EA + "Husary_128kbps/" + k + ".mp3"; } },
+    { id: "husary", ikon: "🧔", nama: "Syaikh Al-Husary", ket: "Pelan dan jelas", url: function (k) { return EA + "Husary_128kbps/" + k + ".mp3"; } },
     // Qari anak: rekaman per surat (mp3quran.net) + waktu tiap ayat di suara-anak.js. Baru tersedia untuk surat 85–114.
-    { id: "saud", ikon: "👦", nama: "Ahmad Saud (qari anak)", ket: "Suara anak, khusus Juz 'Amma (Al-Buruj sampai An-Nas). Surat lain memakai Syaikh Al-Husary.",
+    { id: "saud", ikon: "👦", nama: "Ahmad Saud (qari anak)", ket: "Suara anak · Al-Buruj sampai An-Nas",
       waktu: (window.HAFIZH_WAKTU || {}).saud || {}, url: function (k) { return "https://cdn.mp3quran.net/audio/ahmad-saud/r1/" + k.slice(0, 3) + ".mp3"; } },
-    { id: "anak", ikon: "🧒", nama: "Bersama anak-anak", ket: "Syaikh Al-Minshawi membaca, lalu anak-anak menirukan.", kali: 2,
+    { id: "anak", ikon: "🧒", nama: "Bersama anak-anak", ket: "Anak-anak ikut menirukan", kali: 2,
       url: function (k) { return "https://archive.org/download/32kb----mp3---quran-6236-ayah--verse-by-verse----___by_____alminshawy-----teac/" + k.slice(0, 3) + ".zip/" + k + ".mp3"; } },
-    { id: "minshawi", ikon: "🌙", nama: "Syaikh Al-Minshawi", ket: "Lembut dan tenang.", url: function (k) { return EA + "Minshawy_Murattal_128kbps/" + k + ".mp3"; } },
-    { id: "alafasy", ikon: "🎵", nama: "Syaikh Mishary Alafasy", ket: "Merdu, nada yang sering didengar anak.", url: function (k) { return EA + "Alafasy_128kbps/" + k + ".mp3"; } },
-    { id: "basit", ikon: "⭐", nama: "Syaikh Abdul Basit", ket: "Suara kuat dan mantap.", url: function (k) { return EA + "Abdul_Basit_Murattal_192kbps/" + k + ".mp3"; } }
+    { id: "minshawi", ikon: "🌙", nama: "Syaikh Al-Minshawi", ket: "Lembut dan tenang", url: function (k) { return EA + "Minshawy_Murattal_128kbps/" + k + ".mp3"; } },
+    { id: "alafasy", ikon: "🎵", nama: "Syaikh Mishary Alafasy", ket: "Merdu", url: function (k) { return EA + "Alafasy_128kbps/" + k + ".mp3"; } },
+    { id: "basit", ikon: "⭐", nama: "Syaikh Abdul Basit", ket: "Kuat dan mantap", url: function (k) { return EA + "Abdul_Basit_Murattal_192kbps/" + k + ".mp3"; } }
   ];
   function qari() { return QARI.filter(function (q) { return q.id === S.qari; })[0] || QARI[0]; }
   var JEDA = [1, 2, 4, 7, 15, 30]; // hari sampai muraja'ah berikutnya, menurut level (1..6)
@@ -267,7 +267,7 @@
   function pilihQari(lalu) {
     var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi lembar">' +
       '<button class="tutup-m" aria-label="Tutup">✕</button><h2>Pilih suara</h2>' +
-      '<p class="small">Si kecil akan menirukan suara ini. Ketuk 🔊 untuk mencoba (Al-Ikhlas ayat 1).</p><ul class="bagian qari-list">' +
+      '<p class="small">Ketuk 🔊 untuk mencoba.</p><ul class="bagian qari-list">' +
       QARI.map(function (q) {
         return '<li class="' + (q.id === qari().id ? "pilih" : "") + '"><button class="q-pilih" data-q="' + q.id + '"><span class="kq-ikon">' + q.ikon + '</span><span><b>' + esc(q.nama) + '</b><small>' + esc(q.ket) + '</small></span></button>' +
           '<button class="bulat kecil" data-coba="' + q.id + '" aria-label="Coba dengar ' + esc(q.nama) + '">🔊</button></li>';

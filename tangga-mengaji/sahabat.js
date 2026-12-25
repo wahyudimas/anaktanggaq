@@ -84,7 +84,7 @@
   }
   function tiketToast() {
     var sisa = jumlahLulus() % 2;
-    var t = el('<div class="toast-s">🎟️ Dapat tiket main! <b>' + D.tiket + '</b>' + (terbuka().length < DAFTAR.length ? '<br><small>🥚 ' + (sisa ? "1 tangga lagi, telurnya menetas!" : "Selesaikan 2 tangga atau 2 surat hafalan untuk menetaskan telur") + '</small>' : '') + '</div>');
+    var t = el('<div class="toast-s">🎟️ Dapat tiket main! <b>' + D.tiket + '</b>' + (terbuka().length < DAFTAR.length ? '<br><small>🥚 ' + (sisa ? "1 lagi, telurnya menetas!" : "2 pelajaran lagi, telurnya menetas") + '</small>' : '') + '</div>');
     document.body.appendChild(t); setTimeout(function () { t.classList.add("hilang"); }, 3200); setTimeout(function () { t.remove(); }, 3800);
   }
   function menetas(h, lalu) {
@@ -132,7 +132,7 @@
     var punya = terbuka(), sisa = jumlahLulus() % 2;
     var h = '<div class="kebun"><header class="atas"><button class="ik" data-a="kembali" aria-label="Kembali">←</button><div class="logo">Kebun <b>Sahabat</b></div><span class="pill-bintang">🎟️ ' + (D.tiket || 0) + '</span></header>' +
       '<section class="taman" aria-label="Taman sahabat"><i class="matahari"></i><i class="awan a1"></i><i class="awan a2"></i><i class="bukit-b"></i><i class="bukit-d"></i><i class="kolam"></i>' +
-      (punya.length ? '' : '<p class="taman-kosong">Selesaikan 2 tangga mengaji atau 2 surat hafalan untuk menetaskan telur pertama!</p>') +
+      (punya.length ? '' : '<p class="taman-kosong">Selesaikan 2 pelajaran, telurnya menetas! 🥚</p>') +
       '<div class="taman-isi"></div></section>' +
       '<div class="kebun-aksi"><button class="btn besar" data-a="main">🏃 Main Lari Sahabat <span class="tiket">🎟️ ' + (D.tiket || 0) + '</span></button></div>' +
       '<div class="info-sahabat" hidden></div>' +
@@ -141,7 +141,7 @@
       var buka = i < punya.length, berikut = i === punya.length;
       h += '<button class="kartu-s' + (buka ? " buka" : berikut ? " telur-k" : " kunci") + '" data-i="' + i + '">' +
         (buka ? sprite(x, 96) : berikut ? '<span class="telur-mini' + (sisa ? " retak" : "") + '"></span>' : '<span class="siluet" style="background-image:url(' + IMG + x.id + '.webp)"></span>') +
-        '<span class="nm">' + (buka ? esc(x.nama) : berikut ? (sisa ? "1 tangga lagi" : "2 tangga lagi") : "Tangga " + ((i + 1) * 2)) + '</span>' + (buka && x.quran ? '<span class="qr">📖</span>' : '') + '</button>';
+        '<span class="nm">' + (buka ? esc(x.nama) : berikut ? (sisa ? "1 lagi" : "2 lagi") : "🔒 " + ((i + 1) * 2)) + '</span>' + (buka && x.quran ? '<span class="qr">📖</span>' : '') + '</button>';
     });
     h += '</div><p class="kaki">Tiket main didapat setiap selesai setoran (maks 3). Mengaji dulu, baru main.</p></div>';
     app().innerHTML = h;
