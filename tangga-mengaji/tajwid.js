@@ -46,6 +46,19 @@
     } catch (e) {}
   }
 
+  function konfeti(n) {
+    if (test || (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)) return;
+    var warna = ["#FF8A3D", "#FFC94A", "#46C28F", "#3FA9F5", "#F25CA2", "#9B6BF2"], box = el('<div class="konfeti" aria-hidden="true"></div>');
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%"; p.style.background = warna[i % warna.length];
+      p.style.animationDelay = Math.random() * 0.25 + "s";
+      p.style.setProperty("--x", (Math.random() * 120 - 60) + "px"); p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 2400);
+  }
+
   // ---------- potongan tampilan ----------
   function ayatHtml(c, sorot) {
     var h = '<p class="tj-ayat" dir="rtl" lang="ar">' + (c.potong[0] ? '<span class="tj-titik">…</span> ' : '');
@@ -113,7 +126,7 @@
   }
 
   function panduan() {
-    var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi"><img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
+    var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi"><img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
       '<h2>Cara belajar</h2><ul class="cara"><li><span>📖</span>Baca aturannya</li><li><span>🔊</span>Dengar contohnya</li><li><span>🗣️</span>Tirukan</li><li><span>🧩</span>Jawab kuis</li></ul>' +
       '<details class="ortu"><summary>Untuk Ayah Bunda</summary><p>Halaman ini membantu anak mengenali hukum tajwid, bukan menilai bacaannya. Bacaan tetap dikoreksi guru.</p></details>' +
       '<button class="btn besar">Siap!</button></div></div>');
@@ -225,6 +238,7 @@
       app.querySelector('[data-a="ulang"]').onclick = function () { kuis(p); };
       var nx = app.querySelector('[data-a="next"]'); if (nx) nx.onclick = function () { pelajaran(brk); };
       var bc = app.querySelector('[data-a="baca"]'); if (bc) bc.onclick = function () { pelajaran(p); };
+      if (b > 0) konfeti(b * 16);
       if (baru && window.SAHABAT) window.SAHABAT.setelahSetoran();
     }
     if (!soal.length) return beranda();

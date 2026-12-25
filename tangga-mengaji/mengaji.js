@@ -188,7 +188,7 @@
   }
 
   function panduan(lalu) {
-    var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi">' +
+    var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi">' +
       '<img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
       '<h2>Cara main</h2><ul class="cara"><li><span>🎤</span>Izinkan mikrofon</li><li><span>👀</span>Lihat hurufnya</li><li><span>🗣️</span>Baca yang keras</li><li><span>⭐</span>Benar? Lanjut sendiri</li></ul>' +
       '<details class="ortu"><summary>Untuk Ayah Bunda</summary><p>Dampingi 5 sampai 10 menit sehari. Belum pas dicoba lagi sampai 3 kali, lalu diulang besok. Huruf yang mirip (ح dan ه, ث dan س, ك dan ق) baiknya dicek juga bersama guru mengaji.</p></details>' +

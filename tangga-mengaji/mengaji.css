@@ -149,7 +149,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mic svg{width:2.3rem;height:2.3rem}
 .mic.on{background:linear-gradient(180deg,#43D08F,#23A76B);box-shadow:0 7px 0 #17784C,0 0 0 0 rgba(47,181,124,.5);animation:gema 1.4s infinite}
 @keyframes gema{0%{box-shadow:0 7px 0 #17784C,0 0 0 0 rgba(47,181,124,.5)}100%{box-shadow:0 7px 0 #17784C,0 0 0 22px rgba(47,181,124,0)}}
-.bulat{width:3.6rem;height:3.6rem;border-radius:50%;border:0;background:#fff;box-shadow:0 5px 0 #E2D7C3;font-size:1.4rem;display:grid;place-items:center}
+.bulat{width:4rem;height:4rem;border-radius:50%;border:0;background:#fff;box-shadow:0 5px 0 #E2D7C3;font-size:1.4rem;display:grid;place-items:center}
 .bulat:disabled{opacity:.35}
 .pendamping{width:100%;background:#fff;border-radius:22px;box-shadow:0 5px 0 #E8DCC6;padding:.2rem 1rem}
 .pendamping summary{font:800 .85rem var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--soft);padding:.7rem 0;cursor:pointer;list-style:none}

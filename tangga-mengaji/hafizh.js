@@ -247,7 +247,7 @@
   function lembarSurat(no) {
     var s = suratNo(no);
     var ps = POTONG.filter(function (p) { return p.s === s; });
-    var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi lembar">' +
+    var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi lembar">' +
       '<button class="tutup-m" aria-label="Tutup">✕</button>' +
       '<h2>' + esc(s.nama) + ' <span class="ar" lang="ar">' + esc(s.ar) + '</span></h2><p class="small">' + esc(s.arti) + ' · ' + s.n + ' ayat · ' + ps.length + ' bagian</p>' +
       '<ul class="bagian">' + ps.map(function (p) {
@@ -265,7 +265,7 @@
   }
 
   function pilihQari(lalu) {
-    var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi lembar">' +
+    var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi lembar">' +
       '<button class="tutup-m" aria-label="Tutup">✕</button><h2>Pilih suara</h2>' +
       '<p class="small">Ketuk 🔊 untuk mencoba.</p><ul class="bagian qari-list">' +
       QARI.map(function (q) {
@@ -283,7 +283,7 @@
   }
 
   function panduan(lalu) {
-    var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi">' +
+    var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi">' +
       '<img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
       '<h2>Cara menghafal</h2><ul class="cara"><li><span>👂</span>Dengar</li><li><span>🗣️</span>Tirukan 3 kali</li><li><span>🔗</span>Sambung ayatnya</li><li><span>🙈</span>Baca tanpa lihat</li><li><span>🔁</span>Ulang besok</li></ul>' +
       '<details class="ortu"><summary>Untuk Ayah Bunda</summary><p>Cukup 10 menit sehari. Kiko hanya mengecek si kecil bersuara sepanjang ayat, belum bisa memastikan tiap kata benar, jadi mohon disimak. Hafalan tetap disetorkan ke guru tahfizh.</p></details>' +

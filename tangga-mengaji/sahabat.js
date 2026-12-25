@@ -88,7 +88,7 @@
     document.body.appendChild(t); setTimeout(function () { t.classList.add("hilang"); }, 3200); setTimeout(function () { t.remove(); }, 3800);
   }
   function menetas(h, lalu) {
-    var m = el('<div class="modal tetas" role="dialog" aria-modal="true"><div class="isi-tetas">' +
+    var m = el('<div class="modal tetas" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi-tetas">' +
       '<p class="tetas-judul">Telurnya bergerak…</p>' +
       '<div class="telur-box"><div class="telur"><i class="retak"></i></div>' + sprite(h, 220, "muncul") + '</div>' +
       '<div class="tetas-info"><h2>' + esc(h.nama) + '</h2><p class="jenis">' + esc(h.jenis) + '</p><p>' + esc(h.fakta) + '</p>' + (h.quran ? '<p class="quran">📖 ' + esc(h.quran) + '</p>' : '') + '</div>' +
@@ -102,7 +102,7 @@
     m.querySelector(".btn").onclick = function () { D.dilihat.push(h.id); simpan(); m.remove(); if (lalu) lalu(); };
   }
   function mahkota() {
-    var m = el('<div class="modal tetas pecah" role="dialog" aria-modal="true"><div class="isi-tetas"><p class="tetas-judul">MasyaAllah!</p><div class="mahkota-besar">👑</div>' +
+    var m = el('<div class="modal tetas pecah" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi-tetas"><p class="tetas-judul">MasyaAllah!</p><div class="mahkota-besar">👑</div>' +
       '<div class="tetas-info"><h2>Mahkota Juara Jilid 1</h2><p>Kamu sudah menyelesaikan semua tangga Jilid 1. Semua sahabatmu memakai mahkota!</p></div><button class="btn besar">Alhamdulillah</button></div></div>');
     document.body.appendChild(m); konfeti(90); nada([523, 659, 784, 1047, 1319, 1568], 0.25);
     m.querySelector(".btn").onclick = function () { m.remove(); };
@@ -179,7 +179,7 @@
   function pilihPemain(kembali) {
     hentikanKebun();
     if (!(D.tiket > 0) && !test) {
-      var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi"><h2>Tiketnya habis</h2><p>Yuk setoran mengaji dulu. Setiap selesai setoran, kamu dapat 1 tiket main! 🎟️</p><button class="btn besar">Oke, mengaji dulu</button></div></div>');
+      var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi"><h2>Tiketnya habis</h2><p>Yuk setoran mengaji dulu. Setiap selesai setoran, kamu dapat 1 tiket main! 🎟️</p><button class="btn besar">Oke, mengaji dulu</button></div></div>');
       document.body.appendChild(m); m.querySelector(".btn").onclick = function () { m.remove(); kebun(kembali); }; return;
     }
     var pilihan = [KIKO].concat(terbuka());
