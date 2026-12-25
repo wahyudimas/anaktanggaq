@@ -13,7 +13,8 @@
   var req = de.requestFullscreen || de.webkitRequestFullscreen;
   var fsEl = function () { return d.fullscreenElement || d.webkitFullscreenElement; };
 
-  var css = ".atq-fs{position:fixed;right:.8rem;bottom:.8rem;z-index:70;width:3.1rem;height:3.1rem;border-radius:50%;border:3px solid #17254A;background:#FFC94A;color:#17254A;font:800 1.35rem/1 system-ui,sans-serif;box-shadow:3px 3px 0 #17254A;cursor:pointer;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .15s}" +
+  var css = ".atq-fs{position:fixed;right:.8rem;bottom:.8rem;z-index:70;width:3.1rem;height:3.1rem;border-radius:50%;border:3px solid #17254A;background:#FFC94A;color:#17254A;font:800 1.35rem/1 system-ui,sans-serif;box-shadow:3px 3px 0 #17254A;cursor:pointer;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .15s,opacity .2s}" +
+    ".atq-fs.redup{opacity:.4;transform:scale(.78);transform-origin:100% 100%}.atq-fs.redup:hover,.atq-fs.redup:focus-visible{opacity:1}" +
     ".atq-fs:hover{transform:translate(-1px,-1px)}.atq-fs:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #17254A}" +
     "@media (max-width:760px){body:has(.sticky-cta:not(.hide)) .atq-fs{bottom:5.2rem}}" +
     "body.no-atq-fs .atq-fs,body:has(.bar .fsbtn) .atq-fs{display:none}" +
@@ -53,6 +54,9 @@
     b.addEventListener("click", toggle);
     ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) { d.addEventListener(ev, label); });
     d.body.appendChild(b);
+    // meredup saat halaman digulir supaya tidak menutupi isi; kembali terang di bagian atas
+    var redup = function () { b.classList.toggle("redup", (window.scrollY || de.scrollTop) > 120); };
+    window.addEventListener("scroll", redup, { passive: true }); redup();
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", init); else init();
 })();

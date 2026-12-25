@@ -810,7 +810,7 @@
         h("div", {},
           h("span", { class: "eyebrow" }, "Petualangan Kiko · Tangga 1"),
           h("h1", {}, "Lembar Kiko ", h("span", {}, "langsung di layar")),
-          h("p", { class: "lead" }, "Program 30 Hari yang sama dengan PDF-nya, tapi bisa dikerjakan pakai jari di HP atau tablet: menjiplak garis, menaruh kancing, menarik garis, mencari, labirin, dan mewarnai. Ada juga Tangga Level: 90 permainan baru dari jari lincah sampai angka dan huruf. Setiap lembar bisa dicetak."),
+          h("p", { class: "lead" }, "Kerjakan pakai jari di HP atau tablet: jiplak garis, labirin, mewarnai. Hari 1–10 gratis, tiap lembar bisa dicetak."),
           nextUp() != null ? h("a", { class: "btn primary big", href: hashOf(nextUp()) }, Object.keys(ST.done).length ? `▶ Lanjutkan: ${typeof nextUp() === "number" ? "Hari " + nextUp() : titleOf(nextUp())}` : "▶ Mulai Hari 1") : null,
           h("div", { class: "progress" }, h("b", {}, `⭐ ${Object.keys(ST.done).filter((k) => /^\d+$/.test(k)).length} / 30`), " hari selesai di perangkat ini")),
         h("img", { class: "kiko-hero", src: IMG("kiko"), alt: "Kiko melambai" })),
@@ -867,7 +867,7 @@
     if (!LEVELS.length) return null;
     return h("section", { class: "wrap tangga" },
       h("h2", {}, "🪜 Tangga Level Kiko ", h("small", {}, `${LEVELS.length} level · ${LEVELS.reduce((a, L) => a + L.ids.length, 0)} lembar`)),
-      h("p", { class: "small" }, "Naik satu level demi satu level. Setiap level berisi 15 lembar yang makin menantang. Selesaikan semuanya untuk mendapat lencana. Level 1 gratis."),
+      h("p", { class: "small" }, "Tiap level 15 lembar. Selesaikan semua untuk dapat lencana. Level 1 gratis."),
       h("div", { class: "lvgrid" }, LEVELS.map(levelCard)));
   }
   function levelPage(L) {

@@ -188,7 +188,7 @@
   }
 
   function panduan(lalu) {
-    var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi">' +
+    var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi">' +
       '<img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
       '<h2>Cara main</h2><ul class="cara"><li><span>🎤</span>Izinkan mikrofon</li><li><span>👀</span>Lihat hurufnya</li><li><span>🗣️</span>Baca yang keras</li><li><span>⭐</span>Benar? Lanjut sendiri</li></ul>' +
       '<details class="ortu"><summary>Untuk Ayah Bunda</summary><p>Dampingi 5 sampai 10 menit sehari. Belum pas dicoba lagi sampai 3 kali, lalu diulang besok. Huruf yang mirip (ح dan ه, ث dan س, ك dan ق) baiknya dicek juga bersama guru mengaji.</p></details>' +
@@ -364,7 +364,7 @@
       '<p>Dibaca: <b>' + esc(b.lat) + '</b>' + (audioContoh ? '' : ' · contohkan dulu bila si kecil ragu') + '</p>' +
       (tips ? '<ul class="tips">' + tips + '</ul>' : '') +
       '<p class="small">' + (s.manual ? 'Mikrofon tidak bisa dipakai, jadi Bunda/Ayah yang menilai.' :
-        (typeof window.PENILAI_MODEL === "function" ? 'Kiko menilai otomatis: mengenali huruf dan harakat tiap bunyi, langsung di perangkat ini (suara tidak dikirim ke mana pun). Kiko masih bisa keliru, terutama ث/س dan ذ/ز/ظ, jadi Bunda/Ayah tetap boleh menilai sendiri.' : 'Kiko menilai otomatis. <b>Versi uji:</b> baru mengecek suara, jumlah bunyi, dan panjang bunyi, belum ketepatan huruf.')) + '</p>' +
+        (typeof window.PENILAI_MODEL === "function" ? 'Kiko menilai di HP ini, suara tidak dikirim ke mana pun. Kiko bisa keliru (terutama ث/س dan ذ/ز/ظ), jadi Bunda/Ayah boleh menilai sendiri.' : 'Kiko menilai otomatis. <b>Versi uji:</b> baru mengecek suara, jumlah bunyi, dan panjang bunyi, belum ketepatan huruf.')) + '</p>' +
       '<div class="nilai-ortu"><button class="btn kecil" data-a="ulang">↺ Belum pas</button><button class="btn kecil hijau" data-a="tandai">✓ Sudah pas</button></div>' +
       '</details></div></div>';
     var q = function (x) { return app.querySelector(x); };

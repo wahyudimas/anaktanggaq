@@ -84,11 +84,11 @@
   }
   function tiketToast() {
     var sisa = jumlahLulus() % 2;
-    var t = el('<div class="toast-s">🎟️ Dapat tiket main! <b>' + D.tiket + '</b>' + (terbuka().length < DAFTAR.length ? '<br><small>🥚 ' + (sisa ? "1 tangga lagi, telurnya menetas!" : "Selesaikan 2 tangga atau 2 surat hafalan untuk menetaskan telur") + '</small>' : '') + '</div>');
+    var t = el('<div class="toast-s">🎟️ Dapat tiket main! <b>' + D.tiket + '</b>' + (terbuka().length < DAFTAR.length ? '<br><small>🥚 ' + (sisa ? "1 lagi, telurnya menetas!" : "2 pelajaran lagi, telurnya menetas") + '</small>' : '') + '</div>');
     document.body.appendChild(t); setTimeout(function () { t.classList.add("hilang"); }, 3200); setTimeout(function () { t.remove(); }, 3800);
   }
   function menetas(h, lalu) {
-    var m = el('<div class="modal tetas" role="dialog" aria-modal="true"><div class="isi-tetas">' +
+    var m = el('<div class="modal tetas" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi-tetas">' +
       '<p class="tetas-judul">Telurnya bergerak…</p>' +
       '<div class="telur-box"><div class="telur"><i class="retak"></i></div>' + sprite(h, 220, "muncul") + '</div>' +
       '<div class="tetas-info"><h2>' + esc(h.nama) + '</h2><p class="jenis">' + esc(h.jenis) + '</p><p>' + esc(h.fakta) + '</p>' + (h.quran ? '<p class="quran">📖 ' + esc(h.quran) + '</p>' : '') + '</div>' +
@@ -102,7 +102,7 @@
     m.querySelector(".btn").onclick = function () { D.dilihat.push(h.id); simpan(); m.remove(); if (lalu) lalu(); };
   }
   function mahkota() {
-    var m = el('<div class="modal tetas pecah" role="dialog" aria-modal="true"><div class="isi-tetas"><p class="tetas-judul">MasyaAllah!</p><div class="mahkota-besar">👑</div>' +
+    var m = el('<div class="modal tetas pecah" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi-tetas"><p class="tetas-judul">MasyaAllah!</p><div class="mahkota-besar">👑</div>' +
       '<div class="tetas-info"><h2>Mahkota Juara Jilid 1</h2><p>Kamu sudah menyelesaikan semua tangga Jilid 1. Semua sahabatmu memakai mahkota!</p></div><button class="btn besar">Alhamdulillah</button></div></div>');
     document.body.appendChild(m); konfeti(90); nada([523, 659, 784, 1047, 1319, 1568], 0.25);
     m.querySelector(".btn").onclick = function () { m.remove(); };
@@ -124,6 +124,26 @@
     }).join("") + '</nav>';
   }
 
+  // ---------- sertifikat yang bisa dicetak ----------
+  // o = {judul: "Hafal Surat An-Nas", dari: "Tangga Hafizh"}; nama anak disimpan di HP ini saja.
+  function sertifikat(o) {
+    var nama = ""; try { nama = localStorage.getItem("atq-nama") || ""; } catch (e) {}
+    var t = new Date(), bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    var m = el('<div class="modal sertif-layar" role="dialog" aria-modal="true" aria-label="Sertifikat"><div class="isi sertif-isi">' +
+      '<div class="sertif"><span class="sertif-pita">🏅 Sertifikat</span><img src="../lembar-kiko/img/kiko.webp" alt="">' +
+      '<p class="sertif-untuk">diberikan kepada</p><p class="sertif-nama"></p>' +
+      '<p class="sertif-judul">' + esc(o.judul) + '</p>' +
+      '<p class="sertif-kaki">' + esc(o.dari) + ' · ' + t.getDate() + ' ' + bulan[t.getMonth()] + ' ' + t.getFullYear() + '<br>Anak Tangga Q</p></div>' +
+      '<input class="sertif-input" type="text" maxlength="30" placeholder="Nama si kecil" aria-label="Nama si kecil" value="' + esc(nama) + '">' +
+      '<div class="sertif-aksi"><button class="btn besar" data-a="cetak">🖨️ Cetak</button><button class="btn" data-a="tutup">Tutup</button></div></div></div>');
+    var inp = m.querySelector("input"), out = m.querySelector(".sertif-nama");
+    var isi = function () { out.textContent = inp.value.trim() || "…………"; try { localStorage.setItem("atq-nama", inp.value.trim()); } catch (e) {} };
+    inp.oninput = isi; isi();
+    m.querySelector('[data-a="cetak"]').onclick = function () { window.print(); };
+    m.querySelector('[data-a="tutup"]').onclick = function () { m.remove(); };
+    document.body.appendChild(m);
+  }
+
   // ---------- kebun ----------
   var jalan = [];
   function hentikanKebun() { jalan.forEach(clearInterval); jalan = []; }
@@ -132,7 +152,7 @@
     var punya = terbuka(), sisa = jumlahLulus() % 2;
     var h = '<div class="kebun"><header class="atas"><button class="ik" data-a="kembali" aria-label="Kembali">←</button><div class="logo">Kebun <b>Sahabat</b></div><span class="pill-bintang">🎟️ ' + (D.tiket || 0) + '</span></header>' +
       '<section class="taman" aria-label="Taman sahabat"><i class="matahari"></i><i class="awan a1"></i><i class="awan a2"></i><i class="bukit-b"></i><i class="bukit-d"></i><i class="kolam"></i>' +
-      (punya.length ? '' : '<p class="taman-kosong">Selesaikan 2 tangga mengaji atau 2 surat hafalan untuk menetaskan telur pertama!</p>') +
+      (punya.length ? '' : '<p class="taman-kosong">Selesaikan 2 pelajaran, telurnya menetas! 🥚</p>') +
       '<div class="taman-isi"></div></section>' +
       '<div class="kebun-aksi"><button class="btn besar" data-a="main">🏃 Main Lari Sahabat <span class="tiket">🎟️ ' + (D.tiket || 0) + '</span></button></div>' +
       '<div class="info-sahabat" hidden></div>' +
@@ -141,7 +161,7 @@
       var buka = i < punya.length, berikut = i === punya.length;
       h += '<button class="kartu-s' + (buka ? " buka" : berikut ? " telur-k" : " kunci") + '" data-i="' + i + '">' +
         (buka ? sprite(x, 96) : berikut ? '<span class="telur-mini' + (sisa ? " retak" : "") + '"></span>' : '<span class="siluet" style="background-image:url(' + IMG + x.id + '.webp)"></span>') +
-        '<span class="nm">' + (buka ? esc(x.nama) : berikut ? (sisa ? "1 tangga lagi" : "2 tangga lagi") : "Tangga " + ((i + 1) * 2)) + '</span>' + (buka && x.quran ? '<span class="qr">📖</span>' : '') + '</button>';
+        '<span class="nm">' + (buka ? esc(x.nama) : berikut ? (sisa ? "1 lagi" : "2 lagi") : "🔒 " + ((i + 1) * 2)) + '</span>' + (buka && x.quran ? '<span class="qr">📖</span>' : '') + '</button>';
     });
     h += '</div><p class="kaki">Tiket main didapat setiap selesai setoran (maks 3). Mengaji dulu, baru main.</p></div>';
     app().innerHTML = h;
@@ -179,7 +199,7 @@
   function pilihPemain(kembali) {
     hentikanKebun();
     if (!(D.tiket > 0) && !test) {
-      var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi"><h2>Tiketnya habis</h2><p>Yuk setoran mengaji dulu. Setiap selesai setoran, kamu dapat 1 tiket main! 🎟️</p><button class="btn besar">Oke, mengaji dulu</button></div></div>');
+      var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi"><h2>Tiketnya habis</h2><p>Yuk setoran mengaji dulu. Setiap selesai setoran, kamu dapat 1 tiket main! 🎟️</p><button class="btn besar">Oke, mengaji dulu</button></div></div>');
       document.body.appendChild(m); m.querySelector(".btn").onclick = function () { m.remove(); kebun(kembali); }; return;
     }
     var pilihan = [KIKO].concat(terbuka());
@@ -325,5 +345,5 @@
     }
   }
 
-  window.SAHABAT = { setelahSetoran: setelahSetoran, kartuBeranda: kartuBeranda, pintu: pintu, kebun: kebun, hentikan: hentikanKebun, daftar: DAFTAR, _data: function () { return D; } };
+  window.SAHABAT = { setelahSetoran: setelahSetoran, kartuBeranda: kartuBeranda, pintu: pintu, sertifikat: sertifikat, kebun: kebun, hentikan: hentikanKebun, daftar: DAFTAR, _data: function () { return D; } };
 })();

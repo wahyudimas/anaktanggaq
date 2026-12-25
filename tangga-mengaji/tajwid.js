@@ -46,6 +46,19 @@
     } catch (e) {}
   }
 
+  function konfeti(n) {
+    if (test || (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)) return;
+    var warna = ["#FF8A3D", "#FFC94A", "#46C28F", "#3FA9F5", "#F25CA2", "#9B6BF2"], box = el('<div class="konfeti" aria-hidden="true"></div>');
+    for (var i = 0; i < n; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%"; p.style.background = warna[i % warna.length];
+      p.style.animationDelay = Math.random() * 0.25 + "s";
+      p.style.setProperty("--x", (Math.random() * 120 - 60) + "px"); p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 2400);
+  }
+
   // ---------- potongan tampilan ----------
   function ayatHtml(c, sorot) {
     var h = '<p class="tj-ayat" dir="rtl" lang="ar">' + (c.potong[0] ? '<span class="tj-titik">…</span> ' : '');
@@ -113,7 +126,7 @@
   }
 
   function panduan() {
-    var m = el('<div class="modal" role="dialog" aria-modal="true"><div class="isi"><img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
+    var m = el('<div class="modal" role="dialog" aria-modal="true" aria-label="Jendela"><div class="isi"><img src="../lembar-kiko/img/kiko.webp" alt="" class="modal-kiko">' +
       '<h2>Cara belajar</h2><ul class="cara"><li><span>📖</span>Baca aturannya</li><li><span>🔊</span>Dengar contohnya</li><li><span>🗣️</span>Tirukan</li><li><span>🧩</span>Jawab kuis</li></ul>' +
       '<details class="ortu"><summary>Untuk Ayah Bunda</summary><p>Halaman ini membantu anak mengenali hukum tajwid, bukan menilai bacaannya. Bacaan tetap dikoreksi guru.</p></details>' +
       '<button class="btn besar">Siap!</button></div></div>');
@@ -153,8 +166,12 @@
   // ---------- kuis ----------
   // soal: {c: contoh | null, tanda: teks | null, tanya, benar: teks, pilihan: [teks], jelas}
   function soalContoh(p, c) {
-    var lain = acak(ISI.pelajaran.filter(function (x) { return x.g === p.g && x.id !== p.id && !x.tabel; }));
-    if (lain.length < 2) lain = lain.concat(acak(ISI.pelajaran.filter(function (x) { return x.g !== p.g && !x.tabel; })));
+    // pengecoh tidak boleh hukum yang juga berlaku pada kata yang sama (mis. الرحمن: syamsiyah sekaligus ra tebal)
+    var kata = c.kata.slice(c.i, c.i + c.n).join(" ");
+    var aman = function (x) { return x.id !== p.id && !x.tabel && (p.bukan || []).indexOf(x.id) < 0 && !x.contoh.some(function (d) { return d.kata.slice(d.i, d.i + d.n).join(" ") === kata; }); };
+    var lain = acak(ISI.pelajaran.filter(function (x) { return x.g === p.g && aman(x); }));
+    var cadangan = GRUP[p.g].pengecoh;
+    if (lain.length < 2) lain = lain.concat(acak(ISI.pelajaran.filter(function (x) { return x.g !== p.g && (!cadangan || cadangan.indexOf(x.g) >= 0) && aman(x); })));
     return { c: c, tanya: "Hukum apa ini?", benar: p.nama, pilihan: acak([p.nama, lain[0].nama, lain[1].nama]), jelas: p.nama + ": " + c.ket + "." };
   }
   function soalTabel(p, r) {
@@ -218,13 +235,15 @@
         '<h1>' + (b === 3 ? "Sempurna!" : b > 0 ? "Bagus!" : "Yuk coba lagi") + '</h1><p>✅ ' + benar + ' / ' + soal.length + '</p>' +
          '</section>' +
         '<div class="tj-aksi">' + (p && b > 0 && brk ? '<button class="btn besar hijau" data-a="next">▶ Lanjut: ' + esc(brk.nama) + '</button>' : '') +
-        '<button class="btn" data-a="ulang">🔁 Ulangi kuis</button>' + (p ? '<button class="btn" data-a="baca">📖 Baca lagi</button>' : '') + '<button class="btn polos" data-a="kembali2">Daftar pelajaran</button></div></div>';
+        (!brk && window.SAHABAT ? '<button class="btn besar hijau" data-a="sertif">🏅 Sertifikat</button>' : '') + '<button class="btn" data-a="ulang">🔁 Ulangi kuis</button>' + (p ? '<button class="btn" data-a="baca">📖 Baca lagi</button>' : '') + '<button class="btn polos" data-a="kembali2">Daftar pelajaran</button></div></div>';
       window.scrollTo(0, 0);
       app.querySelector('[data-a="kembali"]').onclick = beranda;
       app.querySelector('[data-a="kembali2"]').onclick = beranda;
       app.querySelector('[data-a="ulang"]').onclick = function () { kuis(p); };
+      var sf = app.querySelector('[data-a="sertif"]'); if (sf) sf.onclick = function () { window.SAHABAT.sertifikat({ judul: "Lulus " + ISI.pelajaran.length + " pelajaran tajwid", dari: "Tangga Tajwid" }); };
       var nx = app.querySelector('[data-a="next"]'); if (nx) nx.onclick = function () { pelajaran(brk); };
       var bc = app.querySelector('[data-a="baca"]'); if (bc) bc.onclick = function () { pelajaran(p); };
+      if (b > 0) konfeti(b * 16);
       if (baru && window.SAHABAT) window.SAHABAT.setelahSetoran();
     }
     if (!soal.length) return beranda();

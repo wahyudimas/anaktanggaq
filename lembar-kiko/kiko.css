@@ -40,10 +40,11 @@ img{max-width:100%;display:block}
 .tile .t{font-weight:800;font-size:.92rem;line-height:1.2}
 .tile .st{position:absolute;top:.45rem;right:.55rem;font-size:1.3rem}
 .tile.done{background:#FFF3C4}
-.tile.locked{background:#F1F1F4;color:#7A8199}
-.tile.locked .n{color:#9AA0B4}
+.tile.locked{background:#F1F1F4;color:#5B6178}
+.tile.locked .n{color:#6B7189}
 .tile.bonus{background:#FFE6F0}
 .tile.bonus.locked{background:#F1F1F4}
+.buybox>*{min-width:0}
 .buybox{display:grid;grid-template-columns:1.3fr 1fr;gap:1.4rem;align-items:start;background:var(--sun);border:var(--line);border-radius:28px;box-shadow:var(--pop);padding:1.6rem;margin-top:2rem}
 .buybox h2{font-size:clamp(1.5rem,3.5vw,2.1rem)}
 .buybox p{margin:.6rem 0 1rem}
@@ -56,6 +57,7 @@ img{max-width:100%;display:block}
 .unlocked{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:1rem;font-weight:800}
 footer{text-align:center;color:var(--ink-soft);font-size:.92rem;padding:2rem 0 3rem}
 footer p{display:inline}
+footer a{display:inline-block;padding:.5rem .15rem}
 
 /* lembar */
 .sheetpage{width:min(100% - 1rem,860px);margin:0 auto;padding:.6rem 0 2rem}
@@ -228,7 +230,7 @@ svg.act .selring{transition:opacity .15s}
  .guide{margin-top:.3rem}.guide-kiko{width:46px}
  .bubble{font-size:.92rem;padding:.4rem .65rem}
  .catatan{margin:.5rem 0 .2rem;padding:.4rem .75rem;font-size:.95rem}
- .crayons{gap:.35rem;margin-top:.35rem}.cr{width:40px;height:26px}
+ .crayons{gap:.35rem;margin-top:.35rem}.cr{width:46px;height:36px}
  .paper{padding:.6rem .35rem .8rem}
  .sheetpage{width:calc(100% - .6rem)}
 }
@@ -330,3 +332,5 @@ body.fokus .colorcv{max-height:calc(100dvh - 150px)}
   body.fokus .foot{position:fixed;left:.6rem;bottom:.6rem;width:230px;flex-direction:column;align-items:stretch;margin:0;z-index:15}
   body.fokus .foot>span{display:none}
 }
+.lvcard .badge{right:-.2rem}
+html,body{overflow-x:clip}

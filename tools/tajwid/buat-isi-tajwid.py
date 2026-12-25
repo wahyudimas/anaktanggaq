@@ -61,7 +61,7 @@ pel("nun", "izhar-halqi", "Izhar halqi", "Nun mati atau tanwin bertemu huruf ten
     "Bunyi \"n\" dibaca terang, tidak mendengung dan tidak ditahan.", "ء ه ع ح غ خ", "Izhar artinya jelas. Hurufnya keluar dari tenggorokan (halq).",
     contoh_=[contoh(1, 7, "أنعمت", "nun mati bertemu ع"), contoh(112, 4, "كفوا أحد", "tanwin bertemu ء"), contoh(106, 4, "من خوف", "nun mati bertemu خ")])
 pel("nun", "idgham-bighunnah", "Idgham bighunnah", "Nun mati atau tanwin bertemu ي ن م و: dimasukkan ke huruf berikutnya sambil mendengung.",
-    "Bunyi \"n\" hilang, lebur ke huruf sesudahnya, lalu ditahan mendengung 2 harakat.", "ي ن م و", "Hurufnya dikumpulkan dalam kata يَنْمُو (yanmu). Bighunnah artinya dengan dengung.", "2 harakat",
+    "Bunyi \"n\" hilang, lebur ke huruf sesudahnya, lalu ditahan mendengung 2 harakat.", "ي ن م و", "Hurufnya dikumpulkan dalam kata يَنْمُو (yanmu). Kecuali bila bertemu dalam satu kata, seperti دُنْيَا dan قِنْوَانٌ: dibaca jelas (izhar mutlaq).", "2 harakat",
     [contoh(99, 7, "خيرا يره", "tanwin bertemu ي"), contoh(111, 5, "حبل من", "tanwin bertemu م"), contoh(99, 7, "فمن يعمل", "nun mati bertemu ي")])
 pel("nun", "idgham-bilaghunnah", "Idgham bilaghunnah", "Nun mati atau tanwin bertemu ل atau ر: dimasukkan tanpa dengung.",
     "Bunyi \"n\" hilang, langsung masuk ke lam atau ra. Tidak mendengung.", "ل ر", "Bilaghunnah artinya tanpa dengung.",
@@ -97,7 +97,7 @@ pel("dengung", "ghunnah", "Ghunnah", "Nun atau mim yang bertasydid: ditahan mend
     "Tahan bunyi \"n\" atau \"m\" mendengung dari hidung selama 2 harakat. Coba tutup hidung: kalau bunyinya berubah, dengungmu sudah benar.", "نّ مّ", "Ghunnah artinya dengung.", "2 harakat",
     [contoh(114, 1, "الناس", "nun bertasydid"), contoh(78, 1, "عم", "mim bertasydid"), contoh(108, 1, "إنا", "nun bertasydid")])
 pel("dengung", "qalqalah-sughra", "Qalqalah sughra", "Huruf qalqalah yang mati di tengah bacaan: dipantulkan ringan.",
-    "Bunyi huruf dipantulkan sedikit, seperti bola kecil yang memantul sekali. Jangan sampai menambah harakat.", "ق ط ب ج د", "Hurufnya dikumpulkan dalam بَجُدٍ قُطْ (baju di toko). Sughra artinya kecil.",
+    "Bunyi huruf dipantulkan sedikit, seperti bola kecil yang memantul sekali. Jangan sampai menambah harakat.", "ق ط ب ج د", "Hurufnya dikumpulkan dalam قُطْبُ جَدٍّ (baju di thoqo). Sughra artinya kecil.",
     contoh_=[contoh(108, 3, "الأبتر", "ب mati di tengah kata"), contoh(106, 4, "أطعمهم", "ط mati di tengah kata"), contoh(112, 3, "يلد ولم", "د mati, bacaan disambung")])
 pel("dengung", "qalqalah-kubra", "Qalqalah kubra", "Huruf qalqalah di akhir bacaan saat berhenti: dipantulkan lebih kuat.",
     "Saat berhenti (waqaf) pada huruf qalqalah, pantulannya lebih jelas dan kuat daripada qalqalah sughra.", "ق ط ب ج د", "Kubra artinya besar. Terjadi di ujung ayat atau saat berhenti.",
@@ -137,7 +137,7 @@ pel("mad", "mad-lazim", "Mad lazim", "Mad bertemu huruf bertasydid atau sukun as
 # ---- tebal tipis ----
 pel("tebal", "lam-jalalah-tebal", "Lam jalalah tebal", "Lafaz Allah sesudah fathah atau dhammah: lam dibaca tebal.",
     "Mulut seperti penuh, bunyi lam berat: \"Alloh\".", "ـَ ـُ + الله", "Tafkhim artinya menebalkan.",
-    contoh_=[contoh(112, 1, "هو الله", "sesudah fathah"), contoh(110, 1, "نصر الله", "sesudah dhammah"), contoh(112, 2, "الله الصمد", "di awal bacaan")])
+    contoh_=[contoh(112, 1, "هو الله", "sesudah fathah"), contoh(91, 13, "ناقه الله", "sesudah fathah"), contoh(112, 2, "الله الصمد", "di awal bacaan")])
 pel("tebal", "lam-jalalah-tipis", "Lam jalalah tipis", "Lafaz Allah sesudah kasrah: lam dibaca tipis.",
     "Bunyi lam ringan: \"lillaah\", \"bismillaah\".", "ـِ + الله", "Tarqiq artinya menipiskan.",
     contoh_=[contoh(1, 1, "بسم الله", "sesudah kasrah"), contoh(1, 2, "لله", "sesudah kasrah"), contoh(110, 2, "دين الله", "sesudah kasrah")])
@@ -168,6 +168,14 @@ P.append({"id": "tanda-waqaf", "g": "waqaf", "nama": "Tanda waqaf", "inti": "Tan
           "cara": "Saat berhenti, huruf terakhir dimatikan (kecuali fathatain yang jadi mad 'iwadh, dan ة yang dibaca ه). Ambil napas, lalu lanjutkan.",
           "huruf": "", "ingat": "Berhenti di tempat yang benar menjaga arti ayat.", "panjang": "", "contoh": [], "tabel": WAQAF, "tanya": "Tanda ini namanya apa?"})
 
+# Pengecoh kuis yang tidak boleh dipakai karena hukumnya bisa ikut berlaku pada kata contoh yang sama.
+for p in P:
+    p["bukan"] = []
+    if p["g"] == "mad" and p["id"] != "mad-thabii": p["bukan"].append("mad-thabii")
+    if p["id"] == "mad-lazim": p["bukan"].append("mad-aridh")
+# Kelompok kecil mengambil pengecoh dari kelompok yang pasti tidak berlaku pada contohnya.
+for g in GRUP:
+    if g["id"] == "al": g["pengecoh"] = ["nun", "mim"]
 ids = [p["id"] for p in P]; assert len(ids) == len(set(ids))
 with open(root + "/isi-tajwid.js", "w") as f:
     f.write("/* Dibuat oleh tools/tajwid/buat-isi-tajwid.py — jangan diubah manual. Teks contoh dari quran/NNN.json (Tanzil Uthmani). */\n")
