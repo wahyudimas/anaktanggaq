@@ -139,3 +139,7 @@
   .sertif{padding:3rem 2rem;border-width:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sertif img{width:180px}.sertif-nama{font-size:3rem}.sertif-judul{font-size:1.8rem}.sertif-pita{font-size:2rem}
 }
+
+/* Bantuan akses: garis fokus untuk papan ketik, dan gerak dikurangi bila perangkat memintanya */
+:where(a,button,summary,[tabindex]):focus-visible{outline:3px solid #1B2A55;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
