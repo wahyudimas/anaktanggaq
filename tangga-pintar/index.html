@@ -1759,7 +1759,9 @@ function screenResult(id, score, pass) {
   if (pass) { sfx.fanfare(); confettiRain(); }
   say(pass ? ["chest", s === 2 ? "star" : "pass"] : "almost"); if (pass) { const nf = checkFriends(); if (nf.length) setTimeout(() => friendPopup(nf[0]), 3800); }
 }
-const PROMO = () => h("div", { style: "background:linear-gradient(135deg,#FFD166,#FF8A3D);color:#2B3A67;border-radius:16px;padding:10px 14px;margin:8px 0;font-weight:800;text-align:center" }, "🎁 Promo perkenalan: kode ", h("b", { style: "background:#fff;padding:2px 8px;border-radius:8px;user-select:text;-webkit-user-select:text" }, "KIKOHEMAT"), " hemat 20% di Lynk, sampai 31 Des 2026. Bonus cetak: Peta Petualangan Kiko + sertifikat tiap pulau.");
+// Promo perkenalan berakhir 31 Mar 2027 pukul 23.59 WIB; setelah itu kotak promo tidak ditampilkan lagi.
+const PROMO_AKTIF = () => Date.now() < Date.UTC(2027, 2, 31, 17, 0, 0);
+const PROMO = () => !PROMO_AKTIF() ? null : h("div", { style: "background:linear-gradient(135deg,#FFD166,#FF8A3D);color:#2B3A67;border-radius:16px;padding:10px 14px;margin:8px 0;font-weight:800;text-align:center" }, "🎁 Promo perkenalan: kode ", h("b", { style: "background:#fff;padding:2px 8px;border-radius:8px;user-select:text;-webkit-user-select:text" }, "KIKOHEMAT"), " hemat 20% di Lynk, sampai 31 Mar 2027. Bonus cetak: Peta Petualangan Kiko + sertifikat tiap pulau.");
 function screenRest(blocked, id) {
   const mission = id ? UNITS[id].mission : "Main di luar, baca buku bersama, atau bantu Ayah dan Bunda di rumah.";
   mount(h("div", { class: "stage" },
