@@ -197,7 +197,7 @@
       '<button class="ik" data-a="panduan" aria-label="Cara pakai">?</button></div></header>' +
       '<section class="sambut malam">' + LANGIT +
       '<div class="sambut-isi"><p class="salam">Setoran hari ini</p>' +
-      (adaRencana ? '<ul class="rencana">' +
+      (adaRencana ? '<h1 class="tersembunyi">Tangga Hafizh, setoran hari ini</h1><ul class="rencana">' +
         r.ulang.map(function (p) { return '<li><span class="tag ulang">🔁 Ulang</span> ' + esc(label(p)) + '</li>'; }).join("") +
         (r.baru ? '<li><span class="tag baru">✨ Baru</span> ' + esc(label(r.baru)) + '</li>' : '') + '</ul>' +
         '<button class="btn besar" data-a="mulai">▶ Mulai setoran</button>'
