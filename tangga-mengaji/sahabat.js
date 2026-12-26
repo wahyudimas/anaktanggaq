@@ -346,4 +346,15 @@
   }
 
   window.SAHABAT = { setelahSetoran: setelahSetoran, kartuBeranda: kartuBeranda, pintu: pintu, sertifikat: sertifikat, kebun: kebun, hentikan: hentikanKebun, daftar: DAFTAR, _data: function () { return D; } };
+  // Tombol Escape menutup jendela teratas: lewat tombol Tutup, atau tombol satu-satunya di jendela itu.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var semua = document.querySelectorAll(".modal");
+    var m = semua[semua.length - 1];
+    if (!m) return;
+    var t = m.querySelector('.tutup-m, [aria-label="Tutup"]');
+    var tombol = m.querySelectorAll("button");
+    if (!t && tombol.length === 1) t = tombol[0];
+    if (t) { e.preventDefault(); t.click(); }
+  });
 })();
