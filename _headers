@@ -1,0 +1,26 @@
+# Gambar, suara, dan video disimpan di HP pengunjung selama 1 hari supaya kunjungan berikutnya lebih cepat.
+# Halaman, CSS, dan JS tidak diatur di sini, jadi perubahan tetap langsung terlihat.
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/videos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/logos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tangga-pintar/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tangga-pintar/audio/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tangga-mengaji/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/tangga-mengaji/suara/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/lembar-kiko/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/program-30-hari/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/alat/art/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/dompet/art/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/game/fonts/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
