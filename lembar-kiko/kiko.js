@@ -826,7 +826,7 @@
           h("h2", {}, unlocked() ? "Mau versi cetak lengkapnya?" : "Hari 1–10 gratis. Mau lanjut sampai Hari 30?"),
           h("p", {}, `Versi lengkap ${CFG.harga} sekali bayar: PDF 48 halaman siap cetak (30 lembar harian, 6 bonus mewarnai, Peta 30 Hari, sertifikat) plus kode untuk membuka semua lembar di sini.`),
           h("div", { class: "actions" },
-            h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener", onclick: () => window.fbq && fbq("track", "InitiateCheckout") }, `Beli versi lengkap · ${CFG.harga}`),
+            h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener" }, `Beli versi lengkap · ${CFG.harga}`),
             h("a", { class: "btn", href: CFG.linkGratis, target: "_blank", rel: "noopener" }, "🎁 PDF 10 lembar gratis"))),
         kodeBox),
       h("footer", { class: "wrap" }, h("p", {}, "Kemajuan anak disimpan di perangkat ini saja, tanpa akun. "), h("a", { href: "../program-30-hari/" }, "Tentang Program 30 Hari"), " · ", h("a", { href: "../" }, "Beranda Anak Tangga Q"))].filter(Boolean));
@@ -935,6 +935,39 @@
     inp.addEventListener("keydown", (e) => e.key === "Enter" && go());
     return h("div", { class: "codebox" }, h("b", {}, "Sudah beli? Masukkan kode"), h("p", { class: "small" }, "Kodenya ada di halaman unduhan Lynk, bersama PDF-nya."), h("div", { class: "row" }, inp, h("button", { class: "btn mint", onclick: go }, "Buka")), msg);
   }
+  /* ---------- penjaga orang tua sebelum membuka toko ---------- */
+  // Anak memakai halaman ini sendiri, jadi setiap tautan beli dicegat dulu dengan hitungan singkat.
+  function gerbangOrtu(url) {
+    let x, y;
+    const soal = h("p", { class: "soal", "aria-live": "polite" });
+    const msg = h("p", { class: "small", role: "status" });
+    const inp = h("input", { type: "text", inputmode: "numeric", autocomplete: "off", "aria-label": "Jawaban hitungan", maxlength: "3" });
+    const acak = () => { x = 6 + Math.floor(Math.random() * 4); y = 4 + Math.floor(Math.random() * 6); soal.textContent = `Berapa ${x} × ${y}?`; inp.value = ""; };
+    const isi = h("div", { class: "row" }, inp, h("button", { class: "btn mint", type: "submit" }, "Lanjut"));
+    const form = h("form", { class: "codebox", onsubmit: (e) => {
+      e.preventDefault();
+      if (Number(inp.value.trim()) !== x * y) { msg.textContent = "Belum pas. Coba soal yang baru, ya."; acak(); return; }
+      msg.textContent = "Terima kasih, Ayah Bunda.";
+      form.replaceWith(h("a", { class: "btn primary", href: url, target: "_blank", rel: "noopener", "data-lolos": "1", onclick: () => { window.fbq && fbq("track", "InitiateCheckout"); setTimeout(() => m.remove(), 0); } }, "Buka toko Lynk"));
+    } }, soal, isi);
+    const m = h("div", { class: "modal gerbang", role: "dialog", "aria-modal": "true", "aria-label": "Khusus Ayah Bunda", onclick: (e) => e.target === m && m.remove(), onkeydown: (e) => e.key === "Escape" && m.remove() },
+      h("div", { class: "box" },
+        h("h2", {}, "👨‍👩‍👧 Khusus Ayah Bunda"),
+        h("p", {}, "Jawab dulu untuk membuka toko."),
+        form, msg,
+        h("button", { class: "btn ghost", onclick: () => m.remove() }, "Kembali")));
+    acak();
+    document.body.append(m);
+    inp.focus();
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.getAttribute("href") !== CFG.linkBeli || a.dataset.lolos) return;
+    e.preventDefault();
+    e.stopPropagation();
+    gerbangOrtu(CFG.linkBeli);
+  }, true);
+
   function lockModal(id) {
     history.replaceState(null, "", location.pathname + location.search);
     const m = h("div", { class: "modal", onclick: (e) => e.target === m && m.remove() },
@@ -942,7 +975,7 @@
         h("img", { src: IMG("kiko"), alt: "", class: "mk" }),
         h("h2", {}, `🔒 ${titleOf(id)}`),
         h("p", {}, `Hari 1–10 dan Level 1 gratis. Lembar ini ada di versi lengkap (${CFG.harga}): PDF siap cetak + kode untuk membuka semua lembar di website.`),
-        h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener", onclick: () => window.fbq && fbq("track", "InitiateCheckout") }, `Beli versi lengkap · ${CFG.harga}`),
+        h("a", { class: "btn primary", href: CFG.linkBeli, target: "_blank", rel: "noopener" }, `Beli versi lengkap · ${CFG.harga}`),
         codeForm(),
         h("button", { class: "btn ghost", onclick: () => m.remove() }, "Nanti dulu")));
     document.body.append(m);

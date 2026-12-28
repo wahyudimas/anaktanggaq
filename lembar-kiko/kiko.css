@@ -338,3 +338,9 @@ html,body{overflow-x:clip}
 /* Bantuan akses: garis fokus untuk papan ketik, dan gerak dikurangi bila perangkat memintanya */
 :where(a,button,summary,[tabindex]):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.gerbang{z-index:120}
+.gerbang .soal{font:800 1.8rem/1.2 var(--display);margin:0 0 .5rem;text-align:center}
+.modal{grid-template-columns:minmax(0,1fr);justify-items:center}
+.modal .box>*{min-width:0;max-width:100%}
+.gerbang .codebox{width:100%}.gerbang input{width:0}
